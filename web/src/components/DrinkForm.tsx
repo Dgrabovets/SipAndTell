@@ -239,7 +239,8 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     try {
       if (target) await cupStore.update(target, fields)
       else await cupStore.add(fields)
-      if (botDraft?.id) await cupStore.removeDraft(botDraft.id)
+      // The session is already saved: a draft that fails to disappear must not look like a failed save and be saved twice.
+      if (botDraft?.id) await cupStore.removeDraft(botDraft.id).catch(() => {})
       haptics.success()
       chime()
       onDone()
