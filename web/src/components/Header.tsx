@@ -6,7 +6,6 @@ import { WEEKDAYS, dayKey, weekdayOf } from '../data/days'
 import { mean, shortDecimal } from '../data/format'
 
 const WEEK_DAYS = 7
-const DAY_MS = 86_400_000
 
 /** The last seven days, oldest first. */
 function weekDays(now: Date): Date[] {
@@ -17,7 +16,7 @@ function weekDays(now: Date): Date[] {
 function weekStats(all: Cup[], now: Date) {
   const days = weekDays(now)
   const from = +days[0]
-  const cups = all.filter((c) => +c.date >= from - DAY_MS / 2)
+  const cups = all.filter((c) => +c.date >= from)
   const scores = cups.flatMap((c) => (c.score === null ? [] : [c.score]))
   const average = mean(scores)
   const counts = new Map<string, number>()

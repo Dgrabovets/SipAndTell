@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { serverMode } from '../data/api'
 import { TEA_COLOR, type TeaAbout, type TeaType } from '../data/cups'
 import { Icon } from './Icon'
 
@@ -66,7 +67,7 @@ export function AboutTea({ about, type }: { about: TeaAbout; type: TeaType }) {
             <h3>О чае</h3>
             <p>{text}</p>
           </section>
-          <small className="ai-note">Тестовый текст. Настоящий ответ ИИ появится вместе с сервером, он может ошибаться.</small>
+          <small className="ai-note">{serverMode() ? 'ИИ может ошибаться.' : 'Тестовый текст. Настоящий ответ ИИ появится вместе с сервером, он может ошибаться.'}</small>
         </>
       )}
     </div>

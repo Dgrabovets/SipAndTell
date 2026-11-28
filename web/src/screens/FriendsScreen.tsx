@@ -1,10 +1,11 @@
 import { motion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
 import { Icon } from '../components/Icon'
-import { friendColor, serverMode } from '../data/api'
+import { failureText, friendColor, serverMode } from '../data/api'
 import type { Cup } from '../data/cups'
 import { mean, oneDecimal } from '../data/format'
 import { cupStore, useAppState } from '../data/store'
+import { sharedRatings } from '../data/teas'
 
 /** Bot user name for invite links, set at build time with VITE_BOT_USERNAME. */
 const BOT = import.meta.env.VITE_BOT_USERNAME as string | undefined
@@ -22,14 +23,12 @@ interface FriendRow {
 function rowsOf(cups: Cup[], serverFriends: { id: number; firstName: string }[] | null): FriendRow[] {
   const rows = new Map<string | number, FriendRow>()
   for (const f of serverFriends ?? []) rows.set(f.id, { id: f.id, name: f.firstName, color: friendColor(f.id), pairs: [] })
-  for (const cup of cups) {
-    for (const f of cup.friends) {
-      const key = f.id ?? f.name
-      const row = rows.get(key) ?? { id: f.id, name: f.name, color: f.color, pairs: [] }
-      if (cup.score !== null) row.pairs.push({ cup, mine: cup.score, theirs: f.score })
-      rows.set(key, row)
-    }
+  // A friend who rated only teas the user did not score is listed too.
+  for (const f of cups.flatMap((c) => c.friends)) {
+    const key = f.id ?? f.name
+    if (!rows.has(key)) rows.set(key, { id: f.id, name: f.name, color: f.color, pairs: [] })
   }
+  for (const { cup, mine, friend } of sharedRatings(cups)) rows.get(friend.id ?? friend.name)!.pairs.push({ cup, mine, theirs: friend.score })
   return [...rows.values()]
 }
 
@@ -39,6 +38,7 @@ export function FriendsScreen() {
   const rows = rowsOf(cups, serverMode() ? friends : null)
   const [copied, setCopied] = useState(false)
   const [removing, setRemoving] = useState<number | null>(null)
+  const [error, setError] = useState('')
   const link = BOT && profile ? `https://t.me/${BOT}?startapp=${profile.inviteCode}` : null
 
   const copy = async () => {
@@ -67,6 +67,12 @@ export function FriendsScreen() {
         <p className="empty">
           <b>Здесь пока никого нет</b>
           Отправь другу ссылку, и вы увидите оценки друг друга.
+        </p>
+      )}
+
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
         </p>
       )}
 
@@ -105,7 +111,11 @@ export function FriendsScreen() {
                     className="friend-remove"
                     onClick={() => {
                       if (removing !== f.id) return setRemoving(f.id!)
-                      cupStore.removeFriend(f.id!).catch(() => setRemoving(null))
+                      setError('')
+                      cupStore.removeFriend(f.id!).catch((e) => {
+                        setRemoving(null)
+                        setError(failureText(e, 'Не получилось убрать из друзей. Попробуй ещё раз.'))
+                      })
                     }}
                   >
                     {removing === f.id ? 'Нажми ещё раз, чтобы удалить' : 'Убрать из друзей'}

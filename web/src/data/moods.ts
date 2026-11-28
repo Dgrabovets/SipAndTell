@@ -62,16 +62,6 @@ export function topMoods(mood: Mood): [number, number | null] {
   return [first[1], second[0] >= 0.25 && second[0] >= first[0] * 0.35 ? second[1] : null]
 }
 
-/** Short word for a chip. */
-export function moodWord(mood: Mood): string {
-  return AXES[topMoods(mood)[0]].label
-}
-
-/** Colour of the strongest mood. */
-export function moodColor(mood: Mood): string {
-  return AXES[topMoods(mood)[0]].color
-}
-
 /** Title and line about the mood from the two strongest vertices. */
 export function describeMood(mood: Mood): MoodText {
   const [a, b] = topMoods(mood)

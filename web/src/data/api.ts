@@ -25,6 +25,9 @@ export class ApiError extends Error {
   }
 }
 
+/** What to tell the person about a failed request. Telegram's launch data is accepted for 24 hours. */
+export const failureText = (error: unknown, fallback: string) => (error instanceof ApiError && error.status === 401 ? 'Вход устарел. Открой дневник заново из бота.' : fallback)
+
 /** One request to the API with the Telegram signature. A body that is FormData is sent as a file upload. */
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const form = body instanceof FormData
@@ -90,6 +93,8 @@ export interface FriendDto {
 
 export interface DraftDto {
   id?: string
+  /** When the file was sent to the bot. */
+  createdAt?: string
   teaName: string | null
   teaType: ServerTeaType | null
   score: number | null

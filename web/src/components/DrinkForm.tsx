@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { TYPE_FROM_SERVER, lower, request, serverMode, type DraftDto } from '../data/api'
+import { TYPE_FROM_SERVER, failureText, lower, request, serverMode, type DraftDto } from '../data/api'
 import { EFFECT_LABELS, PLACE_LABELS, TEA_COLOR, TIME_LABELS, type Cup, type Daytime, type Place, type TeaType } from '../data/cups'
 import type { DrinkRequest } from '../data/drinkStore'
 import { AXES } from '../data/moods'
@@ -151,6 +151,11 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     }
   }, [])
 
+  // The browser keeps a preview in memory until it is released.
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview)
+  }, [preview])
+
   const edit = (patch: Partial<Draft>) => {
     Object.keys(patch).forEach((key) => touched.current.add(key))
     setDraft((d) => ({ ...d, ...patch }))
@@ -191,7 +196,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     data.append('file', file ?? new Blob(), from === 'photo' ? 'photo' : 'record')
     request<DraftDto>('POST', `/api/drafts/${from === 'photo' ? 'photo' : 'voice'}`, data)
       .then((answer) => apply(aiFields(answer)))
-      .catch(() => setError('Не получилось разобрать. Попробуй ещё раз или заполни вручную.'))
+      .catch((e) => setError(failureText(e, 'Не получилось разобрать. Попробуй ещё раз или заполни вручную.')))
       .finally(() => setPhase('idle'))
   }
 
@@ -267,14 +272,15 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     }
     try {
       if (target) await cupStore.update(target, fields)
-      else await cupStore.add(fields)
+      // A draft keeps the time the file was sent to the bot.
+      else await cupStore.add(fields, botDraft?.createdAt)
       // The session is already saved: a draft that fails to disappear must not look like a failed save and be saved twice.
       if (botDraft?.id) await cupStore.removeDraft(botDraft.id).catch(() => {})
       haptics.success()
       chime()
       onDone()
-    } catch {
-      setError('Не сохранилось. Проверь связь и попробуй ещё раз.')
+    } catch (e) {
+      setError(failureText(e, 'Не сохранилось. Проверь связь и попробуй ещё раз.'))
       setSaving(false)
     }
   }

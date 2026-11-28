@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { webApp } from '../telegram'
-import { NO_ABOUT, TYPE_TO_SERVER, request, requestAll, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
+import { NO_ABOUT, TYPE_TO_SERVER, failureText, request, requestAll, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
 import { CUPS as SEED, type Cup, type Daytime, type Place, type TeaType } from './cups'
 
 const KEY = 'sipandtell.cups.v2'
@@ -20,8 +20,8 @@ export interface CupFields {
 export interface State {
   cups: Cup[]
   status: 'loading' | 'ready' | 'error'
-  /** The last refresh failed: the data on the screen is from before. */
-  stale: boolean
+  /** Why the last refresh failed, empty when it did not: the data on the screen is from before. */
+  stale: string
   /** Only in server mode. */
   profile: ProfileDto | null
   friends: FriendDto[]
@@ -45,7 +45,7 @@ function loadLocal(): Cup[] {
 
 const byNewest = (a: Cup, b: Cup) => +b.date - +a.date || b.id.localeCompare(a.id, 'en', { numeric: true })
 
-const EMPTY: State = { cups: [], status: 'loading', stale: false, profile: null, friends: [], drafts: [], catalog: [], pending: [] }
+const EMPTY: State = { cups: [], status: 'loading', stale: '', profile: null, friends: [], drafts: [], catalog: [], pending: [] }
 let state: State = serverMode() ? EMPTY : { ...EMPTY, status: 'ready', cups: loadLocal() }
 const listeners = new Set<() => void>()
 
@@ -80,10 +80,10 @@ async function reload() {
       requestAll<TeaDto>('/api/catalog', 100),
       profile.isAdmin ? request<TeaDto[]>('GET', '/api/moderation/teas') : Promise.resolve([]),
     ])
-    if (turn === latest) set({ status: 'ready', stale: false, profile, cups: evenings.map(toCup).sort(byNewest), friends, drafts, catalog, pending })
-  } catch {
+    if (turn === latest) set({ status: 'ready', stale: '', profile, cups: evenings.map(toCup).sort(byNewest), friends, drafts, catalog, pending })
+  } catch (error) {
     // Data already on the screen stays there: only the first load shows the error screen.
-    if (turn === latest) set(state.status === 'ready' ? { stale: true } : { status: 'error' })
+    if (turn === latest) set(state.status === 'ready' ? { stale: failureText(error, 'Не удалось обновить данные.') } : { status: 'error' })
   }
 }
 
@@ -115,9 +115,10 @@ const body = (fields: CupFields) => ({
 /** The user's tea sessions and everything around them. With a server every change goes there first and the data is read again.
  *  Actions reject when the server refuses, so the caller can keep the form open. */
 export const cupStore = {
-  async add(fields: CupFields) {
+  /** `drankAt` is given for a session saved later than it happened, the server takes the current time otherwise. */
+  async add(fields: CupFields, drankAt?: string) {
     if (serverMode()) {
-      await request('POST', '/api/evenings', { ...body(fields), newTeaName: fields.name, newTeaType: TYPE_TO_SERVER[fields.type] })
+      await request('POST', '/api/evenings', { ...body(fields), newTeaName: fields.name, newTeaType: TYPE_TO_SERVER[fields.type], drankAt })
       return reload()
     }
     const known = state.cups.find((c) => c.name.toLowerCase() === fields.name.toLowerCase())

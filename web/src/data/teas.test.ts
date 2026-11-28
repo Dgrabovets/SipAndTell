@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CUPS } from './cups'
-import { teasOf } from './teas'
+import { sharedRatings, teasOf } from './teas'
 
 const about = CUPS[0].about
 
@@ -16,6 +16,18 @@ describe('teasOf', () => {
       ['Сенча', 1, 6],
       ['Белый', 0, null],
     ])
+  })
+
+  it('counts a friend once, however often the user drank the tea', () => {
+    const friends = [{ id: 7, name: 'Аня', score: 10, color: '' }]
+    const cups = [
+      { ...CUPS[0], id: 'new', score: null, friends },
+      { ...CUPS[0], id: 'old', score: 4, friends },
+      { ...CUPS[0], id: 'older', score: 4, friends },
+    ]
+
+    expect(teasOf(cups, [])[0].rating).toBe(6)
+    expect(sharedRatings(cups).map((s) => [s.cup.id, s.mine, s.friend.score])).toEqual([['old', 4, 10]])
   })
 
   it('averages every score given and skips a missing one', () => {

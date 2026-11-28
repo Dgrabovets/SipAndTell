@@ -21,7 +21,7 @@ vi.stubGlobal('fetch', async (path: string) => {
 describe('cupStore in server mode', () => {
   it('reads every page and keeps the data when a refresh fails', async () => {
     const { appState, cupStore } = await import('./store')
-    const read = () => `${appState().status} ${appState().stale} ${appState().cups.length}`
+    const read = () => `${appState().status} ${appState().stale !== ''} ${appState().cups.length}`
 
     await cupStore.refresh()
     expect(calls).toContain('/api/evenings?limit=200&offset=200')
