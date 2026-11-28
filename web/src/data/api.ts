@@ -1,5 +1,6 @@
 import { webApp } from '../telegram'
 import type { Cup, Daytime, Place, TeaAbout, TeaType } from './cups'
+import type { PhotoKind } from './photos'
 
 const DEV_KEY = 'sipandtell.initData'
 
@@ -29,7 +30,7 @@ export class ApiError extends Error {
 export const failureText = (error: unknown, fallback: string) => (error instanceof ApiError && error.status === 401 ? 'Вход устарел. Открой дневник заново из бота.' : fallback)
 
 /** One request to the API with the Telegram signature. A body that is FormData is sent as a file upload. */
-export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
   const form = body instanceof FormData
   const response = await fetch(path, {
     method,
@@ -37,9 +38,17 @@ export async function request<T>(method: string, path: string, body?: unknown): 
     body: body === undefined ? undefined : form ? body : JSON.stringify(body),
   })
   if (!response.ok) throw new ApiError(response.status)
-  const text = await response.text()
+  return response
+}
+
+/** A request with a JSON answer, possibly an empty one. */
+export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const text = await (await send(method, path, body)).text()
   return (text ? JSON.parse(text) : undefined) as T
 }
+
+/** A file from the API. */
+export const requestBlob = async (path: string) => (await send('GET', path)).blob()
 
 /** Reads a whole list: the server limits one answer to `size` items. */
 export async function requestAll<T>(path: string, size: number): Promise<T[]> {
@@ -68,6 +77,7 @@ export interface EveningDto {
   effects: number[]
   review: string
   drankAt: string
+  photos: string[]
   friends: { userId: number; name: string; score: number | null; effects: number[] }[]
 }
 
@@ -95,6 +105,7 @@ export interface DraftDto {
   id?: string
   /** When the file was sent to the bot. */
   createdAt?: string
+  hasPhoto?: boolean
   teaName: string | null
   teaType: ServerTeaType | null
   score: number | null
@@ -136,6 +147,7 @@ export function toCup(dto: EveningDto): Cup {
     time: lower<Daytime>(dto.time),
     review: dto.review,
     date: new Date(dto.drankAt),
+    photos: dto.photos.map((kind) => lower<PhotoKind>(kind)),
     about: dto.about ?? NO_ABOUT,
     friends: friends.flatMap((f) => (f.score === null ? [] : [{ id: f.userId, name: f.name, score: f.score, color: friendColor(f.userId) }])),
     effects: { Ты: dto.effects, ...Object.fromEntries(friends.map((f) => [f.name, f.effects])) },

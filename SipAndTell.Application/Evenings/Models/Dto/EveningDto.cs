@@ -1,6 +1,7 @@
 ﻿using SipAndTell.Application.Catalog.Models.Entities;
 using SipAndTell.Application.Catalog.Models.Enums;
 using SipAndTell.Application.Evenings.Models.Enums;
+using SipAndTell.Application.Photos.Models.Enums;
 
 namespace SipAndTell.Application.Evenings.Models.Dto
 {
@@ -20,5 +21,6 @@ namespace SipAndTell.Application.Evenings.Models.Dto
     /// <param name="Review">Review</param>
     /// <param name="DrankAt">When the tea was drunk</param>
     /// <param name="Friends">Latest ratings of the same tea by friends</param>
-    public record EveningDto(Guid Id, Guid TeaId, string TeaName, TeaType TeaType, TeaAbout? About, int? Score, Place Place, Daytime Time, double[] Mood, double[] Effects, string Review, DateTimeOffset DrankAt, IReadOnlyList<FriendRatingDto> Friends);
+    /// <param name="Photos">Which photos the session has</param>
+    public record EveningDto(Guid Id, Guid TeaId, string TeaName, TeaType TeaType, TeaAbout? About, int? Score, Place Place, Daytime Time, double[] Mood, double[] Effects, string Review, DateTimeOffset DrankAt, IReadOnlyList<FriendRatingDto> Friends, IReadOnlyList<PhotoKind> Photos);
 }

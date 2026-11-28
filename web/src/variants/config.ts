@@ -8,6 +8,7 @@ export interface VariantGroup {
  *  With nothing left to decide the list is empty and the panel is hidden. The choice is visible in CSS as html[data-<key>='<id>']. */
 export const VARIANT_GROUPS: readonly VariantGroup[] = [
   { key: 'capture', title: 'Форма «Выпил»: кнопки съёмки', options: [{ id: 'tiles', label: 'Три плитки сверху' }, { id: 'dock', label: 'Панель внизу, видна при прокрутке' }, { id: 'hero', label: 'Большой микрофон, остальное мелко' }] },
+  { key: 'photos', title: 'Детали: фото чаепития', options: [{ id: 'pair', label: 'Два рядом' }, { id: 'wide', label: 'Во всю ширину, друг под другом' }] },
 ]
 
 export type VariantKey = string

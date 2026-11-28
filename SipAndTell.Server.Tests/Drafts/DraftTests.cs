@@ -26,7 +26,7 @@ namespace SipAndTell.Server.Tests.Drafts
             var draft = new Draft(1, new DraftResult("Сенча", null, null, null, null, null, null, null), DateTimeOffset.UtcNow);
             context.Drafts.Add(draft);
             await context.SaveChangesAsync();
-            var handler = new DeleteDraftCommandHandler(new DraftRepository(context));
+            var handler = new DeleteDraftCommandHandler(new DraftRepository(context), new SipAndTell.Infrastructure.Photos.Repositories.PhotoRepository(context));
 
             Assert.Empty(await new DraftQuery(context).ListAsync(2));
             await Assert.ThrowsAsync<DraftNotFoundException>(() => handler.Handle(new DeleteDraftCommand(2, draft.Id), default));

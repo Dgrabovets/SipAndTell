@@ -56,7 +56,7 @@ namespace SipAndTell.Server.Tests.Bot
         /// </summary>
         private static Task<IActionResult> Post(SipAndTell.Infrastructure.SipAndTellContext context, FakeBot bot, string chatType)
         {
-            var handler = new BotUpdateHandler(new FakeAiDraftService(), bot, new DraftRepository(context), TimeProvider.System, NullLogger<BotUpdateHandler>.Instance);
+            var handler = new BotUpdateHandler(new FakeAiDraftService(), bot, new DraftRepository(context), new SipAndTell.Infrastructure.Photos.Repositories.PhotoRepository(context), TimeProvider.System, NullLogger<BotUpdateHandler>.Instance);
             var configuration = new ConfigurationBuilder().AddInMemoryCollection([new("Telegram:WebhookSecret", "test-secret")]).Build();
             var http = new DefaultHttpContext();
             http.Request.Headers["X-Telegram-Bot-Api-Secret-Token"] = "test-secret";

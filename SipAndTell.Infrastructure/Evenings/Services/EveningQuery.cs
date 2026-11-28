@@ -57,9 +57,17 @@ namespace SipAndTell.Infrastructure.Evenings.Services
 
             var friends = await FriendRatingsAsync(ownerId, own.Select(row => row.Tea.NormalizedName).Distinct().ToList(), cancellationToken);
 
+            // Only the kinds are read here, the files are downloaded one by one.
+            var ids = own.Select(row => row.Evening.Id).ToList();
+            var photos = (await _context.Photos.AsNoTracking()
+                .Where(p => p.OwnerId == ownerId && ids.Contains(p.SubjectId))
+                .Select(p => new { p.SubjectId, p.Kind })
+                .ToListAsync(cancellationToken))
+                .ToLookup(p => p.SubjectId, p => p.Kind);
+
             return own
                 .Select(row => new EveningDto(row.Evening.Id, row.Tea.Id, row.Tea.Name, row.Tea.Type, row.Tea.About, row.Evening.Score, row.Evening.Place,
-                    row.Evening.Time, row.Evening.Mood, row.Evening.Effects, row.Evening.Review, row.Evening.DrankAt, friends[row.Tea.NormalizedName].ToList()))
+                    row.Evening.Time, row.Evening.Mood, row.Evening.Effects, row.Evening.Review, row.Evening.DrankAt, friends[row.Tea.NormalizedName].ToList(), photos[row.Evening.Id].Order().ToList()))
                 .ToList();
         }
 

@@ -16,5 +16,5 @@ namespace SipAndTell.Server.Models
     /// <param name="Effects">Strength of the seven tea effects</param>
     /// <param name="Review">Review</param>
     /// <param name="DrankAt">When the tea was drunk, now by default</param>
-    public record CreateEveningRequest(Guid? TeaId, string? NewTeaName, TeaType? NewTeaType, int? Score, Place Place, Daytime Time, double[] Mood, double[] Effects, string? Review, DateTimeOffset? DrankAt);
+    public record CreateEveningRequest(Guid? TeaId, string? NewTeaName, TeaType? NewTeaType, int? Score, Place Place, Daytime Time, double[] Mood, double[] Effects, string? Review, DateTimeOffset? DrankAt, Guid? DraftId);
 }

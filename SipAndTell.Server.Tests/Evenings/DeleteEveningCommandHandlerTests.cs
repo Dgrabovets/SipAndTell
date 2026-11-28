@@ -28,7 +28,7 @@ namespace SipAndTell.Server.Tests.Evenings
             context.AddRange(tea, evening);
             await context.SaveChangesAsync();
 
-            await new DeleteEveningCommandHandler(new EveningRepository(context)).Handle(new DeleteEveningCommand(1, evening.Id), default);
+            await new DeleteEveningCommandHandler(new EveningRepository(context), new SipAndTell.Infrastructure.Photos.Repositories.PhotoRepository(context)).Handle(new DeleteEveningCommand(1, evening.Id), default);
 
             Assert.Empty(context.Evenings);
         }
@@ -45,7 +45,7 @@ namespace SipAndTell.Server.Tests.Evenings
             context.AddRange(tea, evening);
             await context.SaveChangesAsync();
 
-            await Assert.ThrowsAsync<EveningNotFoundException>(() => new DeleteEveningCommandHandler(new EveningRepository(context)).Handle(new DeleteEveningCommand(2, evening.Id), default));
+            await Assert.ThrowsAsync<EveningNotFoundException>(() => new DeleteEveningCommandHandler(new EveningRepository(context), new SipAndTell.Infrastructure.Photos.Repositories.PhotoRepository(context)).Handle(new DeleteEveningCommand(2, evening.Id), default));
 
             Assert.Single(await context.Evenings.ToListAsync());
         }

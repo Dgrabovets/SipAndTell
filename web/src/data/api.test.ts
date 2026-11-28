@@ -15,6 +15,7 @@ const dto: EveningDto = {
   mood: [0, 0, 0, 0, 0, 0, 0, 0],
   effects: [1, 0, 0, 0, 0, 0, 0],
   review: '',
+  photos: [],
   drankAt: '2026-11-20T08:00:00+00:00',
   friends: [
     { userId: 7, name: 'Аня', score: 8, effects: [0, 1, 0, 0, 0, 0, 0] },

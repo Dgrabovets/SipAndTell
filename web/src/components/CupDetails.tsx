@@ -1,12 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { PLACE_LABELS, TIME_LABELS, type Cup } from '../data/cups'
+import { PHOTO_LABELS } from '../data/photos'
+import { cupStore } from '../data/store'
 import { AboutTea } from './AboutTea'
 import { Actions } from './Actions'
 import { EffectTab } from './Effects'
 import { Friends } from './Friends'
 import { Icon } from './Icon'
 import { MoodBlock } from './mood/MoodBlock'
+import { PhotoImage } from './PhotoImage'
 import { Smooth } from './Smooth'
 
 
@@ -55,6 +58,17 @@ function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
             </button>
           )}
         </blockquote>
+      )}
+
+      {!!cup.photos?.length && (
+        <ul className="photo-strip">
+          {cup.photos.map((kind) => (
+            <li key={`${cup.id}-${kind}`}>
+              <PhotoImage load={() => cupStore.photo(cup.id, kind)} alt={PHOTO_LABELS[kind]} />
+              <small>{PHOTO_LABELS[kind]}</small>
+            </li>
+          ))}
+        </ul>
       )}
 
       <Friends cup={cup} />

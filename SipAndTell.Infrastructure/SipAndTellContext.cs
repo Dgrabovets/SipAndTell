@@ -4,6 +4,7 @@ using SipAndTell.Application.Catalog.Models.Entities;
 using SipAndTell.Application.Drafts.Models.Entities;
 using SipAndTell.Application.Common.SeedWork;
 using SipAndTell.Application.Evenings.Models.Entities;
+using SipAndTell.Application.Photos.Models.Entities;
 
 namespace SipAndTell.Infrastructure
 {
@@ -50,6 +51,11 @@ namespace SipAndTell.Infrastructure
         /// Drafts made by the bot
         /// </summary>
         public DbSet<Draft> Drafts => Set<Draft>();
+
+        /// <summary>
+        /// Photos of tea sessions and drafts
+        /// </summary>
+        public DbSet<Photo> Photos => Set<Photo>();
 
         #endregion Properties
 

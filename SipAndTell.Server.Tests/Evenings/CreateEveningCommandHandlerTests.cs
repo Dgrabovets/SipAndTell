@@ -25,7 +25,8 @@ namespace SipAndTell.Server.Tests.Evenings
 
         private static CreateEveningCommandHandler Handler(SipAndTell.Infrastructure.SipAndTellContext context)
         {
-            return new CreateEveningCommandHandler(new TeaRepository(context), new EveningRepository(context));
+            return new CreateEveningCommandHandler(new TeaRepository(context), new EveningRepository(context),
+                new SipAndTell.Infrastructure.Drafts.Repositories.DraftRepository(context), new SipAndTell.Infrastructure.Photos.Repositories.PhotoRepository(context));
         }
 
         /// <summary>

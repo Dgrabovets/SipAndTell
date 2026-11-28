@@ -106,6 +106,9 @@ namespace SipAndTell.Infrastructure.Migrations
                     b.PrimitiveCollection<double[]>("Effects")
                         .HasColumnType("double precision[]");
 
+                    b.Property<bool>("HasPhoto")
+                        .HasColumnType("boolean");
+
                     b.PrimitiveCollection<double[]>("Mood")
                         .HasColumnType("double precision[]");
 
@@ -185,6 +188,26 @@ namespace SipAndTell.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_evenings_score", "score IS NULL OR (score >= 1 AND score <= 10)");
                         });
+                });
+
+            modelBuilder.Entity("SipAndTell.Application.Photos.Models.Entities.Photo", b =>
+                {
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<long>("OwnerId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("SubjectId", "Kind");
+
+                    b.ToTable("photos", (string)null);
                 });
 
             modelBuilder.Entity("SipAndTell.Application.Accounts.Models.Entities.Friendship", b =>

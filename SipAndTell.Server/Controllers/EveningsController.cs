@@ -80,7 +80,8 @@ namespace SipAndTell.Server.Controllers
                     request.Mood,
                     request.Effects,
                     request.Review ?? string.Empty,
-                    request.DrankAt ?? DateTimeOffset.UtcNow);
+                    request.DrankAt ?? DateTimeOffset.UtcNow,
+                    request.DraftId);
                 var id = await _mediator.Send(command, cancellationToken);
                 return CreatedAtAction(nameof(List), null, new { id });
             }
