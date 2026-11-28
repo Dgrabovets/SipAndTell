@@ -4,11 +4,13 @@ import { TYPE_FROM_SERVER, failureText, lower, request, serverMode, type DraftDt
 import { EFFECT_LABELS, PLACE_LABELS, TEA_COLOR, TIME_LABELS, type Cup, type Daytime, type Place, type TeaType } from '../data/cups'
 import type { DrinkRequest } from '../data/drinkStore'
 import { AXES } from '../data/moods'
+import { photoSide, shrink, type PhotoChanges, type PhotoKind } from '../data/photos'
 import { cupStore } from '../data/store'
 import { chime, haptics } from '../feedback'
 import { useVariants } from '../variants/useVariants'
 import { Icon } from './Icon'
 import { MoodBlock } from './mood/MoodBlock'
+import { PhotoField } from './PhotoField'
 
 const TEA_TYPES = Object.keys(TEA_COLOR) as TeaType[]
 const PLACES = Object.entries(PLACE_LABELS) as [Place, string][]
@@ -125,7 +127,9 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const [ai, setAi] = useState<Set<keyof Draft>>(() => new Set(botDraft ? (Object.keys(aiFields(botDraft)) as (keyof Draft)[]) : []))
   const [phase, setPhase] = useState<'idle' | 'recording' | 'thinking'>('idle')
   const [source, setSource] = useState<Source>('photo')
-  const [preview, setPreview] = useState<string | null>(null)
+  const [photos, setPhotos] = useState<PhotoChanges>({})
+  const stored: Partial<Record<PhotoKind, () => Promise<Blob>>> = Object.fromEntries((target?.photos ?? []).map((kind) => [kind, () => cupStore.photo(target!.id, kind)]))
+  if (botDraft?.hasPhoto) stored.package = () => cupStore.draftPhoto(botDraft.id!)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -150,11 +154,6 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       }
     }
   }, [])
-
-  // The browser keeps a preview in memory until it is released.
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview)
-  }, [preview])
 
   const edit = (patch: Partial<Draft>) => {
     Object.keys(patch).forEach((key) => touched.current.add(key))
@@ -210,7 +209,14 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       return
     }
     touched.current.clear()
-    setPreview(from === 'photo' ? URL.createObjectURL(file) : null)
+    // The photo of the tea is also kept as the packaging photo, unless that place is taken. The person can remove it.
+    if (from === 'photo' && !stored.package) {
+      shrink(file, photoSide())
+        .then((jpeg) => setPhotos((p) => (p.package ? p : { ...p, package: jpeg })))
+        .catch(() => {
+          /* an unreadable picture is not kept, the analysis still runs */
+        })
+    }
     analyse(from, file)
   }
 
@@ -271,11 +277,9 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       review: draft.review,
     }
     try {
-      if (target) await cupStore.update(target, fields)
+      if (target) await cupStore.update(target, fields, photos)
       // A draft keeps the time the file was sent to the bot.
-      else await cupStore.add(fields, botDraft?.createdAt)
-      // The session is already saved: a draft that fails to disappear must not look like a failed save and be saved twice.
-      if (botDraft?.id) await cupStore.removeDraft(botDraft.id).catch(() => {})
+      else await cupStore.add(fields, { drankAt: botDraft?.createdAt, draftId: botDraft?.id, photos })
       haptics.success()
       chime()
       onDone()
@@ -321,7 +325,6 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
           </motion.p>
         )}
       </AnimatePresence>
-      {preview && <img className="cap-preview" src={preview} alt="Фото чая" />}
 
       <section className="field">
         <h3 className="block-title">
@@ -383,6 +386,11 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
           Как подействовал <AiMark on={ai.has('effects')} />
         </h3>
         <LevelChips labels={EFFECT_LABELS} values={draft.effects} onChange={(i, v) => edit({ effects: draft.effects.map((x, k) => (k === i ? v : x)) })} />
+      </section>
+
+      <section className="field">
+        <h3 className="block-title">Фото</h3>
+        <PhotoField stored={stored} changes={photos} onChange={(kind, file) => setPhotos((p) => ({ ...p, [kind]: file }))} onError={setError} />
       </section>
 
       <section className="field">

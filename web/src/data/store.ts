@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { webApp } from '../telegram'
-import { NO_ABOUT, TYPE_TO_SERVER, failureText, request, requestAll, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
+import { NO_ABOUT, TYPE_TO_SERVER, failureText, request, requestAll, requestBlob, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
 import { CUPS as SEED, type Cup, type Daytime, type Place, type TeaType } from './cups'
+import { PHOTO_KINDS, dataUrlOf, type PhotoChanges, type PhotoKind } from './photos'
 
 const KEY = 'sipandtell.cups.v2'
 
@@ -112,35 +113,94 @@ const body = (fields: CupFields) => ({
   review: fields.review,
 })
 
+const photoKey = (id: string, kind: PhotoKind) => `sipandtell.photo.${id}.${kind}`
+const PHOTO_FAILED = 'Фото не сохранилось. Добавь его ещё раз в правке чаепития.'
+
+/** Stores the photo changes of a session that is already saved, so a failure is reported and never thrown. */
+async function savePhotos(id: string, changes: PhotoChanges): Promise<boolean> {
+  try {
+    for (const [kind, file] of Object.entries(changes) as [PhotoKind, Blob | null][]) {
+      if (!serverMode()) {
+        if (file) localStorage.setItem(photoKey(id, kind), await dataUrlOf(file))
+        else localStorage.removeItem(photoKey(id, kind))
+      } else if (file) {
+        const data = new FormData()
+        data.append('file', file, 'photo.jpg')
+        await request('PUT', `/api/evenings/${id}/photos/${kind}`, data)
+      } else {
+        await request('DELETE', `/api/evenings/${id}/photos/${kind}`)
+      }
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Photos the demo really has in browser storage. */
+function localPhotos(id: string): PhotoKind[] {
+  try {
+    return PHOTO_KINDS.filter((kind) => localStorage.getItem(photoKey(id, kind)) !== null)
+  } catch {
+    return []
+  }
+}
+
+async function reloadAfter(photosSaved: boolean) {
+  await reload()
+  if (!photosSaved) set({ stale: PHOTO_FAILED })
+}
+
+/** What else is known about a new session. */
+export interface NewCup {
+  /** For a session saved later than it happened, the server takes the current time otherwise. */
+  drankAt?: string
+  /** The bot draft the session comes from: the server removes it and keeps its photo. */
+  draftId?: string
+  photos?: PhotoChanges
+}
+
 /** The user's tea sessions and everything around them. With a server every change goes there first and the data is read again.
  *  Actions reject when the server refuses, so the caller can keep the form open. */
 export const cupStore = {
-  /** `drankAt` is given for a session saved later than it happened, the server takes the current time otherwise. */
-  async add(fields: CupFields, drankAt?: string) {
+  async add(fields: CupFields, { drankAt, draftId, photos = {} }: NewCup = {}) {
     if (serverMode()) {
-      await request('POST', '/api/evenings', { ...body(fields), newTeaName: fields.name, newTeaType: TYPE_TO_SERVER[fields.type], drankAt })
-      return reload()
+      const { id } = await request<{ id: string }>('POST', '/api/evenings', { ...body(fields), newTeaName: fields.name, newTeaType: TYPE_TO_SERVER[fields.type], drankAt, draftId })
+      return reloadAfter(await savePhotos(id, photos))
     }
     const known = state.cups.find((c) => c.name.toLowerCase() === fields.name.toLowerCase())
     const { effects, ...rest } = fields
-    setLocal([...state.cups, { ...rest, id: String(Date.now()), friends: [], date: new Date(), about: known?.about ?? NO_ABOUT, effects: { Ты: effects } }])
+    const id = String(Date.now())
+    const saved = await savePhotos(id, photos)
+    setLocal([...state.cups, { ...rest, id, photos: localPhotos(id), friends: [], date: new Date(), about: known?.about ?? NO_ABOUT, effects: { Ты: effects } }])
+    if (!saved) set({ stale: PHOTO_FAILED })
   },
   /** Changes what was written about a session. The tea itself stays. */
-  async update(cup: Cup, fields: CupFields) {
+  async update(cup: Cup, fields: CupFields, photos: PhotoChanges = {}) {
     if (serverMode()) {
       await request('PUT', `/api/evenings/${cup.id}`, body(fields))
-      return reload()
+      return reloadAfter(await savePhotos(cup.id, photos))
     }
     const { effects, name: _name, type: _type, ...rest } = fields
-    setLocal(state.cups.map((c) => (c.id === cup.id ? { ...c, ...rest, effects: { ...c.effects, Ты: effects } } : c)))
+    const saved = await savePhotos(cup.id, photos)
+    setLocal(state.cups.map((c) => (c.id === cup.id ? { ...c, ...rest, photos: localPhotos(c.id), effects: { ...c.effects, Ты: effects } } : c)))
+    if (!saved) set({ stale: PHOTO_FAILED })
   },
   async remove(id: string) {
     if (serverMode()) {
       await request('DELETE', `/api/evenings/${id}`)
       return reload()
     }
+    await savePhotos(id, Object.fromEntries(PHOTO_KINDS.map((kind) => [kind, null])))
     setLocal(state.cups.filter((c) => c.id !== id))
   },
+  /** The file of a session's photo. */
+  async photo(id: string, kind: PhotoKind): Promise<Blob> {
+    if (serverMode()) return requestBlob(`/api/evenings/${id}/photos/${kind}`)
+    return (await fetch(localStorage.getItem(photoKey(id, kind))!)).blob()
+  },
+  /** The photo the bot saved with a draft. */
+  draftPhoto: (id: string) => requestBlob(`/api/drafts/${id}/photo`),
   async removeDraft(id: string) {
     await request('DELETE', `/api/drafts/${id}`)
     return reload()
@@ -157,8 +217,8 @@ export const cupStore = {
     set({ status: 'loading' })
     return reload()
   },
-  /** Reads the data again without hiding what is on the screen. */
-  refresh: reload,
+  /** Reads the data again without hiding what is on the screen. The demo has nothing to read, the notice just goes. */
+  refresh: async () => (serverMode() ? reload() : set({ stale: '' })),
 }
 
 const subscribe = (l: () => void) => {

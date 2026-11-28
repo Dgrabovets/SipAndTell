@@ -1,3 +1,4 @@
+import type { PhotoKind } from './photos'
 import type { Mood } from './moods'
 
 export type TeaType = 'Улун' | 'Зелёный' | 'Пуэр' | 'Чёрный' | 'Белый'
@@ -35,6 +36,8 @@ export const EFFECTS_COUNT = 7
 export const EFFECT_LABELS = ['Взбодрил', 'Успокоил', 'Согрел', 'Собрал мысли', 'Разморило', 'Поднял настроение', 'Взвинтил']
 
 export interface Cup {
+  /** Which photos the session has, the files are loaded when shown. */
+  photos?: PhotoKind[]
   id: string
   name: string
   type: TeaType
