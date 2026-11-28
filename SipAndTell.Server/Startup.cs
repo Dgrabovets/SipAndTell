@@ -77,10 +77,21 @@ namespace SipAndTell.Server
             }
 
             app.UseDefaultFiles();
-            app.UseStaticFiles();
+            // The page names the asset files of its build, so a phone must ask whether the page changed.
+            var files = new StaticFileOptions
+            {
+                OnPrepareResponse = response =>
+                {
+                    if (response.File.Name == "index.html")
+                    {
+                        response.Context.Response.Headers.CacheControl = "no-cache";
+                    }
+                }
+            };
+            app.UseStaticFiles(files);
             app.UseMiddleware<TelegramAuthMiddleware>();
             app.MapControllers();
-            app.MapFallbackToFile("index.html");
+            app.MapFallbackToFile("index.html", files);
         }
 
         #endregion Methods

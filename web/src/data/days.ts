@@ -14,7 +14,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 
 const mondayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - weekdayOf(d))
 
-/** Group title in the list: today, yesterday, this week, last week, then the month name. */
+/** Group title in the list: today, yesterday, this week, last week, then the month name, with the year for other years. */
 export function dayGroup(date: Date, now = new Date()): string {
   const days = Math.round((+startOfDay(now) - +startOfDay(date)) / DAY_MS)
   if (days <= 0) return 'Сегодня'
@@ -22,7 +22,8 @@ export function dayGroup(date: Date, now = new Date()): string {
   const weeks = Math.round((+mondayOf(now) - +mondayOf(date)) / (7 * DAY_MS))
   if (weeks <= 0) return 'На этой неделе'
   if (weeks === 1) return 'На прошлой неделе'
-  return MONTHS[date.getMonth()]
+  const month = MONTHS[date.getMonth()]
+  return date.getFullYear() === now.getFullYear() ? month : `${month} ${date.getFullYear()}`
 }
 
 /** "18 ноября". */

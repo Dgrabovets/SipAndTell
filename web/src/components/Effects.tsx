@@ -55,20 +55,19 @@ export function EffectTab({ cup }: { cup: Cup }) {
   const [asked, setMode] = useState<Mode>('both')
   const others = useCups().filter((c) => c.id !== cup.id)
   const [pickedId, setPickedId] = useState<string | null>(null)
-  const other = others.find((c) => c.id === pickedId) ?? others[0]
-  const canCompare = others.length > 0
+  // There is no other session when this is the only one.
+  const other: Cup | undefined = others.find((c) => c.id === pickedId) ?? others[0]
   const friendNames = Object.keys(cup.effects).filter((n) => n !== 'Ты')
-  const mode: Mode = asked === 'versus' && canCompare ? 'versus' : 'both'
+  const mode: Mode = asked === 'versus' && other ? 'versus' : 'both'
   const mine = cup.effects['Ты']
   const hasFriends = friendNames.length > 0
-  const sameTea = cup.type === other.type
 
   const series: Series[] =
     mode === 'both'
       ? [{ name: 'Ты', color: YOU_BAR, values: mine }, ...(hasFriends ? [{ name: 'Друзья', color: FRIENDS_BAR, values: averageOf(friendNames.map((n) => cup.effects[n])) }] : [])]
       : [
           { name: cup.name, color: TEA_CHART[cup.type], values: mine },
-          { name: other.name, color: sameTea ? SAME_TYPE : TEA_CHART[other.type], values: other.effects['Ты'] },
+          { name: other!.name, color: cup.type === other!.type ? SAME_TYPE : TEA_CHART[other!.type], values: other!.effects['Ты'] },
         ]
 
   const caption = mode === 'both' ? (hasFriends ? `Друзья, которых посчитали: ${friendNames.join(', ')}.` : 'Друзья пока не отметили, как подействовал этот чай.') : 'Твои ощущения от двух чаёв рядом.'
@@ -76,7 +75,7 @@ export function EffectTab({ cup }: { cup: Cup }) {
   return (
     <div className="details effect-tab">
       <div className="seg" role="tablist" aria-label="Что показать">
-        {MODES.filter((m) => m.id === 'both' || canCompare).map((m) => (
+        {MODES.filter((m) => m.id === 'both' || other).map((m) => (
           <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)}>
             {mode === m.id && <motion.span className="seg-mark" layoutId="seg-mark" transition={{ type: 'spring', stiffness: 460, damping: 34 }} />}
             <span>{m.label}</span>
@@ -84,7 +83,7 @@ export function EffectTab({ cup }: { cup: Cup }) {
         ))}
       </div>
 
-      {mode === 'versus' && (
+      {mode === 'versus' && other && (
         <div className="versus-pick" role="group" aria-label="С каким чаем сравнить">
           {others.map((c) => (
             <button key={c.id} aria-pressed={c.id === other.id} onClick={() => setPickedId(c.id)}>

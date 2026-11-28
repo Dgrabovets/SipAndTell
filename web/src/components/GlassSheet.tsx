@@ -17,30 +17,49 @@ interface Props {
   rippleFrom?: 'top' | 'bottom'
 }
 
+/** Close actions of the open sheets, the last one is on top: only it reacts to Back and Escape. */
+const stack: { current: () => void }[] = []
+
 /** Glass sheet sliding up from the bottom. Closed by the cross, by swiping down the grip or by tapping the backdrop.
  *  The ripple of a tapped card flows into it when it opens. */
 export function GlassSheet({ open, label, onClose, children, tint, narrow, rippleFrom = 'top' }: Props) {
   const controls = useDragControls()
   const sheet = useRef<HTMLDivElement>(null)
 
-  // Telegram's system Back button closes the open sheet, the app has no second back arrow.
+  // The newest close action, so the listeners below are added once per opening and keep the order of the sheets.
+  const close = useRef(onClose)
+  useEffect(() => {
+    close.current = onClose
+  })
+
+  // Telegram's system Back button and Escape close the top sheet, the app has no second back arrow.
   useEffect(() => {
     if (!open) return
+    stack.push(close)
+    const back = () => {
+      if (stack.at(-1) === close) close.current()
+    }
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') back()
+    }
+    window.addEventListener('keydown', key)
     try {
       webApp.BackButton.show()
-      webApp.BackButton.onClick(onClose)
+      webApp.BackButton.onClick(back)
     } catch {
       /* there is no Back button outside Telegram */
     }
     return () => {
+      stack.splice(stack.indexOf(close), 1)
+      window.removeEventListener('keydown', key)
       try {
-        webApp.BackButton.offClick(onClose)
-        webApp.BackButton.hide()
+        webApp.BackButton.offClick(back)
+        if (stack.length === 0) webApp.BackButton.hide()
       } catch {
         /* there is no Back button outside Telegram */
       }
     }
-  }, [open, onClose])
+  }, [open])
 
   useEffect(() => {
     if (open && sheet.current) flowRippleInto(sheet.current, rippleFrom)

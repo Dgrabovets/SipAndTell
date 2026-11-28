@@ -11,6 +11,7 @@ import { Score } from '../components/Score'
 import { SoundToggle } from '../components/SoundToggle'
 import { SwipeRow } from '../components/SwipeRow'
 import { TEA_COLOR, type Cup } from '../data/cups'
+import { failureText } from '../data/api'
 import { dayGroup } from '../data/days'
 import { drinkStore } from '../data/drinkStore'
 import { cupStore, useAppState } from '../data/store'
@@ -64,8 +65,8 @@ export function Home() {
       haptics.warning()
       setToDelete(null)
       setShown(false)
-    } catch {
-      setDeleteError('Не удалилось. Проверь связь и попробуй ещё раз.')
+    } catch (e) {
+      setDeleteError(failureText(e, 'Не удалилось. Проверь связь и попробуй ещё раз.'))
     }
   }
 
@@ -92,7 +93,7 @@ export function Home() {
 
       {status === 'ready' && stale && (
         <div className="form-error" role="alert">
-          Не удалось обновить данные.
+          {stale}
           <button className="glass-btn retry" onClick={() => cupStore.refresh()}>
             Обновить
           </button>

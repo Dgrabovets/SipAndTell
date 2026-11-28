@@ -5,6 +5,7 @@ import { PLACE_LABELS, TEA_CHART, TEA_COLOR, TIME_LABELS, type Cup, type TeaType
 import { dayKey } from '../data/days'
 import { mean, oneDecimal } from '../data/format'
 import { useCups } from '../data/store'
+import { sharedRatings } from '../data/teas'
 
 const DAYS = 14
 const scoresOf = (list: Cup[]) => list.flatMap((c) => (c.score === null ? [] : [c.score]))
@@ -61,9 +62,10 @@ export function StatsScreen() {
   const meanMood = cups[0].mood.map((_, i) => mean(cups.map((c) => c.mood[i])) ?? 0)
   const count = <K extends string>(pick: (c: Cup) => K, labels: Record<K, string>) => (Object.keys(labels) as K[]).map((k) => ({ label: labels[k], count: cups.filter((c) => pick(c) === k).length })).filter((i) => i.count > 0)
 
-  const withFriends = cups.filter((c) => c.friends.length > 0 && c.score !== null)
-  const mine = mean(scoresOf(withFriends)) ?? 0
-  const theirs = mean(withFriends.flatMap((c) => c.friends.map((f) => f.score))) ?? 0
+  const shared = sharedRatings(cups)
+  // The user's score counts once per tea, however many friends rated it.
+  const mine = mean([...new Map(shared.map((s) => [s.cup.id, s.mine])).values()]) ?? 0
+  const theirs = mean(shared.map((s) => s.friend.score)) ?? 0
   const diff = mine - theirs
 
   return (
@@ -116,7 +118,7 @@ export function StatsScreen() {
         <Share items={count((c) => c.place, PLACE_LABELS)} />
       </section>
 
-      {withFriends.length > 0 && (
+      {shared.length > 0 && (
         <section className="stat-card">
           <h3 className="block-title">Ты и друзья</h3>
           <div className="type-row">

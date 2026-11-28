@@ -14,6 +14,7 @@ describe('dayGroup', () => {
     [day(10, 9), 'На прошлой неделе'],
     [day(10, 8), 'Ноябрь'],
     [day(9, 28), 'Октябрь'],
+    [new Date(2025, 10, 8), 'Ноябрь 2025'],
   ])('%s belongs to %s', (date, label) => {
     expect(dayGroup(date, now)).toBe(label)
   })

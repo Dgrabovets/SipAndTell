@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from 'react'
 import { AboutTea } from '../components/AboutTea'
 import { GlassSheet } from '../components/GlassSheet'
 import { Score } from '../components/Score'
-import { NO_ABOUT, TYPE_FROM_SERVER, serverMode, type TeaDto } from '../data/api'
+import { NO_ABOUT, TYPE_FROM_SERVER, failureText, serverMode, type TeaDto } from '../data/api'
 import { TEA_COLOR, type TeaType } from '../data/cups'
 import { drinkStore } from '../data/drinkStore'
 import { cupStore, useAppState } from '../data/store'
@@ -11,12 +11,12 @@ import { teasOf } from '../data/teas'
 
 /** Administrator block: new teas wait here to be approved or rejected. */
 function Moderation({ pending }: { pending: TeaDto[] }) {
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
   if (pending.length === 0) return null
 
   const decide = (id: string, approve: boolean) => {
-    setFailed(false)
-    cupStore.moderate(id, approve).catch(() => setFailed(true))
+    setFailed('')
+    cupStore.moderate(id, approve).catch((e) => setFailed(failureText(e, 'Не получилось. Попробуй ещё раз.')))
   }
 
   return (
@@ -24,7 +24,7 @@ function Moderation({ pending }: { pending: TeaDto[] }) {
       <h3 className="block-title">На проверке</h3>
       {failed && (
         <p className="form-error" role="alert">
-          Не получилось. Попробуй ещё раз.
+          {failed}
         </p>
       )}
       {pending.map((tea) => (
