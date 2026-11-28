@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import type { Cup } from '../data/cups'
+import { shareText } from '../data/effects'
 import { Icon } from './Icon'
 
 interface Props {
@@ -10,10 +11,9 @@ interface Props {
   onDelete: () => void
 }
 
-/** Text for sharing: name, score and review. The system share menu when there is one, otherwise the clipboard. */
+/** The system share menu when there is one, otherwise the clipboard. */
 async function share(cup: Cup) {
-  const rating = cup.score === null ? '' : `, ${cup.score} из 10`
-  const text = `Пил ${cup.name}${rating}. ${cup.review}`.trim()
+  const text = shareText(cup)
   try {
     if (navigator.share) await navigator.share({ text })
     else await navigator.clipboard.writeText(text)

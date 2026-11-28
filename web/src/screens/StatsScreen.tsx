@@ -1,8 +1,11 @@
 import { motion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
+import { Bars } from '../components/Effects'
 import { MoodBlock } from '../components/mood/MoodBlock'
+import { ProgressCard } from '../components/ProgressCard'
 import { PLACE_LABELS, TEA_CHART, TEA_COLOR, TIME_LABELS, type Cup, type TeaType } from '../data/cups'
 import { dayKey } from '../data/days'
+import { teaEffects } from '../data/effects'
 import { mean, oneDecimal } from '../data/format'
 import { useCups } from '../data/store'
 import { sharedRatings } from '../data/teas'
@@ -62,6 +65,7 @@ export function StatsScreen() {
   const meanMood = cups[0].mood.map((_, i) => mean(cups.map((c) => c.mood[i])) ?? 0)
   const count = <K extends string>(pick: (c: Cup) => K, labels: Record<K, string>) => (Object.keys(labels) as K[]).map((k) => ({ label: labels[k], count: cups.filter((c) => pick(c) === k).length })).filter((i) => i.count > 0)
 
+  const ownEffects = teaEffects(cups).mine
   const shared = sharedRatings(cups)
   // The user's score counts once per tea, however many friends rated it.
   const mine = mean([...new Map(shared.map((s) => [s.cup.id, s.mine])).values()]) ?? 0
@@ -72,6 +76,8 @@ export function StatsScreen() {
     <>
       <h1 className="title">Графики</h1>
       <p className="subtitle">Твой чай в цифрах</p>
+
+      <ProgressCard cups={cups} />
 
       <section className="stat-card">
         <h3 className="block-title">Чаепития за две недели</h3>
@@ -103,6 +109,13 @@ export function StatsScreen() {
           </div>
         ))}
       </section>
+
+      {ownEffects && (
+        <section className="stat-card">
+          <h3 className="block-title">Как на тебя действует чай</h3>
+          <Bars series={[{ name: 'Ты', color: '#f2a33a', values: ownEffects }]} />
+        </section>
+      )}
 
       {meanMood.some((v) => v > 0) && (
         <section className="stat-card">

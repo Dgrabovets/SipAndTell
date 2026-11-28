@@ -2471,3 +2471,30 @@ html[data-photos='wide'] .details .photo-strip {
   border-radius: 50%;
   background: rgb(20 12 8 / 0.6);
 }
+
+/* Progress on the charts screen */
+.progress-track {
+  display: block;
+}
+
+.progress-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-types .untried {
+  opacity: 0.4;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

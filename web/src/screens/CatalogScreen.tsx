@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
 import { AboutTea } from '../components/AboutTea'
+import { TeaEffect } from '../components/Effects'
 import { GlassSheet } from '../components/GlassSheet'
 import { Score } from '../components/Score'
 import { NO_ABOUT, TYPE_FROM_SERVER, failureText, serverMode, type TeaDto } from '../data/api'
@@ -118,6 +119,7 @@ export function CatalogScreen() {
               {picked.type}
               {picked.rating !== null && `, средняя оценка ${picked.rating.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`}
             </p>
+            <TeaEffect sessions={cups.filter((c) => c.name.toLowerCase() === picked.key)} />
             <AboutTea about={picked.about} type={picked.type} />
             <motion.button
               className="save-btn"
