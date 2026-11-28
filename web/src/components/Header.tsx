@@ -3,11 +3,10 @@ import { useState, type ReactNode } from 'react'
 import { TEA_COLOR, type Cup } from '../data/cups'
 import { useCups } from '../data/store'
 import { WEEKDAYS, dayKey, weekdayOf } from '../data/days'
+import { mean, shortDecimal } from '../data/format'
 
 const WEEK_DAYS = 7
 const DAY_MS = 86_400_000
-
-const oneDecimal = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
 
 /** The last seven days, oldest first. */
 function weekDays(now: Date): Date[] {
@@ -20,7 +19,7 @@ function weekStats(all: Cup[], now: Date) {
   const from = +days[0]
   const cups = all.filter((c) => +c.date >= from - DAY_MS / 2)
   const scores = cups.flatMap((c) => (c.score === null ? [] : [c.score]))
-  const average = scores.reduce((sum, score) => sum + score, 0) / (scores.length || 1)
+  const average = mean(scores)
   const counts = new Map<string, number>()
   for (const c of cups) counts.set(c.type, (counts.get(c.type) ?? 0) + 1)
   const favourite = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'
@@ -47,7 +46,7 @@ function Week({ s }: { s: Stats }) {
         ))}
       </div>
       <p>
-        <b>{s.count}</b> чаепитий · средняя <b>{oneDecimal(s.average)}</b> · любимый <b>{s.favourite}</b>
+        <b>{s.count}</b> чаепитий · средняя <b>{shortDecimal(s.average)}</b> · любимый <b>{s.favourite}</b>
       </p>
     </motion.div>
   )

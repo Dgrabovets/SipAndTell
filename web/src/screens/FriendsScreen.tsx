@@ -3,13 +3,12 @@ import { useState, type CSSProperties } from 'react'
 import { Icon } from '../components/Icon'
 import { friendColor, serverMode } from '../data/api'
 import type { Cup } from '../data/cups'
+import { mean, oneDecimal } from '../data/format'
 import { cupStore, useAppState } from '../data/store'
 
 /** Bot user name for invite links, set at build time with VITE_BOT_USERNAME. */
 const BOT = import.meta.env.VITE_BOT_USERNAME as string | undefined
 
-const oneDecimal = (n: number) => n.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-const mean = (list: number[]) => list.reduce((sum, v) => sum + v, 0) / list.length
 
 interface FriendRow {
   id?: number
@@ -73,8 +72,8 @@ export function FriendsScreen() {
 
       <ul className="list friend-cards">
         {rows.map((f, i) => {
-          const mine = f.pairs.length ? mean(f.pairs.map((p) => p.mine)) : 0
-          const theirs = f.pairs.length ? mean(f.pairs.map((p) => p.theirs)) : 0
+          const mine = mean(f.pairs.map((p) => p.mine)) ?? 0
+          const theirs = mean(f.pairs.map((p) => p.theirs)) ?? 0
           const diff = mine - theirs
           return (
             <motion.li key={f.id ?? f.name} className="friend-card" style={{ '--c': f.color } as CSSProperties} initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.08, type: 'spring', stiffness: 260, damping: 24 }}>

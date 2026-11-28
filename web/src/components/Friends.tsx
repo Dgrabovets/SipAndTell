@@ -1,8 +1,7 @@
 import { motion } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { YOU_COLOR, type Cup } from '../data/cups'
-
-const oneDecimal = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
+import { mean, shortDecimal } from '../data/format'
 
 /** The user, when they rated the tea, followed by the friends. */
 const everyone = (cup: Cup): { name: string; score: number; color: string }[] => [...(cup.score === null ? [] : [{ name: 'Ты', score: cup.score, color: YOU_COLOR }]), ...cup.friends]
@@ -18,9 +17,9 @@ function marksOf(cup: Cup) {
 
 /** Comparison with friends: one scale from 0 to 10 with coloured marks and a small legend. */
 export function Friends({ cup }: { cup: Cup }) {
-  const average = cup.friends.reduce((sum, f) => sum + f.score, 0) / (cup.friends.length || 1)
+  const average = mean(cup.friends.map((f) => f.score)) ?? 0
   const diff = (cup.score ?? 0) - average
-  const note = cup.friends.length === 0 ? 'Друзья пока не оценили этот чай' : cup.score === null ? 'Ты не оценил этот чай' : Math.abs(diff) < 0.5 ? 'Оценки почти совпали' : diff > 0 ? `Ты щедрее друзей на ${oneDecimal(diff)}` : `Друзья щедрее тебя на ${oneDecimal(-diff)}`
+  const note = cup.friends.length === 0 ? 'Друзья пока не оценили этот чай' : cup.score === null ? 'Ты не оценил этот чай' : Math.abs(diff) < 0.5 ? 'Оценки почти совпали' : diff > 0 ? `Ты щедрее друзей на ${shortDecimal(diff)}` : `Друзья щедрее тебя на ${shortDecimal(-diff)}`
 
   return (
     <section className="friends" aria-label="Оценки друзей">

@@ -4,6 +4,9 @@ export type TeaType = 'Улун' | 'Зелёный' | 'Пуэр' | 'Чёрный
 export type Place = 'home' | 'work' | 'friends' | 'road'
 export type Daytime = 'morning' | 'day' | 'evening'
 
+export const PLACE_LABELS: Record<Place, string> = { home: 'Дома', work: 'На работе', friends: 'С друзьями', road: 'В дороге' }
+export const TIME_LABELS: Record<Daytime, string> = { morning: 'Утро', day: 'День', evening: 'Вечер' }
+
 export interface Friend {
   /** Telegram identifier, only for friends from the server. */
   id?: number

@@ -30,6 +30,12 @@ describe('toCup', () => {
     expect(cup.about.origin).toBe('')
   })
 
+  it('does not let a friend named like the user replace the own effects', () => {
+    const own = toCup({ ...dto, friends: [{ userId: 7, name: 'Ты', score: 8, effects: [0, 1, 0, 0, 0, 0, 0] }] })
+    expect(Object.keys(own.effects)).toEqual(['Ты', 'Ты 2'])
+    expect(own.effects['Ты']).toEqual(dto.effects)
+  })
+
   it('keeps namesakes apart and lists only friends who rated', () => {
     expect(cup.friends.map((f) => [f.id, f.name, f.score])).toEqual([[7, 'Аня', 8]])
     expect(Object.keys(cup.effects)).toEqual(['Ты', 'Аня', 'Аня 2'])
