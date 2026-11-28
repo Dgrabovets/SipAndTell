@@ -20,6 +20,7 @@ namespace SipAndTell.Infrastructure.Catalog.EntityConfigurations
             builder.Property(t => t.NormalizedName).HasMaxLength(200).IsRequired();
             builder.HasIndex(t => t.NormalizedName);
             builder.HasIndex(t => new { t.Status, t.OwnerId });
+            builder.OwnsOne(t => t.About);
         }
 
         #endregion Methods

@@ -16,5 +16,13 @@ namespace SipAndTell.Application.Catalog.Services
         /// <param name="cancellationToken">Cancellation token</param>
         /// <returns>Teas for the catalog screen</returns>
         Task<IReadOnlyList<TeaDto>> SearchAsync(long userId, string? text, int limit, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Teas waiting for a check, for administrators only
+        /// </summary>
+        /// <param name="limit">Maximum number of teas to return</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>Pending teas</returns>
+        Task<IReadOnlyList<TeaDto>> ListPendingAsync(int limit, CancellationToken cancellationToken = default);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using SipAndTell.Application.Auth.Services;
 using SipAndTell.Application.Bot.Services;
+using Microsoft.EntityFrameworkCore;
 using SipAndTell.Infrastructure;
 using SipAndTell.Infrastructure.Evenings.CommandHandlers;
 using SipAndTell.Server.Auth;
@@ -51,7 +52,7 @@ namespace SipAndTell.Server
         /// <param name="services">Service container</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddControllers();
+            services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateEveningCommandHandler).Assembly));
             services.AddInfrastructure(_configuration);
             services.AddSingleton(TimeProvider.System);
@@ -68,6 +69,13 @@ namespace SipAndTell.Server
         /// <param name="app">Application</param>
         public void Configure(WebApplication app)
         {
+            // Local runs and the container apply migrations on start when asked to.
+            if (_configuration.GetValue<bool>("Database:MigrateOnStartup"))
+            {
+                using var scope = app.Services.CreateScope();
+                scope.ServiceProvider.GetRequiredService<SipAndTellContext>().Database.Migrate();
+            }
+
             app.UseDefaultFiles();
             app.UseStaticFiles();
             app.UseMiddleware<TelegramAuthMiddleware>();

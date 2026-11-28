@@ -81,9 +81,34 @@ namespace SipAndTell.Server.Controllers
                     request.Review ?? string.Empty,
                     request.DrankAt ?? DateTimeOffset.UtcNow);
                 var id = await _mediator.Send(command, cancellationToken);
-                return CreatedAtAction(nameof(List), new { id });
+                return CreatedAtAction(nameof(List), null, new { id });
             }
             catch (TeaNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Edits the user's own tea session
+        /// </summary>
+        /// <param name="id">Tea session identifier</param>
+        /// <param name="request">New values</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateEveningRequest request, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var command = new UpdateEveningCommand(HttpContext.GetTelegramUser().Id, id, request.Score, request.Place, request.Time, request.Mood, request.Effects, request.Review ?? string.Empty);
+                await _mediator.Send(command, cancellationToken);
+                return NoContent();
+            }
+            catch (EveningNotFoundException)
             {
                 return NotFound();
             }

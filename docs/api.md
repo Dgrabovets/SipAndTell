@@ -1,49 +1,75 @@
-# API сервера
+# Server API
 
-Сервер: ASP.NET Core на .NET 10, один процесс. Раздаёт клиент из `wwwroot`, API под `/api` и вебхук бота под `/bot`.
+ASP.NET Core on .NET 10, one process. It serves the client from `wwwroot`, the API under `/api` and the bot webhook under `/bot`.
 
-## Настройки
+## Settings
 
-Всё секретное берётся из окружения, в репозитории их нет.
+Everything secret comes from the environment and is not stored in the repository.
 
-| Переменная | Что это |
+| Variable | Meaning |
 |---|---|
-| `Telegram__BotToken` | токен бота, по нему проверяется подпись Mini App |
-| `Telegram__WebhookSecret` | секрет вебхука, Telegram присылает его в заголовке `X-Telegram-Bot-Api-Secret-Token` |
-| `ConnectionStrings__Default` | строка подключения к PostgreSQL |
+| `Telegram__BotToken` | bot token, the Mini App signature is checked against it |
+| `Telegram__WebhookSecret` | webhook secret, Telegram sends it in the `X-Telegram-Bot-Api-Secret-Token` header |
+| `ConnectionStrings__Default` | PostgreSQL connection string |
+| `Moderation__AdminIds` | Telegram identifiers of administrators, separated by commas |
+| `Database__MigrateOnStartup` | `true` to apply migrations when the server starts |
 
-## Вход
+## Sign-in
 
-Каждый запрос под `/api` несёт заголовок `Authorization: tma <initData>`, где `initData` это строка запуска Mini App (`webApp.initData`). Сервер проверяет подпись HMAC-SHA256 от токена бота и срок (24 часа). Без верной подписи ответ 401.
+Every `/api` request carries `Authorization: tma <initData>`, where `initData` is the Mini App launch string (`webApp.initData`). The server checks the HMAC-SHA256 signature made from the bot token and the age (24 hours). Without a valid signature the answer is 401.
 
-## Чаепития
+## Profile and friends
 
-- `GET /api/evenings?limit=50` свои чаепития, новые первыми. Чужие не возвращаются.
-- `POST /api/evenings` добавить. Тело: `teaId` известного чая или `newTeaName` и `newTeaType` (`Oolong`, `Green`, `Puer`, `Black`, `White`), `score` от 1 до 10 или `null`, `place` (`Home`, `Work`, `Friends`, `Road`), `time` (`Morning`, `Day`, `Evening`), `mood` из 8 чисел от 0 до 1, `effects` из 7 чисел от 0 до 1, `review`, `drankAt` (по умолчанию сейчас). Новый чай получает состояние «ждёт проверки» и виден только автору. Ответ 201. Ошибка в данных 400, чужой или неизвестный чай 404.
-- `DELETE /api/evenings/{id}` удалить своё. Чужое выглядит как несуществующее, ответ 404.
+- `GET /api/me`: `id`, `firstName`, `inviteCode`, `isAdmin`. The first call creates the user.
+- `GET /api/friends`: friends as `id` and `firstName`.
+- `POST /api/friends/accept` with `{ "code": "..." }`: both people become friends. Repeating changes nothing. An unknown code or one's own code: 404.
+- `DELETE /api/friends/{id}`: ends the friendship from either side.
 
-Порядок осей настроения: бодро, радостно, любопытно, уютно, устало, грустно, раздражённо, тревожно. Порядок осей эффекта: взбодрил, успокоил, согрел, собрал мысли, разморило, поднял настроение, взвинтил.
+## Tea sessions
 
-## Каталог
+- `GET /api/evenings?limit=50`: own sessions, newest first. Each has `about` (reference text or null) and `friends`: the latest rating (`score`, `effects`) of each friend for a tea with the same name. A friend's review text is never shared.
+- `POST /api/evenings`: `teaId` of a known tea, or `newTeaName` and `newTeaType` (`Oolong`, `Green`, `Puer`, `Black`, `White`), `score` from 1 to 10 or null, `place` (`Home`, `Work`, `Friends`, `Road`), `time` (`Morning`, `Day`, `Evening`), `mood` of 8 numbers from 0 to 1, `effects` of 7 numbers from 0 to 1, `review`, `drankAt` (now by default). A new tea is pending and visible to its author only. 201 with `id`, 400 for bad data, 404 for a foreign or unknown tea.
+- `PUT /api/evenings/{id}`: `score`, `place`, `time`, `mood`, `effects`, `review`. Own sessions only, otherwise 404.
+- `DELETE /api/evenings/{id}`: own sessions only, otherwise 404.
 
-- `GET /api/catalog?text=&limit=50` проверенные чаи и свои, ждущие проверки. Чужие непроверенные не возвращаются.
+Mood axes in order: energetic, joyful, curious, cosy, tired, sad, irritated, anxious. Effect axes in order: energised, calmed, warmed, focused, made sleepy, lifted the mood, made nervous.
 
-## Черновики
+## Catalog and moderation
 
-Файл не сохраняется, он только разбирается. Сейчас вместо ИИ имитация, которая всегда возвращает один черновик.
+- `GET /api/catalog?text=&limit=50`: confirmed teas and the user's own unconfirmed ones.
+- `GET /api/moderation/teas`: pending teas, administrators only (403 otherwise).
+- `POST /api/moderation/teas/{id}/approve`: the tea becomes public and gets its reference text.
+- `POST /api/moderation/teas/{id}/reject`: the tea stays visible to its author only.
 
-- `POST /api/drafts/photo` (multipart, поле `file`, до 15 МБ): название и тип чая.
-- `POST /api/drafts/voice` (multipart, поле `file`): оценка, место, время, настроение, эффекты, отзыв словами человека.
+## Drafts
 
-## Бот
+The uploaded file is analysed and not stored. The AI is a fake for now and always returns the same draft.
 
-- `POST /bot/update` вебхук Telegram. Без верного секрета ответ 404.
+- `POST /api/drafts/photo` (multipart field `file`, up to 15 MB): tea name and type.
+- `POST /api/drafts/voice` (multipart field `file`): score, place, time, mood, effects and the review in the person's words.
+- `GET /api/drafts`: drafts the bot made for this user, newest first.
+- `DELETE /api/drafts/{id}`: removes own draft.
 
-Бот разбирает присланные фото, голосовые и видео (звук видео как голосовое), отвечает в чат и после успешного разбора удаляет присланное сообщение. При сбое сообщение остаётся, человек может отправить его снова. Хранится только текст, аудио и видео не сохраняются.
+## Bot
 
-## Что ещё не сделано
+- `POST /bot/update`: Telegram webhook. Without the secret: 404.
 
-- Друзья, приглашения по ссылке и общая статистика на сервере.
-- Модерация каталога (подтверждение чая админом).
-- Миграции базы и настоящая модель ИИ.
-- Хранение черновика, присланного боту, чтобы приложение его открывало.
+The bot analyses a sent photo, voice message or video (the sound of a video is treated as voice), saves a draft, answers in the chat and then deletes the sent message. If anything fails the message stays, so it can be sent again. Audio and video are never stored.
+
+## Run and check locally
+
+```bash
+docker run -d --name sipandtell-db -e POSTGRES_PASSWORD=local -e POSTGRES_DB=sipandtell -p 127.0.0.1:55432:5432 postgres:16
+```
+
+Start the server with `Telegram__BotToken=123456:local-development-token`, `Moderation__AdminIds=100`, `Database__MigrateOnStartup=true`, `ConnectionStrings__Default="Host=127.0.0.1;Port=55432;Database=sipandtell;Username=postgres;Password=local"` and `ASPNETCORE_URLS=http://127.0.0.1:5199`:
+
+```bash
+dotnet run --project SipAndTell.Server --no-launch-profile
+```
+
+```bash
+python tools/api_check.py
+```
+
+New migration after a model change: `dotnet tool restore`, then `dotnet ef migrations add <Name> --project SipAndTell.Infrastructure --startup-project SipAndTell.Server --output-dir Migrations`.

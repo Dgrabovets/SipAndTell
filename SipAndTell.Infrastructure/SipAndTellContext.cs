@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SipAndTell.Application.Accounts.Models.Entities;
 using SipAndTell.Application.Catalog.Models.Entities;
+using SipAndTell.Application.Drafts.Models.Entities;
 using SipAndTell.Application.Common.SeedWork;
 using SipAndTell.Application.Evenings.Models.Entities;
 
@@ -33,6 +35,21 @@ namespace SipAndTell.Infrastructure
         /// Users' tea sessions
         /// </summary>
         public DbSet<Evening> Evenings => Set<Evening>();
+
+        /// <summary>
+        /// People who opened the app
+        /// </summary>
+        public DbSet<User> Users => Set<User>();
+
+        /// <summary>
+        /// Friendships
+        /// </summary>
+        public DbSet<Friendship> Friendships => Set<Friendship>();
+
+        /// <summary>
+        /// Drafts made by the bot
+        /// </summary>
+        public DbSet<Draft> Drafts => Set<Draft>();
 
         #endregion Properties
 

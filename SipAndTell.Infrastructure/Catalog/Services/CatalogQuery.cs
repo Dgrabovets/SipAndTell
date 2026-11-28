@@ -57,7 +57,18 @@ namespace SipAndTell.Infrastructure.Catalog.Services
             return await query
                 .OrderBy(t => t.NormalizedName)
                 .Take(Math.Clamp(limit, 1, MaxLimit))
-                .Select(t => new TeaDto(t.Id, t.Name, t.Type, t.Status))
+                .Select(t => new TeaDto(t.Id, t.Name, t.Type, t.Status, t.About))
+                .ToListAsync(cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public async Task<IReadOnlyList<TeaDto>> ListPendingAsync(int limit, CancellationToken cancellationToken = default)
+        {
+            return await _context.Teas.AsNoTracking()
+                .Where(t => t.Status == CatalogStatus.Pending)
+                .OrderBy(t => t.NormalizedName)
+                .Take(Math.Clamp(limit, 1, MaxLimit))
+                .Select(t => new TeaDto(t.Id, t.Name, t.Type, t.Status, t.About))
                 .ToListAsync(cancellationToken);
         }
 

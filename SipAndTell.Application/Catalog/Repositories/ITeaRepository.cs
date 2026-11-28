@@ -15,6 +15,14 @@ namespace SipAndTell.Application.Catalog.Repositories
         void Add(Tea tea);
 
         /// <summary>
+        /// Finds any tea by identifier. For administrators only.
+        /// </summary>
+        /// <param name="id">Tea identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>The tea or null</returns>
+        Task<Tea?> GetAnyAsync(Guid id, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Finds a tea by identifier among those visible to the user: confirmed ones and their own
         /// </summary>
         /// <param name="id">Tea identifier</param>

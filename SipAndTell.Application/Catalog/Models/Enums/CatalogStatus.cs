@@ -13,6 +13,11 @@
         /// <summary>
         /// Checked: visible to everyone
         /// </summary>
-        Confirmed = 1
+        Confirmed = 1,
+
+        /// <summary>
+        /// Rejected by an administrator: visible to the author only
+        /// </summary>
+        Rejected = 2
     }
 }

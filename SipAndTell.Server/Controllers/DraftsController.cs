@@ -1,5 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using SipAndTell.Application.Ai.Services;
+using SipAndTell.Application.Drafts.Commands;
+using SipAndTell.Application.Drafts.Exceptions;
+using SipAndTell.Application.Drafts.Services;
+using SipAndTell.Server.Auth;
 
 namespace SipAndTell.Server.Controllers
 {
@@ -26,6 +31,16 @@ namespace SipAndTell.Server.Controllers
         /// </summary>
         private readonly IAiDraftService _ai;
 
+        /// <summary>
+        /// Command mediator
+        /// </summary>
+        private readonly IMediator _mediator;
+
+        /// <summary>
+        /// Draft reading
+        /// </summary>
+        private readonly IDraftQuery _query;
+
         #endregion Fields
 
         #region Constructor
@@ -34,14 +49,47 @@ namespace SipAndTell.Server.Controllers
         /// Creates the controller
         /// </summary>
         /// <param name="ai">Photo and story analysis</param>
-        public DraftsController(IAiDraftService ai)
+        /// <param name="mediator">Command mediator</param>
+        /// <param name="query">Draft reading</param>
+        public DraftsController(IAiDraftService ai, IMediator mediator, IDraftQuery query)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
+            _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+            _query = query ?? throw new ArgumentNullException(nameof(query));
         }
 
         #endregion Constructor
 
         #region Methods
+
+        /// <summary>
+        /// The user's drafts made by the bot
+        /// </summary>
+        /// <param name="cancellationToken">Cancellation token</param>
+        [HttpGet]
+        public async Task<IActionResult> List(CancellationToken cancellationToken = default)
+        {
+            return Ok(await _query.ListAsync(HttpContext.GetTelegramUser().Id, cancellationToken));
+        }
+
+        /// <summary>
+        /// Removes a draft
+        /// </summary>
+        /// <param name="id">Draft identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await _mediator.Send(new DeleteDraftCommand(HttpContext.GetTelegramUser().Id, id), cancellationToken);
+                return NoContent();
+            }
+            catch (DraftNotFoundException)
+            {
+                return NotFound();
+            }
+        }
 
         /// <summary>
         /// Analyses a photo of tea

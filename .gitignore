@@ -429,3 +429,7 @@ FodyWeavers.xsd
 
 # Local git worktrees
 .worktrees/
+
+# Local secrets and Python caches
+.env
+__pycache__/

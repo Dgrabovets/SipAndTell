@@ -49,6 +49,12 @@ namespace SipAndTell.Infrastructure.Catalog.Repositories
         }
 
         /// <inheritdoc />
+        public Task<Tea?> GetAnyAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            return _context.Teas.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+        }
+
+        /// <inheritdoc />
         public Task<Tea?> GetVisibleAsync(Guid id, long userId, CancellationToken cancellationToken = default)
         {
             return _context.Teas.FirstOrDefaultAsync(t => t.Id == id && (t.Status == CatalogStatus.Confirmed || t.OwnerId == userId), cancellationToken);
@@ -60,7 +66,7 @@ namespace SipAndTell.Infrastructure.Catalog.Repositories
             var normalized = Tea.Normalize(name);
             return _context.Teas
                 .Where(t => t.NormalizedName == normalized && (t.Status == CatalogStatus.Confirmed || t.OwnerId == userId))
-                .OrderByDescending(t => t.Status)
+                .OrderByDescending(t => t.Status == CatalogStatus.Confirmed)
                 .FirstOrDefaultAsync(cancellationToken);
         }
 

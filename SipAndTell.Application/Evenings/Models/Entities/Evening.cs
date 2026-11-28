@@ -53,26 +53,14 @@ namespace SipAndTell.Application.Evenings.Models.Entities
         /// <param name="drankAt">When the tea was drunk</param>
         public Evening(long ownerId, Guid teaId, int? score, Place place, Daytime time, IReadOnlyList<double> mood, IReadOnlyList<double> effects, string review, DateTimeOffset drankAt)
         {
-            if (score is < 1 or > 10)
-            {
-                throw new ArgumentOutOfRangeException(nameof(score), "Score must be from 1 to 10");
-            }
-
             Id = Guid.NewGuid();
             OwnerId = ownerId;
             TeaId = teaId;
-            Score = score;
-            Place = place;
-            Time = time;
-            Mood = CheckAxes(mood, MoodAxes, nameof(mood));
-            Effects = CheckAxes(effects, EffectAxes, nameof(effects));
-            Review = (review ?? string.Empty).Trim();
-            if (Review.Length > MaxReviewLength)
-            {
-                throw new ArgumentException("Review is too long", nameof(review));
-            }
-
             DrankAt = drankAt;
+            Mood = [];
+            Effects = [];
+            Review = string.Empty;
+            Update(score, place, time, mood, effects, review);
         }
 
         #endregion Constructor
@@ -132,6 +120,38 @@ namespace SipAndTell.Application.Evenings.Models.Entities
         #endregion Properties
 
         #region Methods
+
+        /// <summary>
+        /// Changes what the person wrote about the session. Nothing changes when a value is invalid.
+        /// </summary>
+        /// <param name="score">Score from 1 to 10, or null when not rated</param>
+        /// <param name="place">Where the tea was drunk</param>
+        /// <param name="time">Time of day</param>
+        /// <param name="mood">Strength of the eight moods, each from 0 to 1</param>
+        /// <param name="effects">Strength of the seven tea effects, each from 0 to 1</param>
+        /// <param name="review">Own review</param>
+        public void Update(int? score, Place place, Daytime time, IReadOnlyList<double> mood, IReadOnlyList<double> effects, string review)
+        {
+            if (score is < 1 or > 10)
+            {
+                throw new ArgumentOutOfRangeException(nameof(score), "Score must be from 1 to 10");
+            }
+
+            var checkedMood = CheckAxes(mood, MoodAxes, nameof(mood));
+            var checkedEffects = CheckAxes(effects, EffectAxes, nameof(effects));
+            var text = (review ?? string.Empty).Trim();
+            if (text.Length > MaxReviewLength)
+            {
+                throw new ArgumentException("Review is too long", nameof(review));
+            }
+
+            Score = score;
+            Place = place;
+            Time = time;
+            Mood = checkedMood;
+            Effects = checkedEffects;
+            Review = text;
+        }
 
         /// <summary>
         /// Checks the number of axes and the range of values

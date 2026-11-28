@@ -1,0 +1,124 @@
+"""End-to-end check of a running server: sign-in, tea sessions, friends, privacy and moderation
+
+The server must run with the same bot token and with user 100 listed as an administrator:
+Moderation__AdminIds=100. Usage: python tools/api_check.py
+"""
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+
+import init_data
+import settings
+
+# The administrator and two ordinary people. The ordinary ones get new identifiers on every run.
+ADMIN_ID = 100
+FIRST_PERSON_ID = int(time.time())
+SECOND_PERSON_ID = FIRST_PERSON_ID + 1
+# Seconds to wait for one answer.
+TIMEOUT_SECONDS = 20
+
+
+# region Requests
+def call(method: str,
+         path: str,
+         user_id: int | None = None,
+         body: dict | None = None) -> tuple[int, object]:
+    """Sends one request to the server
+
+    Args:
+        method: HTTP method
+        path: Path starting with a slash
+        user_id: Who sends it, `None` for a request without a signature
+        body: JSON body
+
+    Returns:
+        Status code and the parsed answer, `None` when the answer is empty
+    """
+    request = urllib.request.Request(settings.server_url() + path, method=method, data=None if body is None else json.dumps(body).encode())
+    request.add_header("Content-Type", "application/json")
+    if user_id is not None:
+        # The header must be ASCII, the signed string already is.
+        request.add_header("Authorization", "tma " + init_data.sign(user_id, f"User {user_id}", settings.bot_token()))
+
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            text = response.read().decode()
+            return response.status, json.loads(text) if text else None
+
+    except urllib.error.HTTPError as exception:
+        return exception.code, None
+
+
+def session(tea_name: str, score: int) -> dict:
+    """Body of a new tea session
+
+    Args:
+        tea_name: Name of a new tea
+        score: Score from 1 to 10
+
+    Returns:
+        Request body
+    """
+    return {"newTeaName": tea_name, "newTeaType": "Puer", "score": score, "place": "Home", "time": "Evening",
+            "mood": [0.5] * 8, "effects": [0.4] * 7, "review": "End-to-end check"}
+# endregion Requests
+
+
+# region Checks
+def check(title: str, condition: bool) -> None:
+    """Prints one result and stops on the first failure
+
+    Args:
+        title: What was checked
+        condition: Whether it holds
+    """
+    print(("ok    " if condition else "FAIL  ") + title)
+    if not condition:
+        sys.exit(1)
+
+
+def main() -> None:
+    """Runs the whole scenario"""
+    tea = f"Check tea {FIRST_PERSON_ID}"
+    check("no signature is rejected", call("GET", "/api/evenings")[0] == 401)
+
+    profile = call("GET", "/api/me", FIRST_PERSON_ID)[1]
+    check("profile has an invite code and no admin rights", len(profile["inviteCode"]) == 16 and not profile["isAdmin"])
+    check("first person adds a session", call("POST", "/api/evenings", FIRST_PERSON_ID, session(tea, 7))[0] == 201)
+    check("a score of 11 is rejected", call("POST", "/api/evenings", FIRST_PERSON_ID, session(tea, 11))[0] == 400)
+
+    own = call("GET", "/api/evenings", FIRST_PERSON_ID)[1]
+    check("first person sees one own session", len(own) == 1 and own[0]["teaName"] == tea and own[0]["score"] == 7)
+    check("second person sees nothing", call("GET", "/api/evenings", SECOND_PERSON_ID)[1] == [])
+    check("foreign session cannot be deleted", call("DELETE", f"/api/evenings/{own[0]['id']}", SECOND_PERSON_ID)[0] == 404)
+    check("foreign pending tea is hidden", call("GET", f"/api/catalog?text={FIRST_PERSON_ID}", SECOND_PERSON_ID)[1] == [])
+
+    call("POST", "/api/evenings", SECOND_PERSON_ID, session(tea, 9))
+    check("ratings are private before friendship", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"] == [])
+    check("invite is accepted", call("POST", "/api/friends/accept", SECOND_PERSON_ID, {"code": profile["inviteCode"]})[0] == 200)
+    check("friend rating appears", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"][0]["score"] == 7)
+    check("friendship works both ways", call("GET", "/api/friends", FIRST_PERSON_ID)[1][0]["id"] == SECOND_PERSON_ID)
+
+    edited = {**session(tea, 10), "review": "Edited"}
+    check("owner edits a session", call("PUT", f"/api/evenings/{own[0]['id']}", FIRST_PERSON_ID, edited)[0] == 204)
+    check("edit is saved", call("GET", "/api/evenings", FIRST_PERSON_ID)[1][0]["review"] == "Edited")
+
+    check("ordinary person cannot moderate", call("GET", "/api/moderation/teas", FIRST_PERSON_ID)[0] == 403)
+    pending = [item for item in call("GET", "/api/moderation/teas", ADMIN_ID)[1] if item["name"] == tea]
+    check("administrator sees both pending teas", len(pending) == 2)
+    check("administrator approves", call("POST", f"/api/moderation/teas/{pending[0]['id']}/approve", ADMIN_ID)[0] == 204)
+    visible = call("GET", f"/api/catalog?text={FIRST_PERSON_ID}", ADMIN_ID)[1]
+    check("approved tea is public and described", len(visible) == 1 and visible[0]["about"] is not None)
+
+    check("friend can be removed", call("DELETE", f"/api/friends/{FIRST_PERSON_ID}", SECOND_PERSON_ID)[0] == 204)
+    check("ratings disappear after removal", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"] == [])
+    check("drafts list is empty", call("GET", "/api/drafts", FIRST_PERSON_ID)[1] == [])
+    check("owner deletes a session", call("DELETE", f"/api/evenings/{own[0]['id']}", FIRST_PERSON_ID)[0] == 204)
+    check("webhook without the secret is hidden", call("POST", "/bot/update", body={})[0] == 404)
+# endregion Checks
+
+
+if __name__ == "__main__":
+    main()

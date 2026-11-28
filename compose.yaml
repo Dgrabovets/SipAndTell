@@ -1,0 +1,34 @@
+# The app and its database. Values come from .env (see .env.example), no secret is stored here.
+# Telegram requires HTTPS: put a reverse proxy with a certificate in front of port 8080.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sipandtell
+      POSTGRES_USER: sipandtell
+      POSTGRES_PASSWORD: ${SIPANDTELL_DB_PASSWORD:?set SIPANDTELL_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sipandtell -d sipandtell"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=db;Database=sipandtell;Username=sipandtell;Password=${SIPANDTELL_DB_PASSWORD}
+      Telegram__BotToken: ${SIPANDTELL_BOT_TOKEN:?set SIPANDTELL_BOT_TOKEN in .env}
+      Telegram__WebhookSecret: ${SIPANDTELL_WEBHOOK_SECRET:-}
+      Moderation__AdminIds: ${SIPANDTELL_ADMIN_IDS:-}
+      Database__MigrateOnStartup: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  db-data:
