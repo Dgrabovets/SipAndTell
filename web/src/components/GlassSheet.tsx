@@ -9,35 +9,35 @@ interface Props {
   label: string
   onClose: () => void
   children: ReactNode
-  /** Цвет чая: шторка подкрашивается им, как карточка. */
+  /** Tea colour: the sheet is tinted with it, like the card. */
   tint?: string
-  /** Узкая шторка (календарь): на широком экране не растягивается на всю ширину. */
+  /** Narrow sheet (calendar): on a wide screen it does not stretch to full width. */
   narrow?: boolean
-  /** Откуда в шторку входит рябь от нажатия на карточку: сверху или снизу. */
+  /** Where the card ripple enters the sheet: from the top or the bottom. */
   rippleFrom?: 'top' | 'bottom'
 }
 
-/** Стеклянная шторка снизу, выезжает снизу. Закрывается крестиком, смахиванием за «ручку» или тапом по фону.
- *  Рябь от нажатия на карточку перетекает сюда, когда шторка открывается. */
+/** Glass sheet sliding up from the bottom. Closed by the cross, by swiping down the grip or by tapping the backdrop.
+ *  The ripple of a tapped card flows into it when it opens. */
 export function GlassSheet({ open, label, onClose, children, tint, narrow, rippleFrom = 'top' }: Props) {
   const controls = useDragControls()
   const sheet = useRef<HTMLDivElement>(null)
 
-  // Системная кнопка «Назад» Telegram закрывает открытую шторку, второй стрелки в приложении нет.
+  // Telegram's system Back button closes the open sheet, the app has no second back arrow.
   useEffect(() => {
     if (!open) return
     try {
       webApp.BackButton.show()
       webApp.BackButton.onClick(onClose)
     } catch {
-      /* вне Telegram кнопки «Назад» нет */
+      /* there is no Back button outside Telegram */
     }
     return () => {
       try {
         webApp.BackButton.offClick(onClose)
         webApp.BackButton.hide()
       } catch {
-        /* вне Telegram кнопки «Назад» нет */
+        /* there is no Back button outside Telegram */
       }
     }
   }, [open, onClose])

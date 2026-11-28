@@ -1,8 +1,8 @@
-/** Восемь настроений на вершинах радара. Вершина i и вершина i+4 это противоположные состояния:
- *  бодро и устало, радостно и грустно, любопытно и раздражённо, уютно и тревожно. */
+/** Eight moods on the radar vertices. Vertex i and vertex i+4 are opposites:
+ *  energetic and tired, joyful and sad, curious and irritated, cosy and anxious. */
 export interface MoodAxis {
   label: string
-  /** Родительный падеж: «с ноткой грусти». */
+  /** Genitive form used in phrases. */
   genitive: string
   color: string
 }
@@ -18,7 +18,7 @@ export const AXES: MoodAxis[] = [
   { label: 'Тревожно', genitive: 'тревоги', color: '#9a86c4' },
 ]
 
-/** Сила каждого настроения от 0 до 1, порядок как в AXES. */
+/** Strength of every mood from 0 to 1, in AXES order. */
 export type Mood = number[]
 
 export interface MoodText {
@@ -37,7 +37,7 @@ const SOLO: MoodText[] = [
   { title: 'Неспокойно внутри', line: 'Тёплая чашка занимает руки, пока голова разбирается.' },
 ]
 
-/** Пары по возрастанию индексов: соседние вершины и противоположные. Остальные собираются из одиночных. */
+/** Pairs by ascending index: neighbouring and opposite vertices. Others are built from single ones. */
 const PAIR: Record<string, MoodText> = {
   '0-1': { title: 'Искры в чашке', line: 'Энергия и хорошее настроение на одной заварке.' },
   '1-2': { title: 'Радостное любопытство', line: 'Каждый глоток чуть интереснее предыдущего.' },
@@ -55,24 +55,24 @@ const PAIR: Record<string, MoodText> = {
 
 const FLAT: MoodText = { title: 'Ровный день', line: 'Ничего громкого, просто хороший чай.' }
 
-/** Индексы двух самых сильных настроений. Второго нет, если оно слабое. */
+/** Indexes of the two strongest moods. There is no second one when it is weak. */
 export function topMoods(mood: Mood): [number, number | null] {
   const order = mood.map((v, i) => [v, i] as const).sort((a, b) => b[0] - a[0])
   const [first, second] = order
   return [first[1], second[0] >= 0.25 && second[0] >= first[0] * 0.35 ? second[1] : null]
 }
 
-/** Короткое слово для чипа на карточке. */
+/** Short word for a chip. */
 export function moodWord(mood: Mood): string {
   return AXES[topMoods(mood)[0]].label
 }
 
-/** Цвет сильнейшего настроения. */
+/** Colour of the strongest mood. */
 export function moodColor(mood: Mood): string {
   return AXES[topMoods(mood)[0]].color
 }
 
-/** Заголовок и строка о настроении по двум сильнейшим вершинам. */
+/** Title and line about the mood from the two strongest vertices. */
 export function describeMood(mood: Mood): MoodText {
   const [a, b] = topMoods(mood)
   if (Math.max(...mood) < 0.45) return FLAT

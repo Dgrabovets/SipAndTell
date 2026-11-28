@@ -10,7 +10,7 @@ interface Props {
   onDelete: () => void
 }
 
-/** Текст, которым делятся: название, оценка и отзыв. Если в Telegram есть системное меню, оно, иначе копирование. */
+/** Text for sharing: name, score and review. The system share menu when there is one, otherwise the clipboard. */
 async function share(cup: Cup) {
   const rating = cup.score === null ? '' : `, ${cup.score} из 10`
   const text = `Пил ${cup.name}${rating}. ${cup.review}`.trim()
@@ -18,11 +18,11 @@ async function share(cup: Cup) {
     if (navigator.share) await navigator.share({ text })
     else await navigator.clipboard.writeText(text)
   } catch {
-    /* закрыли меню или буфер недоступен */
+    /* the menu was closed or the clipboard is unavailable */
   }
 }
 
-/** Главное действие и меню редких. Иконки живут: «ещё раз» крутится при нажатии, «⋯» поворачивается, пункты меню выезжают по очереди. */
+/** Main action and a menu of rare ones. The icons move: "again" spins on tap, the dots turn, menu items slide in one by one. */
 export function Actions({ cup, onAgain, onEdit, onDelete }: Props) {
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState(0)

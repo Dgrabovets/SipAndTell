@@ -5,7 +5,7 @@ import { CountUp } from './CountUp'
 const RING = 22
 const CIRCUMFERENCE = 2 * Math.PI * RING
 
-/** Цвет по оценке: высокая зелёная, средняя янтарная, низкая красная. */
+/** Colour by score: high green, middle amber, low red. */
 function toneOf(value: number): string {
   return value >= 8 ? 'var(--tea-green)' : value >= 6 ? 'var(--primary)' : '#d0685a'
 }
@@ -14,13 +14,13 @@ interface Props {
   /** null draws an empty ring with a dash. */
   value: number | null
   delay?: number
-  /** Кольцо или полукруг. */
+  /** Ring or half circle. */
   shape?: 'ring' | 'arc'
-  /** Размер в пикселях, по умолчанию 56. */
+  /** Size in pixels, 56 by default. */
   size?: number
 }
 
-/** Оценка из десяти: число внутри кольца или полукруга, цвет зависит от оценки. */
+/** Score out of ten inside a ring or half circle, coloured by the score. */
 export function Score({ value, delay = 0, shape = 'ring', size = 56 }: Props) {
   const label = value === null ? 'Без оценки' : `Оценка ${value} из 10`
   const share = (value ?? 0) / 10

@@ -11,7 +11,7 @@ import { Smooth } from './Smooth'
 const WEEKS = 6
 const cupsOf = (cups: Cup[], key: string) => cups.filter((c) => dayKey(c.date) === key)
 
-/** Кнопка в шапке, открывает шторку с месяцем. */
+/** Header button that opens the month sheet. */
 export function CalendarButton({ onClick }: { onClick: () => void }) {
   return (
     <motion.button className="round-icon" aria-label="Календарь" whileTap={{ scale: 0.88 }} onClick={onClick}>
@@ -20,7 +20,7 @@ export function CalendarButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** 42 дня: шесть полных недель, чтобы календарь не менял высоту. Дни соседних месяцев тоже есть. */
+/** 42 days: six full weeks, so the calendar keeps its height. Days of neighbouring months are included. */
 function monthCells(year: number, month: number): Date[] {
   const start = new Date(year, month, 1 - weekdayOf(new Date(year, month, 1)))
   return Array.from({ length: WEEKS * 7 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))
@@ -29,12 +29,12 @@ function monthCells(year: number, month: number): Date[] {
 interface Props {
   open: boolean
   onClose: () => void
-  /** Открыть детали чашки: календарь при этом закрывается. */
+  /** Open a session's details: the calendar closes. */
   onOpenCup: (id: string) => void
 }
 
-/** Компактная шторка с месяцем. Размер постоянный: всегда шесть рядов. Месяцы листаются со сдвигом,
- *  тап по дню показывает его чашки теми же карточками, что на главной. Высота списка под месяцем меняется плавно. */
+/** Compact month sheet of constant size, always six rows. Months slide when switched,
+ *  a tap on a day shows its sessions with the same cards as the diary. The list below changes height smoothly. */
 export function MonthSheet({ open, onClose, onOpenCup }: Props) {
   const cups = useCups()
   const [now] = useState(() => new Date())
@@ -50,14 +50,14 @@ export function MonthSheet({ open, onClose, onOpenCup }: Props) {
     setShown({ year: d.getFullYear(), month: d.getMonth(), dir: delta })
   }
 
-  /** Тап по дню выбирает его, а по дню соседнего месяца ещё и переключает на этот месяц. */
+  /** A tap selects the day, a tap on a day of a neighbouring month also switches to that month. */
   const pick = (d: Date) => {
     setPeek(dayKey(d))
     const delta = (d.getFullYear() - shown.year) * 12 + d.getMonth() - shown.month
     if (delta !== 0) setShown({ year: d.getFullYear(), month: d.getMonth(), dir: delta > 0 ? 1 : -1 })
   }
 
-  /** Назад к сегодняшнему дню и его месяцу. */
+  /** Back to today and its month. */
   const backToToday = () => {
     const delta = (now.getFullYear() - shown.year) * 12 + now.getMonth() - shown.month
     setPeek(today)

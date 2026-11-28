@@ -2,10 +2,10 @@ import { useSyncExternalStore } from 'react'
 import type { DraftDto } from './api'
 import type { Cup, TeaType } from './cups'
 
-/** Что просит открыть шторка «Выпил»: пустую форму, форму с уже выбранным чаем или правку чашки. */
+/** What the "I drank" sheet is asked to open: an empty form, a chosen tea or an edit. */
 export interface DrinkRequest {
   open: boolean
-  /** Номер запроса: новый запрос пересоздаёт форму, даже если старая ещё уезжает. */
+  /** Request number: a new request recreates the form even while the old one is still leaving. */
   id: number
   seed?: { name: string; type: TeaType }
   edit?: Cup

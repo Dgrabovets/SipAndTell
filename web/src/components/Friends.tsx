@@ -7,7 +7,7 @@ const oneDecimal = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDig
 /** The user, when they rated the tea, followed by the friends. */
 const everyone = (cup: Cup): { name: string; score: number; color: string }[] => [...(cup.score === null ? [] : [{ name: 'Ты', score: cup.score, color: YOU_COLOR }]), ...cup.friends]
 
-/** Метки на шкале: ты и каждый друг своим цветом. Метки с одной оценкой раздвигаются, чтобы не лежать друг на друге. */
+/** Marks on the scale: you and every friend in their own colour. Equal scores are spread so they do not overlap. */
 function marksOf(cup: Cup) {
   const all = everyone(cup).sort((a, b) => a.score - b.score)
   return all.map((m) => {
@@ -16,7 +16,7 @@ function marksOf(cup: Cup) {
   })
 }
 
-/** Сравнение с друзьями: одна шкала от 0 до 10 с цветными метками, ниже небольшая легенда. */
+/** Comparison with friends: one scale from 0 to 10 with coloured marks and a small legend. */
 export function Friends({ cup }: { cup: Cup }) {
   const average = cup.friends.reduce((sum, f) => sum + f.score, 0) / (cup.friends.length || 1)
   const diff = (cup.score ?? 0) - average

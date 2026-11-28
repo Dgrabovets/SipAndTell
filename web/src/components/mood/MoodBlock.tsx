@@ -1,7 +1,7 @@
 import { describeMood, type Mood } from '../../data/moods'
 import { MoodRadar } from './MoodRadar'
 
-/** Настроение: радар из шести вершин, заголовок и строка по двум сильнейшим. */
+/** Mood: radar, title and a line built from the two strongest moods. */
 export function MoodBlock({ mood }: { mood: Mood }) {
   const { title, line } = describeMood(mood)
 

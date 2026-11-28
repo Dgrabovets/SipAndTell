@@ -1,4 +1,4 @@
-/** Фон под стеклом: три цветных пятна, цвета по типам чая. */
+/** Background under the glass: three colour blobs in tea colours. */
 export function Aurora() {
   return (
     <div className="aurora" aria-hidden>

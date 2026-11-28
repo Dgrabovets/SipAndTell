@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Icon } from './Icon'
 
-/** Круглая главная кнопка. Кольцо мягко пульсирует, плюс поворачивается при нажатии. */
+/** Round main button. Its ring pulses softly, the plus turns on tap. */
 export function DrinkButton({ onClick }: { onClick: () => void }) {
   const [presses, setPresses] = useState(0)
 

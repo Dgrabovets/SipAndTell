@@ -2,7 +2,7 @@ import { animate } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { AXES } from '../../data/moods'
 
-/** Точка на окружности: вершина i, нулевая сверху, дальше по часовой. Число вершин берётся из AXES. */
+/** Point on the circle: vertex i, zero at the top, then clockwise. The number of vertices comes from AXES. */
 export function vertex(i: number, radius: number): [number, number] {
   const angle = ((-90 + (i * 360) / AXES.length) * Math.PI) / 180
   return [radius * Math.cos(angle), radius * Math.sin(angle)]
@@ -10,7 +10,7 @@ export function vertex(i: number, radius: number): [number, number] {
 
 export const pointsOf = (list: [number, number][]) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 
-/** Рост от 0 до 1 при открытии. */
+/** Growth from 0 to 1 on opening. */
 export function useGrow(delay = 0.25): number {
   const [t, setT] = useState(0)
   useEffect(() => {
@@ -20,7 +20,7 @@ export function useGrow(delay = 0.25): number {
   return t
 }
 
-/** Положение подписи у вершины: слева, справа или по центру. */
+/** Label position at a vertex: left, right or centred. */
 export function anchorOf(i: number): 'start' | 'middle' | 'end' {
   const [x] = vertex(i, 1)
   return Math.abs(x) < 0.2 ? 'middle' : x > 0 ? 'start' : 'end'
@@ -28,23 +28,23 @@ export function anchorOf(i: number): 'start' | 'middle' | 'end' {
 
 const WAVE_WAITS_S = 1.4
 
-/** Как двигаются вершины: бегущей волной, прыжками, вразнобой, всем телом вместе, проседанием, дрожью,
- *  одним вдохом наружу (pulse), провисанием верхних вершин (droop) или поворотом фигуры (turn). */
+/** How vertices move: a running wave, bounces, random sway, the whole shape together, sagging, jitter,
+ *  one breath outwards (pulse), drooping of the top vertices (droop) or turning the shape (turn). */
 export type WaveKind = 'travel' | 'bounce' | 'sway' | 'breath' | 'sag' | 'jitter' | 'pulse' | 'droop' | 'turn'
 
 export interface WaveProfile {
   kind: WaveKind
-  /** Сколько раз качнётся. */
+  /** How many times it swings. */
   swings: number
-  /** Сколько длится всё движение, секунды. */
+  /** How long the whole motion lasts, seconds. */
   seconds: number
-  /** Размах как доля радиуса (для поворота доля шага между вершинами). */
+  /** Amplitude as a share of the radius (for turning, a share of the step between vertices). */
   amp: number
 }
 
-/** Характер движения для каждого настроения, порядок как в AXES. Всё затухает и замирает на значениях,
- *  вершины не выходят за радар: бодрость один вдох наружу, радость прыжки, любопытство поворот, уют дыхание,
- *  усталость провисание сверху, грусть оседание, раздражение дёрганье, тревога мелкая дрожь. */
+/** Motion for every mood, in AXES order. Everything fades and settles on the values,
+ *  vertices stay inside the radar: energy breathes out once, joy bounces, curiosity turns, cosiness breathes,
+ *  tiredness droops, sadness sinks, irritation jerks, anxiety trembles finely. */
 export const WAVE_BY_MOOD: WaveProfile[] = [
   { kind: 'pulse', swings: 3, seconds: 3.5, amp: 0.09 },
   { kind: 'bounce', swings: 4, seconds: 5, amp: 0.07 },
@@ -56,7 +56,7 @@ export const WAVE_BY_MOOD: WaveProfile[] = [
   { kind: 'jitter', swings: 14, seconds: 6.5, amp: 0.025 },
 ]
 
-/** Отклонение вершины i от значения, от -1 до 1, для фазы phase. */
+/** Offset of vertex i from its value, from -1 to 1, for the given phase. */
 export function waveAt(kind: WaveKind, phase: number, i: number): number {
   const along = phase + (i * Math.PI) / 4
   switch (kind) {
@@ -81,8 +81,8 @@ export function waveAt(kind: WaveKind, phase: number, i: number): number {
   }
 }
 
-/** Волна по вершинам: после роста бежит заданное число раз, амплитуда нарастает и затухает, потом всё замирает.
- *  amp от 0 до 1, phase это фаза в радианах. Пока просят меньше движения, волны нет. */
+/** A wave over the vertices: after growing it runs the given number of times, the amplitude rises and fades, then all stops.
+ *  amp is 0 to 1, phase is in radians. No wave when reduced motion is requested. */
 export function useSettlingWave(profile: WaveProfile): { amp: number; phase: number } {
   const [wave, setWave] = useState({ amp: 0, phase: 0 })
   useEffect(() => {
@@ -101,7 +101,7 @@ export function useSettlingWave(profile: WaveProfile): { amp: number; phase: num
   return wave
 }
 
-/** Замкнутая плавная кривая через точки (Катмулл-Ром, переведённый в кубические Безье). */
+/** A closed smooth curve through the points (Catmull-Rom turned into cubic Beziers). */
 export function smoothPath(p: [number, number][]): string {
   const n = p.length
   const at = (i: number) => p[(i + n) % n]

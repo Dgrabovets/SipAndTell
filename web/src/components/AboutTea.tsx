@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 
 const THINKING_MS = 700
 
-/** Вкладка «О чае»: справка от ИИ о чае из чаепития. Пока ответ тестовый, перед ним короткая заглушка загрузки. */
+/** "About the tea" tab: the AI reference about the tea, preceded by a short loading placeholder. */
 export function AboutTea({ about, type }: { about: TeaAbout; type: TeaType }) {
   const [loading, setLoading] = useState(true)
   const { origin, brew, notes, text, effect, caffeine } = about

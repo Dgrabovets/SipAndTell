@@ -4,8 +4,8 @@ import { TEA_COLOR, type Cup } from '../data/cups'
 import { Score } from './Score'
 import { spawnRipple } from './spawnRipple'
 
-/** Карточка чаепития строкой: название, тип чая по центру между названием и оценкой, оценка справа.
- *  Окрашена в цвет чая, на нажатие сжимается, блик идёт за пальцем. */
+/** Tea session card as a row: name, tea type centred between the name and the score, score on the right.
+ *  Tinted by the tea colour, squeezes on tap, the glare follows the finger. */
 export function CupCard({ cup, index, onOpen }: { cup: Cup; index: number; onOpen: () => void }) {
   const move = (e: PointerEvent<HTMLElement>) => {
     const box = e.currentTarget.getBoundingClientRect()

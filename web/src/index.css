@@ -1,6 +1,6 @@
-/* Токены в три слоя: примитивы, семантика, компоненты. Стиль Soft UI Evolution, тёплая палитра. */
+/* Three layers of tokens: primitives, semantics, components. Soft UI Evolution style, warm palette. */
 :root {
-  /* Примитивы */
+  /* Primitives */
   --sand-50: #fbf7f0;
   --sand-100: #f3ece1;
   --sand-300: #e2d6c4;
@@ -10,14 +10,14 @@
   --amber-400: #e58a4a;
   --white: #ffffff;
 
-  /* Чай по типам: цвет всегда идёт с подписью, не вместо неё */
+  /* Tea by type: the colour always comes with a label, never instead of it */
   --tea-oolong: #c8863a;
   --tea-green: #6f9b5a;
   --tea-puer: #7b4a35;
   --tea-black: #a8483a;
   --tea-white: #b9b19a;
 
-  /* Семантика: только тёмная тема */
+  /* Semantics: dark theme only */
   --bg: #1a1410;
   --surface: #251d17;
   --surface-2: #30261e;
@@ -28,7 +28,7 @@
   --on-primary: #1a1410;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.25);
 
-  /* Размеры и отступы */
+  /* Sizes and spacing */
   --radius: 18px;
   --radius-sm: 12px;
   --gap: 12px;
@@ -36,7 +36,7 @@
 
   --font-body: 'Jost Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Стекло: чем меньше альфа, тем прозрачнее */
+  /* Glass: the lower the alpha, the clearer */
   --glass-bg: rgb(255 255 255 / 0.02);
   --glass-edge: rgb(255 255 255 / 0.12);
   --glass-shine: rgb(255 255 255 / 0.15);
@@ -175,7 +175,7 @@ button:focus-visible {
   color: var(--hint);
 }
 
-/* Карточка чаепития: жидкое стекло. Свет за курсором и пальцем задают --mx и --my. */
+/* Tea card: liquid glass. The light under the cursor and finger is set by --mx and --my. */
 .hero-cup {
   position: relative;
   width: 100%;
@@ -229,7 +229,7 @@ button:focus-visible {
   font-size: 13px;
 }
 
-/* Живой фон: цветные пятна медленно плывут, стеклу есть что размывать */
+/* Living background: colour blobs drift slowly, so the glass has something to blur */
 .aurora {
   position: fixed;
   inset: 0;
@@ -277,7 +277,7 @@ button:focus-visible {
   }
 }
 
-/* Рябь: мягкое кольцо от точки касания. Живёт внутри карточки и шторки, края их обрезают. */
+/* Ripple: a soft ring from the touch point. It lives inside the card and the sheet, their edges clip it. */
 .ripple {
   position: absolute;
   left: var(--x);
@@ -330,7 +330,7 @@ button:focus-visible {
   }
 }
 
-/* Слои: кнопка под шторкой и подложкой */
+/* Layers: the button sits under the sheet and its backdrop */
 .main-btn {
   z-index: 5;
 }
@@ -343,7 +343,7 @@ button:focus-visible {
   z-index: 16;
 }
 
-/* Детали чаепития */
+/* Tea session details */
 .sheet-title {
   font-size: 24px;
   font-weight: 700;
@@ -458,7 +458,7 @@ button:focus-visible {
   padding: 0 8px;
 }
 
-/* Закрыть шторку */
+/* Close the sheet */
 .close-btn {
   position: absolute;
   top: 8px;
@@ -477,7 +477,7 @@ button:focus-visible {
   padding-right: 52px;
 }
 
-/* «Читать целиком» */
+/* "Read all" */
 .more-chip {
   display: inline-flex;
   align-items: center;
@@ -502,7 +502,7 @@ button:focus-visible {
   transform: rotate(180deg);
 }
 
-/* Кнопки действий: три варианта на выбор */
+/* Action buttons */
 .actions {
   display: flex;
   align-items: center;
@@ -575,7 +575,7 @@ button:focus-visible {
   color: #e0786a;
 }
 
-/* Оценка, три вида */
+/* Score ring */
 .score-ring {
   position: relative;
   display: inline-grid;
@@ -610,7 +610,7 @@ button:focus-visible {
   transform: rotate(-90deg);
 }
 
-/* Чипы: строка и минимум */
+/* Chips */
 .tea-dot {
   width: 9px;
   height: 9px;
@@ -618,7 +618,7 @@ button:focus-visible {
   background: var(--dot, var(--hint));
 }
 
-/* Карточка: строка и плитка */
+/* Card as a row */
 .hero-cup.is-row {
   display: grid;
   grid-template-columns: 1fr 84px auto;
@@ -633,7 +633,7 @@ button:focus-visible {
   font-size: 16px;
 }
 
-/* Шапка: сводка и компактная */
+/* Header summary */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -662,7 +662,7 @@ button:focus-visible {
   font-size: 12px;
 }
 
-/* Кнопка «Выпил»: круглая и островок */
+/* The "I drank" button */
 .main-btn {
   display: flex;
   align-items: center;
@@ -674,7 +674,7 @@ button:focus-visible {
   color: inherit;
 }
 
-/* Навигация */
+/* Navigation */
 .nav {
   display: flex;
   gap: 4px;
@@ -713,7 +713,7 @@ button:focus-visible {
   color: inherit;
 }
 
-/* Друзья: круги и обстоятельства значками */
+/* Friends and circumstance icons */
 .circ-row {
   display: flex;
   justify-content: center;
@@ -739,7 +739,7 @@ button:focus-visible {
   height: 30px;
 }
 
-/* Кнопки действий: живые */
+/* Action buttons: animated */
 .btn-icon {
   display: inline-grid;
 }
@@ -749,7 +749,7 @@ button:focus-visible {
   overflow: hidden;
 }
 
-/* Панель выбора вариантов, только в разработке */
+/* Variant panel, development only */
 .vp-toggle {
   position: fixed;
   top: 8px;
@@ -805,7 +805,7 @@ button:focus-visible {
   color: var(--on-primary);
 }
 
-/* Кнопка «Выпил»: круглая, справа внизу */
+/* The "I drank" button: round, bottom right */
 .main-btn {
   position: fixed;
   right: 20px;
@@ -830,13 +830,13 @@ button:focus-visible {
   height: 28px;
 }
 
-/* Чипы с лёгким цветом */
+/* Lightly tinted chips */
 .chip.tinted {
   border-color: color-mix(in srgb, var(--tint) 35%, transparent);
   background: color-mix(in srgb, var(--tint) 16%, transparent);
 }
 
-/* Навигация сверху */
+/* Navigation on top */
 .nav.top {
   width: calc(100% - 64px);
   margin: 0 0 16px;
@@ -872,7 +872,7 @@ button:focus-visible {
   font-size: 12.5px;
 }
 
-/* Оценка полукругом */
+/* Half-circle score */
 .ring-fill.arc {
   transform: none;
 }
@@ -890,7 +890,7 @@ button:focus-visible {
   font-size: calc(var(--size, 56px) * 0.34);
 }
 
-/* Список по дням */
+/* List by days */
 .day-label {
   margin: 20px 4px 8px;
   color: var(--hint);
@@ -900,7 +900,7 @@ button:focus-visible {
   text-transform: uppercase;
 }
 
-/* Свайп: действия под карточкой */
+/* Swipe: actions under the card */
 .swipe {
   position: relative;
 }
@@ -930,7 +930,7 @@ button:focus-visible {
   color: #e0786a;
 }
 
-/* Детали: шапка с кольцом и варианты отзыва */
+/* Details: header with the score, review */
 .sheet-head {
   display: flex;
   align-items: center;
@@ -948,7 +948,7 @@ button:focus-visible {
   border-left: 3px solid var(--dot, var(--primary));
 }
 
-/* Шторка в цвет чая, как карточка */
+/* Sheet tinted like the tea card */
 .sheet.tinted {
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--dot) 20%, transparent), transparent 62%),
@@ -983,7 +983,7 @@ button:focus-visible {
   }
 }
 
-/* Кнопка «Выпил»: как видно, что она живая */
+/* The "I drank" button: showing that it is alive */
 .main-btn::before {
   content: '';
   position: absolute;
@@ -1013,7 +1013,7 @@ button:focus-visible {
   }
 }
 
-/* Шапка с кнопкой календаря */
+/* Header with the calendar button */
 .head-row {
   display: flex;
   align-items: flex-start;
@@ -1021,7 +1021,7 @@ button:focus-visible {
   gap: 12px;
 }
 
-/* Друзья: одна шкала, у каждого свой цвет */
+/* Friends: one scale, a colour per person */
 .scale {
   position: relative;
   height: 44px;
@@ -1113,7 +1113,7 @@ button:focus-visible {
 }
 
 
-/* Пар: отдельный слой поверх всего, не зависит от шторки и кликов */
+/* Steam: a separate layer on top, independent of the sheet and taps */
 .steam-layer {
   position: fixed;
   bottom: 0;
@@ -1142,7 +1142,7 @@ button:focus-visible {
   }
 }
 
-/* Сводка: неделя столбиками */
+/* Summary: the week as columns */
 .sum-week {
   margin-top: 14px;
   padding: 14px 16px;
@@ -1219,10 +1219,10 @@ button:focus-visible {
 }
 
 
-/* Плавная высота */
+/* Smooth height */
 .smooth {
   overflow: hidden;
-  /* запас снизу, чтобы тень карточек не обрезалась */
+  /* room at the bottom so card shadows are not cut */
   margin-bottom: -16px;
 }
 
@@ -1230,7 +1230,7 @@ button:focus-visible {
   padding-bottom: 16px;
 }
 
-/* Календарь: компактный, постоянного размера */
+/* Calendar: compact, constant size */
 .sheet.narrow {
   width: min(360px, 100%);
 }
@@ -1259,7 +1259,7 @@ button:focus-visible {
   font-size: 12px;
 }
 
-/* шесть рядов по 44px: высота не зависит от месяца */
+/* six rows of 44px: the height does not depend on the month */
 .cal-pane {
   position: relative;
   height: 264px;
@@ -1317,7 +1317,7 @@ button:focus-visible {
   margin-left: auto;
 }
 
-/* Вкладки в деталях */
+/* Tabs in the details */
 .tabs {
   position: relative;
   display: flex;
@@ -1365,7 +1365,7 @@ button:focus-visible {
   box-shadow: 0 0 10px var(--dot, var(--primary));
 }
 
-/* Вкладка «О чае» */
+/* "About the tea" tab */
 .about {
   display: flex;
   flex-direction: column;
@@ -1485,7 +1485,7 @@ button:focus-visible {
 }
 
 
-/* Календарь: чуть шире, ничего не обрезается, больше воздуха */
+/* Calendar: a bit wider, nothing is cut, more air */
 .sheet.narrow {
   width: min(400px, 100%);
 }
@@ -1507,7 +1507,7 @@ button:focus-visible {
   padding: 0 4px;
 }
 
-/* шесть рядов по 46px и по 4px запаса по краям, чтобы рамки крайних дней не резались */
+/* six rows of 46px with 4px at the edges, so the frames of edge days are not cut */
 .cal-pane {
   height: 284px;
   padding: 2px 4px;
@@ -1545,7 +1545,7 @@ button:focus-visible {
   font-weight: 600;
 }
 
-/* запас по бокам и сверху, чтобы карточки не резались при сжатии и тени */
+/* room on the sides and top so cards are not cut when squeezed or by their shadow */
 .smooth {
   margin: 0 -14px -16px;
 }
@@ -1554,7 +1554,7 @@ button:focus-visible {
   padding: 6px 14px 16px;
 }
 
-/* Вкладки чуть выше и ближе к заголовку */
+/* Tabs a bit higher and closer to the title */
 .sheet-head .sheet-sub {
   margin-bottom: 0;
 }
@@ -1563,7 +1563,7 @@ button:focus-visible {
   margin: 0 0 4px;
 }
 
-/* Ползунок вверху шторки */
+/* Grip at the top of the sheet */
 .sheet-grip {
   width: 40px;
   height: 4px;
@@ -1572,7 +1572,7 @@ button:focus-visible {
   background: var(--glass-shine);
 }
 
-/* Полос прокрутки нигде нет, листается жестом */
+/* No scrollbars anywhere, scrolling is by gesture */
 html,
 body,
 .sheet-body {
@@ -1585,12 +1585,12 @@ body::-webkit-scrollbar,
   display: none;
 }
 
-/* Месяц и год по центру между стрелками: у заголовка шторки справа отступ под крестик, здесь он не нужен */
+/* Month and year centred between the arrows: the sheet title's right padding for the close button is not needed here */
 .cal-head .sheet-title {
   padding: 0;
 }
 
-/* Нижние карточки календаря рисуются как на главной: запас под тень, чтобы она не обрывалась */
+/* Bottom calendar cards look like the diary ones: room for the shadow */
 .smooth {
   margin: 0 -32px -16px;
 }
@@ -1599,7 +1599,7 @@ body::-webkit-scrollbar,
   padding: 12px 32px 40px;
 }
 
-/* Навигация по центру сверху */
+/* Navigation centred on top */
 .nav.top {
   width: 100%;
   margin: 0 auto 16px;
@@ -1613,7 +1613,7 @@ body::-webkit-scrollbar,
   color: var(--primary);
 }
 
-/* Панель «Вид» внизу слева, чтобы не лезть на навигацию */
+/* The variant panel sits bottom left, away from the navigation */
 .vp-toggle {
   top: auto;
   right: auto;
@@ -1626,7 +1626,7 @@ body::-webkit-scrollbar,
   bottom: 60px;
 }
 
-/* Подписи в навигации, сводке и вкладках: Manrope */
+/* Labels in the navigation, summary and tabs: Manrope */
 .nav button,
 .sum-week,
 .tabs button,
@@ -1648,7 +1648,7 @@ body::-webkit-scrollbar,
   height: 15px;
 }
 
-/* Вкладка «Эффект» */
+/* "Effect" tab */
 .effect-tab {
   padding-top: 10px;
 }
@@ -1792,7 +1792,7 @@ body::-webkit-scrollbar,
   color: var(--hint);
 }
 
-/* между эффектами почти незаметная линия */
+/* a barely visible line between effects */
 .eff-bar {
   padding: 7px 0;
 }
@@ -1805,7 +1805,7 @@ body::-webkit-scrollbar,
   margin-top: 8px;
 }
 
-/* Форма «Выпил» */
+/* "I drank" form */
 .drink-form .field {
   margin-top: 18px;
 }
@@ -1905,7 +1905,7 @@ body::-webkit-scrollbar,
   font-size: 14px;
 }
 
-/* Настроение и эффекты: значок со ступенями силы */
+/* Mood and effects: a chip with strength steps */
 .level-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1964,7 +1964,7 @@ body::-webkit-scrollbar,
   opacity: 0.4;
 }
 
-/* Съёмка: три вида кнопок */
+/* Capture: button layouts */
 .cap {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2130,7 +2130,7 @@ body::-webkit-scrollbar,
   }
 }
 
-/* Подтверждение удаления */
+/* Delete confirmation */
 .confirm-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2143,7 +2143,7 @@ body::-webkit-scrollbar,
   color: #e0786a;
 }
 
-/* Четыре раздела: подписи чуть мельче */
+/* Four sections: slightly smaller labels */
 .nav button {
   gap: 4px;
   font-size: 13px;
@@ -2154,7 +2154,7 @@ body::-webkit-scrollbar,
   height: 16px;
 }
 
-/* Друзья */
+/* Friends */
 .invite {
   width: 100%;
   margin-top: 16px;
@@ -2240,7 +2240,7 @@ body::-webkit-scrollbar,
   font-variant-numeric: tabular-nums;
 }
 
-/* Каталог */
+/* Catalog */
 .catalog-search {
   margin-top: 16px;
 }
@@ -2257,7 +2257,7 @@ body::-webkit-scrollbar,
   font-weight: 400;
 }
 
-/* Графики */
+/* Charts */
 .stat-card {
   margin-top: 14px;
   padding: 14px 16px;
@@ -2346,7 +2346,7 @@ body::-webkit-scrollbar,
   margin-top: 4px;
 }
 
-/* Кнопки справа в шапке дневника */
+/* Buttons on the right of the diary header */
 .head-actions {
   display: flex;
   gap: 8px;

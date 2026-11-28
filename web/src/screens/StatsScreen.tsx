@@ -14,7 +14,7 @@ const PLACES: Record<Place, string> = { home: 'Дома', work: 'На работ
 const TIMES: Record<Daytime, string> = { morning: 'Утро', day: 'День', evening: 'Вечер' }
 const SHARE_COLORS = ['#f2a33a', '#b78cf5', '#7ed957', '#ff5a8a']
 
-/** Полоска долей: сегменты по числу чашек, под ней подписи с процентами. */
+/** Share bar: segments by the number of sessions, labels with percentages below. */
 function Share({ items }: { items: { label: string; count: number }[] }) {
   const total = items.reduce((s, i) => s + i.count, 0) || 1
   return (
@@ -36,7 +36,7 @@ function Share({ items }: { items: { label: string; count: number }[] }) {
   )
 }
 
-/** Экран «Графики»: чаепития по дням, оценки по типам, карта настроений, время и места, сравнение с друзьями. */
+/** "Charts" screen: sessions by day, scores by type, mood map, time and place, comparison with friends. */
 export function StatsScreen() {
   const cups = useCups()
   const [today] = useState(() => new Date())

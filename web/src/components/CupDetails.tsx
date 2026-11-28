@@ -25,7 +25,7 @@ const MINE = { id: 'mine', label: 'Моё чаепитие', icon: 'book' }
 const EFFECT = { id: 'effect', label: 'Эффект', icon: 'pulse' }
 const ABOUT = { id: 'about', label: 'О чае', icon: 'spark' }
 
-/** Первая вкладка: настроение радаром, обстоятельства значками, короткий отзыв, друзья, действия. */
+/** First tab: mood radar, circumstance icons, short review, friends, actions. */
 function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
   const [full, setFull] = useState(false)
   const long = cup.review.length > REVIEW_PREVIEW
@@ -65,7 +65,7 @@ function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
   )
 }
 
-/** Переключатель вкладок: текст с подчёркиванием цвета чая, которое переезжает между ними. */
+/** Tab switcher: text with an underline in the tea colour that moves between tabs. */
 function TabBar({ tabs, tab, onTab }: { tabs: (typeof MINE)[]; tab: number; onTab: (i: number) => void }) {
   return (
     <div className="tabs" role="tablist">
@@ -80,8 +80,8 @@ function TabBar({ tabs, tab, onTab }: { tabs: (typeof MINE)[]; tab: number; onTa
   )
 }
 
-/** Детали чаепития во вкладках: «Моё чаепитие», «Эффект» и «О чае» (справка от ИИ).
- *  Содержимое сдвигается по направлению вкладки, высота меняется плавно, вкладки листаются тапом и свайпом вбок. */
+/** Session details in tabs: "My session", "Effect" and "About the tea" (AI reference).
+ *  Content slides towards the chosen tab, height changes smoothly, tabs switch by tap and horizontal swipe. */
 export function CupDetails({ cup, actions }: { cup: Cup; actions: CupActions }) {
   const tabs = [MINE, EFFECT, ABOUT]
   const [[picked, dir], setTab] = useState([0, 1])

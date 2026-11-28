@@ -4,8 +4,8 @@ export interface VariantGroup {
   options: readonly { id: string; label: string }[]
 }
 
-/** Варианты элементов, по которым ещё нет решения. Первый вариант в группе берётся по умолчанию.
- *  Когда все решено, список пуст и панель «Вид» не показывается. Выбор виден в CSS как html[data-<key>='<id>']. */
+/** Variants of elements that are not decided yet. The first option of a group is the default.
+ *  With nothing left to decide the list is empty and the panel is hidden. The choice is visible in CSS as html[data-<key>='<id>']. */
 export const VARIANT_GROUPS: readonly VariantGroup[] = [
   { key: 'capture', title: 'Форма «Выпил»: кнопки съёмки', options: [{ id: 'tiles', label: 'Три плитки сверху' }, { id: 'dock', label: 'Панель внизу, видна при прокрутке' }, { id: 'hero', label: 'Большой микрофон, остальное мелко' }] },
 ]

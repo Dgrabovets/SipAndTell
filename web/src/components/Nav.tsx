@@ -10,7 +10,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'stats', label: 'Графики', icon: 'chart' },
 ]
 
-/** Переключатель разделов сверху: активный раздел приподнимается, под ним переезжает точка. */
+/** Section switcher on top: the active section lifts and a dot moves under it. */
 export function Nav({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
   return (
     <nav className="nav top" aria-label="Разделы">
