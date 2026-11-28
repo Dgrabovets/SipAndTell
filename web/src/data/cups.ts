@@ -30,8 +30,6 @@ export interface TeaAbout {
 
 /** Tea effect: seven axes (energised, calmed, warmed, focused, made sleepy, lifted the mood, made nervous),
  *  each person has a strength from 0 to 1 on every axis. */
-export const EFFECTS_COUNT = 7
-
 /** Names of the seven axes in the order of the session data, in the past tense as in a diary. */
 export const EFFECT_LABELS = ['Взбодрил', 'Успокоил', 'Согрел', 'Собрал мысли', 'Разморило', 'Поднял настроение', 'Взвинтил']
 

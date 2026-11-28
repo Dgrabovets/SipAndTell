@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
-import { EFFECTS_COUNT, EFFECT_LABELS, SAME_TYPE, TEA_CHART, type Cup } from '../data/cups'
+import { EFFECT_LABELS, SAME_TYPE, TEA_CHART, type Cup } from '../data/cups'
+import { averageEffects, teaEffects } from '../data/effects'
 import { useCups } from '../data/store'
 
 /** One series on the chart: whose values, in which colour and with which label. */
@@ -24,10 +25,8 @@ const FRIENDS_BAR = '#b78cf5'
 /** A number out of ten with one decimal: averages must not be rounded to integers. */
 const tenths = (v: number) => (v * 10).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-const averageOf = (list: number[][]) => Array.from({ length: EFFECTS_COUNT }, (_, a) => list.reduce((sum, v) => sum + v[a], 0) / list.length)
-
 /** One pair of bars per effect with a thin line between effects. The length springs to the value, the number out of ten on the right. */
-function Bars({ series }: { series: Series[] }) {
+export function Bars({ series }: { series: Series[] }) {
   return (
     <div className="eff-bars">
       {EFFECT_LABELS.map((label, a) => (
@@ -64,7 +63,7 @@ export function EffectTab({ cup }: { cup: Cup }) {
 
   const series: Series[] =
     mode === 'both'
-      ? [{ name: 'Ты', color: YOU_BAR, values: mine }, ...(hasFriends ? [{ name: 'Друзья', color: FRIENDS_BAR, values: averageOf(friendNames.map((n) => cup.effects[n])) }] : [])]
+      ? [{ name: 'Ты', color: YOU_BAR, values: mine }, ...(hasFriends ? [{ name: 'Друзья', color: FRIENDS_BAR, values: averageEffects(friendNames.map((n) => cup.effects[n])) }] : [])]
       : [
           { name: cup.name, color: TEA_CHART[cup.type], values: mine },
           { name: other!.name, color: cup.type === other!.type ? SAME_TYPE : TEA_CHART[other!.type], values: other!.effects['Ты'] },
@@ -103,5 +102,26 @@ export function EffectTab({ cup }: { cup: Cup }) {
       <Bars series={series} />
       <p className="mood-caption">{caption}</p>
     </div>
+  )
+}
+
+/** How one tea works on the user and on the friends, over every session of it. Nothing marked: nothing is shown. */
+export function TeaEffect({ sessions }: { sessions: Cup[] }) {
+  const { mine, friends } = teaEffects(sessions)
+  const series: Series[] = [...(mine ? [{ name: 'Ты', color: YOU_BAR, values: mine }] : []), ...(friends ? [{ name: 'Друзья', color: FRIENDS_BAR, values: friends }] : [])]
+  if (series.length === 0) return null
+
+  return (
+    <section className="details effect-tab" aria-label="Эффект чая">
+      <h3 className="block-title">Как действует этот чай</h3>
+      <p className="versus-names">
+        {series.map((s) => (
+          <span key={s.name} style={{ '--c': s.color } as CSSProperties}>
+            {s.name}
+          </span>
+        ))}
+      </p>
+      <Bars series={series} />
+    </section>
   )
 }

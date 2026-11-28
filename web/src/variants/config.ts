@@ -9,6 +9,7 @@ export interface VariantGroup {
 export const VARIANT_GROUPS: readonly VariantGroup[] = [
   { key: 'capture', title: 'Форма «Выпил»: кнопки съёмки', options: [{ id: 'tiles', label: 'Три плитки сверху' }, { id: 'dock', label: 'Панель внизу, видна при прокрутке' }, { id: 'hero', label: 'Большой микрофон, остальное мелко' }] },
   { key: 'photos', title: 'Детали: фото чаепития', options: [{ id: 'pair', label: 'Два рядом' }, { id: 'wide', label: 'Во всю ширину, друг под другом' }] },
+  { key: 'progress', title: 'Графики: прогресс', options: [{ id: 'levels', label: 'Уровень по числу разных чаёв' }, { id: 'types', label: 'Коллекция видов чая' }] },
 ]
 
 export type VariantKey = string
