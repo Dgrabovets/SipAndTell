@@ -80,13 +80,19 @@ namespace SipAndTell.Server.Controllers
 
             var chatId = message.GetProperty("chat").GetProperty("id").GetInt64();
             var messageId = message.GetProperty("message_id").GetInt32();
+            if (!message.TryGetProperty("from", out var from))
+            {
+                return null;
+            }
+
+            var userId = from.GetProperty("id").GetInt64();
             string? photo = null;
             if (message.TryGetProperty("photo", out var sizes) && sizes.GetArrayLength() > 0)
             {
                 photo = sizes[sizes.GetArrayLength() - 1].GetProperty("file_id").GetString();
             }
 
-            return new BotUpdate(chatId, messageId, photo, FileId(message, "voice"), FileId(message, "video") ?? FileId(message, "video_note"));
+            return new BotUpdate(chatId, userId, messageId, photo, FileId(message, "voice"), FileId(message, "video") ?? FileId(message, "video_note"));
         }
 
         /// <summary>

@@ -1,6 +1,8 @@
 ﻿using SipAndTell.Application.Ai.Models;
 using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Bot.Models;
+using SipAndTell.Application.Drafts.Models.Entities;
+using SipAndTell.Application.Drafts.Repositories;
 
 namespace SipAndTell.Application.Bot.Services
 {
@@ -22,6 +24,16 @@ namespace SipAndTell.Application.Bot.Services
         /// </summary>
         private readonly IBotMessenger _bot;
 
+        /// <summary>
+        /// Draft repository
+        /// </summary>
+        private readonly IDraftRepository _drafts;
+
+        /// <summary>
+        /// Time source
+        /// </summary>
+        private readonly TimeProvider _time;
+
         #endregion Fields
 
         #region Constructor
@@ -31,10 +43,14 @@ namespace SipAndTell.Application.Bot.Services
         /// </summary>
         /// <param name="ai">Photo and story analysis</param>
         /// <param name="bot">Bot actions in Telegram</param>
-        public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot)
+        /// <param name="drafts">Draft repository</param>
+        /// <param name="time">Time source</param>
+        public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot, IDraftRepository drafts, TimeProvider time)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
             _bot = bot ?? throw new ArgumentNullException(nameof(bot));
+            _drafts = drafts ?? throw new ArgumentNullException(nameof(drafts));
+            _time = time ?? throw new ArgumentNullException(nameof(time));
         }
 
         #endregion Constructor
@@ -69,6 +85,9 @@ namespace SipAndTell.Application.Bot.Services
                     draft = await _ai.FromVoiceAsync(stream, cancellationToken);
                 }
 
+                // The draft is saved before the original message is removed, so nothing is lost on a failure.
+                _drafts.Add(new Draft(update.UserId, draft, _time.GetUtcNow()));
+                await _drafts.UnitOfWork.SaveEntitiesAsync(cancellationToken);
                 await _bot.SendTextAsync(update.ChatId, Describe(draft), cancellationToken);
                 await _bot.DeleteMessageAsync(update.ChatId, update.MessageId, cancellationToken);
             }

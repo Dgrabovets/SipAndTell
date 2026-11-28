@@ -1,6 +1,8 @@
 ﻿using SipAndTell.Application.Bot.Models;
 using SipAndTell.Application.Bot.Services;
 using SipAndTell.Infrastructure.Ai;
+using SipAndTell.Infrastructure.Drafts.Repositories;
+using SipAndTell.Server.Tests.Support;
 
 namespace SipAndTell.Server.Tests.Bot
 {
@@ -11,6 +13,23 @@ namespace SipAndTell.Server.Tests.Bot
     {
         #region Methods
 
+        private readonly SipAndTell.Infrastructure.SipAndTellContext _context = TestContext.Create();
+
+        private BotUpdateHandler Handler(SipAndTell.Application.Ai.Services.IAiDraftService ai, FakeBot bot) => new(ai, bot, new DraftRepository(_context), TimeProvider.System);
+
+        /// <summary>
+        /// The draft is stored for the sender, and nothing is stored when analysis fails
+        /// </summary>
+        [Fact]
+        public async Task Handle_StoresDraftForSenderOnlyOnSuccess()
+        {
+            await Handler(new BrokenAi(), new FakeBot()).HandleAsync(new BotUpdate(10, 5, 90, "photo-id", null, null));
+            Assert.Empty(_context.Drafts);
+
+            await Handler(new FakeAiDraftService(), new FakeBot()).HandleAsync(new BotUpdate(10, 5, 91, null, "voice-id", null));
+            Assert.Equal(5, Assert.Single(_context.Drafts).OwnerId);
+        }
+
         /// <summary>
         /// A photo is analysed: the answer is sent and the original message removed
         /// </summary>
@@ -19,7 +38,7 @@ namespace SipAndTell.Server.Tests.Bot
         {
             var bot = new FakeBot();
 
-            await new BotUpdateHandler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 77, "photo-id", null, null));
+            await Handler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 5, 77, "photo-id", null, null));
 
             Assert.Single(bot.Sent);
             Assert.Contains("Да Хун Пао", bot.Sent[0]);
@@ -34,7 +53,7 @@ namespace SipAndTell.Server.Tests.Bot
         {
             var bot = new FakeBot();
 
-            await new BotUpdateHandler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 78, null, "voice-id", null));
+            await Handler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 5, 78, null, "voice-id", null));
 
             Assert.Contains("9 из 10", bot.Sent[0]);
             Assert.Equal([78], bot.Deleted);
@@ -48,7 +67,7 @@ namespace SipAndTell.Server.Tests.Bot
         {
             var bot = new FakeBot();
 
-            await new BotUpdateHandler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 79, null, null, "video-id"));
+            await Handler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 5, 79, null, null, "video-id"));
 
             Assert.Equal([79], bot.Deleted);
         }
@@ -61,7 +80,7 @@ namespace SipAndTell.Server.Tests.Bot
         {
             var bot = new FakeBot();
 
-            await new BotUpdateHandler(new BrokenAi(), bot).HandleAsync(new BotUpdate(10, 80, "photo-id", null, null));
+            await Handler(new BrokenAi(), bot).HandleAsync(new BotUpdate(10, 5, 80, "photo-id", null, null));
 
             Assert.Empty(bot.Deleted);
             Assert.Contains("Не получилось", bot.Sent[0]);
@@ -75,7 +94,7 @@ namespace SipAndTell.Server.Tests.Bot
         {
             var bot = new FakeBot();
 
-            await new BotUpdateHandler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 81, null, null, null));
+            await Handler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 5, 81, null, null, null));
 
             Assert.Empty(bot.Sent);
             Assert.Empty(bot.Deleted);

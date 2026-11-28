@@ -45,14 +45,43 @@ namespace SipAndTell.Infrastructure.Evenings.Services
         /// <inheritdoc />
         public async Task<IReadOnlyList<EveningDto>> ListAsync(long ownerId, int limit, CancellationToken cancellationToken = default)
         {
-            return await (
+            var own = await (
                 from evening in _context.Evenings.AsNoTracking()
                 where evening.OwnerId == ownerId
                 join tea in _context.Teas.AsNoTracking() on evening.TeaId equals tea.Id
                 orderby evening.DrankAt descending
-                select new EveningDto(evening.Id, tea.Id, tea.Name, tea.Type, evening.Score, evening.Place, evening.Time, evening.Mood, evening.Effects, evening.Review, evening.DrankAt))
+                select new { Evening = evening, Tea = tea })
                 .Take(Math.Clamp(limit, 1, MaxLimit))
                 .ToListAsync(cancellationToken);
+
+            var friends = await FriendRatingsAsync(ownerId, own.Select(row => row.Tea.NormalizedName).Distinct().ToList(), cancellationToken);
+
+            return own
+                .Select(row => new EveningDto(row.Evening.Id, row.Tea.Id, row.Tea.Name, row.Tea.Type, row.Tea.About, row.Evening.Score, row.Evening.Place,
+                    row.Evening.Time, row.Evening.Mood, row.Evening.Effects, row.Evening.Review, row.Evening.DrankAt, friends[row.Tea.NormalizedName].ToList()))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Latest rating of each friend for each of the teas, matched by tea name
+        /// </summary>
+        private async Task<ILookup<string, FriendRatingDto>> FriendRatingsAsync(long userId, IReadOnlyList<string> teaNames, CancellationToken cancellationToken)
+        {
+            var friendIds = _context.Friendships.Where(f => f.UserId == userId || f.FriendId == userId).Select(f => f.UserId == userId ? f.FriendId : f.UserId);
+            var rows = await (
+                from evening in _context.Evenings.AsNoTracking()
+                where friendIds.Contains(evening.OwnerId)
+                join tea in _context.Teas.AsNoTracking() on evening.TeaId equals tea.Id
+                where teaNames.Contains(tea.NormalizedName)
+                join user in _context.Users.AsNoTracking() on evening.OwnerId equals user.Id
+                select new { tea.NormalizedName, evening.OwnerId, user.FirstName, evening.Score, evening.Effects, evening.DrankAt })
+                .ToListAsync(cancellationToken);
+
+            return rows
+                .GroupBy(row => (row.OwnerId, row.NormalizedName))
+                .Select(group => group.OrderByDescending(row => row.DrankAt).First())
+                .OrderBy(row => row.FirstName)
+                .ToLookup(row => row.NormalizedName, row => new FriendRatingDto(row.OwnerId, row.FirstName, row.Score, row.Effects));
         }
 
         #endregion Methods

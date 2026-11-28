@@ -75,6 +75,11 @@ namespace SipAndTell.Application.Catalog.Models.Entities
         /// </summary>
         public CatalogStatus Status { get; private set; }
 
+        /// <summary>
+        /// Reference text, null until the AI writes it
+        /// </summary>
+        public TeaAbout? About { get; private set; }
+
         #endregion Properties
 
         #region Methods
@@ -95,6 +100,23 @@ namespace SipAndTell.Application.Catalog.Models.Entities
         public void Confirm()
         {
             Status = CatalogStatus.Confirmed;
+        }
+
+        /// <summary>
+        /// Rejects the tea: it stays visible to its author only
+        /// </summary>
+        public void Reject()
+        {
+            Status = CatalogStatus.Rejected;
+        }
+
+        /// <summary>
+        /// Saves the reference text
+        /// </summary>
+        /// <param name="about">Reference text</param>
+        public void Describe(TeaAbout? about)
+        {
+            About = about;
         }
 
         #endregion Methods

@@ -1,16 +1,24 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SipAndTell.Application.Accounts.Repositories;
+using SipAndTell.Application.Accounts.Services;
 using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Bot.Services;
 using SipAndTell.Application.Catalog.Repositories;
 using SipAndTell.Application.Catalog.Services;
+using SipAndTell.Application.Drafts.Repositories;
+using SipAndTell.Application.Drafts.Services;
 using SipAndTell.Application.Evenings.Repositories;
 using SipAndTell.Application.Evenings.Services;
+using SipAndTell.Infrastructure.Accounts.Repositories;
+using SipAndTell.Infrastructure.Accounts.Services;
 using SipAndTell.Infrastructure.Ai;
 using SipAndTell.Infrastructure.Bot;
 using SipAndTell.Infrastructure.Catalog.Repositories;
 using SipAndTell.Infrastructure.Catalog.Services;
+using SipAndTell.Infrastructure.Drafts.Repositories;
+using SipAndTell.Infrastructure.Drafts.Services;
 using SipAndTell.Infrastructure.Evenings.Repositories;
 using SipAndTell.Infrastructure.Evenings.Services;
 
@@ -37,7 +45,14 @@ namespace SipAndTell.Infrastructure
             services.AddScoped<IEveningRepository, EveningRepository>();
             services.AddScoped<ICatalogQuery, CatalogQuery>();
             services.AddScoped<IEveningQuery, EveningQuery>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IFriendshipRepository, FriendshipRepository>();
+            services.AddScoped<IFriendQuery, FriendQuery>();
+            services.AddScoped<IDraftRepository, DraftRepository>();
+            services.AddScoped<IDraftQuery, DraftQuery>();
+            services.AddSingleton<IAdminPolicy, ConfigurationAdminPolicy>();
             services.AddScoped<IAiDraftService, FakeAiDraftService>();
+            services.AddScoped<IAiTeaInfoService, FakeAiTeaInfoService>();
             services.AddHttpClient<IBotMessenger, TelegramBotMessenger>((http, _) => new TelegramBotMessenger(
                 http,
                 configuration["Telegram:BotToken"] ?? throw new InvalidOperationException("Bot token Telegram:BotToken is not set (environment variable Telegram__BotToken)")));
