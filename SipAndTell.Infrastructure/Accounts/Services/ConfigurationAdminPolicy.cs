@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using SipAndTell.Application.Accounts.Services;
 
 namespace SipAndTell.Infrastructure.Accounts.Services
@@ -23,13 +24,22 @@ namespace SipAndTell.Infrastructure.Accounts.Services
         /// Reads the list from the settings
         /// </summary>
         /// <param name="configuration">Settings</param>
-        public ConfigurationAdminPolicy(IConfiguration configuration)
+        public ConfigurationAdminPolicy(IConfiguration configuration, ILogger<ConfigurationAdminPolicy>? logger = null)
         {
             ArgumentNullException.ThrowIfNull(configuration);
-            _ids = (configuration["Moderation:AdminIds"] ?? string.Empty)
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(long.Parse)
-                .ToHashSet();
+            _ids = [];
+            foreach (var value in (configuration["Moderation:AdminIds"] ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                // A typo must not stop the whole app: the value is skipped and reported.
+                if (long.TryParse(value, out var id))
+                {
+                    _ids.Add(id);
+                }
+                else
+                {
+                    logger?.LogWarning("Moderation:AdminIds has a value that is not a Telegram identifier: {Value}", value);
+                }
+            }
         }
 
         #endregion Constructor

@@ -56,7 +56,8 @@ namespace SipAndTell.Application.Evenings.Models.Entities
             Id = Guid.NewGuid();
             OwnerId = ownerId;
             TeaId = teaId;
-            DrankAt = drankAt;
+            // PostgreSQL accepts only UTC for this column type.
+            DrankAt = drankAt.ToUniversalTime();
             Mood = [];
             Effects = [];
             Review = string.Empty;

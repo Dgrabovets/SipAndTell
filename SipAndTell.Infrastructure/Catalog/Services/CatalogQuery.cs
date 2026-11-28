@@ -45,7 +45,7 @@ namespace SipAndTell.Infrastructure.Catalog.Services
         #region Methods
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<TeaDto>> SearchAsync(long userId, string? text, int limit, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<TeaDto>> SearchAsync(long userId, string? text, int limit, int offset = 0, CancellationToken cancellationToken = default)
         {
             var query = _context.Teas.AsNoTracking().Where(t => t.Status == CatalogStatus.Confirmed || t.OwnerId == userId);
             if (!string.IsNullOrWhiteSpace(text))
@@ -56,6 +56,8 @@ namespace SipAndTell.Infrastructure.Catalog.Services
 
             return await query
                 .OrderBy(t => t.NormalizedName)
+                .ThenBy(t => t.Id)
+                .Skip(Math.Max(offset, 0))
                 .Take(Math.Clamp(limit, 1, MaxLimit))
                 .Select(t => new TeaDto(t.Id, t.Name, t.Type, t.Status, t.About))
                 .ToListAsync(cancellationToken);

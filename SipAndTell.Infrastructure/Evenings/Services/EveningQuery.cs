@@ -43,14 +43,15 @@ namespace SipAndTell.Infrastructure.Evenings.Services
         #region Methods
 
         /// <inheritdoc />
-        public async Task<IReadOnlyList<EveningDto>> ListAsync(long ownerId, int limit, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<EveningDto>> ListAsync(long ownerId, int limit, int offset = 0, CancellationToken cancellationToken = default)
         {
             var own = await (
                 from evening in _context.Evenings.AsNoTracking()
                 where evening.OwnerId == ownerId
                 join tea in _context.Teas.AsNoTracking() on evening.TeaId equals tea.Id
-                orderby evening.DrankAt descending
+                orderby evening.DrankAt descending, evening.Id
                 select new { Evening = evening, Tea = tea })
+                .Skip(Math.Max(offset, 0))
                 .Take(Math.Clamp(limit, 1, MaxLimit))
                 .ToListAsync(cancellationToken);
 
@@ -79,9 +80,11 @@ namespace SipAndTell.Infrastructure.Evenings.Services
 
             return rows
                 .GroupBy(row => (row.OwnerId, row.NormalizedName))
-                .Select(group => group.OrderByDescending(row => row.DrankAt).First())
-                .OrderBy(row => row.FirstName)
-                .ToLookup(row => row.NormalizedName, row => new FriendRatingDto(row.OwnerId, row.FirstName, row.Score, row.Effects));
+                .Select(group => group.OrderByDescending(row => row.DrankAt).ToList())
+                .OrderBy(sessions => sessions[0].FirstName)
+                // The effects are the latest ones, the score is the latest that was given: a session may have none.
+                .ToLookup(sessions => sessions[0].NormalizedName, sessions => new FriendRatingDto(sessions[0].OwnerId, sessions[0].FirstName,
+                    sessions.Select(row => row.Score).FirstOrDefault(score => score is not null), sessions[0].Effects));
         }
 
         #endregion Methods

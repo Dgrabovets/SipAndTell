@@ -51,11 +51,12 @@ namespace SipAndTell.Server.Controllers
         /// The user's own tea sessions, newest first
         /// </summary>
         /// <param name="limit">Maximum number to return</param>
+        /// <param name="offset">How many to skip, for the next page</param>
         /// <param name="cancellationToken">Cancellation token</param>
         [HttpGet]
-        public async Task<IActionResult> List([FromQuery] int limit = 50, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> List([FromQuery] int limit = 50, [FromQuery] int offset = 0, CancellationToken cancellationToken = default)
         {
-            return Ok(await _query.ListAsync(HttpContext.GetTelegramUser().Id, limit, cancellationToken));
+            return Ok(await _query.ListAsync(HttpContext.GetTelegramUser().Id, limit, offset, cancellationToken));
         }
 
         /// <summary>

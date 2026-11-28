@@ -88,7 +88,14 @@ namespace SipAndTell.Server.Controllers
                 return null;
             }
 
-            var chatId = message.GetProperty("chat").GetProperty("id").GetInt64();
+            var chat = message.GetProperty("chat");
+            // The bot deletes what it has processed, so it works only in private chats.
+            if (chat.GetProperty("type").GetString() != "private")
+            {
+                return null;
+            }
+
+            var chatId = chat.GetProperty("id").GetInt64();
             var messageId = message.GetProperty("message_id").GetInt32();
             if (!message.TryGetProperty("from", out var from))
             {
