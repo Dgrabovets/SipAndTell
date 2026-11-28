@@ -9,5 +9,6 @@
     /// <param name="PhotoFileId">Photo file or null</param>
     /// <param name="VoiceFileId">Voice file or null</param>
     /// <param name="VideoFileId">Video file or null</param>
-    public record BotUpdate(long ChatId, long UserId, int MessageId, string? PhotoFileId, string? VoiceFileId, string? VideoFileId);
+    /// <param name="Text">Message text or null</param>
+    public record BotUpdate(long ChatId, long UserId, int MessageId, string? PhotoFileId, string? VoiceFileId, string? VideoFileId, string? Text = null);
 }

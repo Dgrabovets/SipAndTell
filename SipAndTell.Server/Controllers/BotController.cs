@@ -59,7 +59,17 @@ namespace SipAndTell.Server.Controllers
                 return NotFound();
             }
 
-            var parsed = Parse(update);
+            BotUpdate? parsed;
+            try
+            {
+                parsed = Parse(update);
+            }
+            catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or FormatException)
+            {
+                // An update of an unexpected shape is accepted and ignored, otherwise Telegram would keep sending it.
+                return Ok();
+            }
+
             if (parsed is not null)
             {
                 await _handler.HandleAsync(parsed, cancellationToken);
@@ -92,7 +102,8 @@ namespace SipAndTell.Server.Controllers
                 photo = sizes[sizes.GetArrayLength() - 1].GetProperty("file_id").GetString();
             }
 
-            return new BotUpdate(chatId, userId, messageId, photo, FileId(message, "voice"), FileId(message, "video") ?? FileId(message, "video_note"));
+            return new BotUpdate(chatId, userId, messageId, photo, FileId(message, "voice"), FileId(message, "video") ?? FileId(message, "video_note"),
+                message.TryGetProperty("text", out var text) ? text.GetString() : null);
         }
 
         /// <summary>

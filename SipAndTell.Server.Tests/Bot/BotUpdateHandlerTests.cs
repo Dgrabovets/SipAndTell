@@ -100,6 +100,21 @@ namespace SipAndTell.Server.Tests.Bot
             Assert.Empty(bot.Deleted);
         }
 
+        /// <summary>
+        /// /start gets the app button, any other text is ignored
+        /// </summary>
+        [Fact]
+        public async Task Handle_Start_SendsAppButtonOnly()
+        {
+            var bot = new FakeBot();
+
+            await Handler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 5, 92, null, null, null, "/start abc"));
+            await Handler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 5, 93, null, null, null, "привет"));
+
+            Assert.Equal([10L], bot.Buttons);
+            Assert.Empty(bot.Deleted);
+        }
+
         #endregion Methods
     }
 }

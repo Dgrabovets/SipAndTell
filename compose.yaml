@@ -16,7 +16,10 @@ services:
       retries: 20
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_BOT_USERNAME: ${SIPANDTELL_BOT_USERNAME:-}
     restart: unless-stopped
     depends_on:
       db:
@@ -25,6 +28,7 @@ services:
       ConnectionStrings__Default: Host=db;Database=sipandtell;Username=sipandtell;Password=${SIPANDTELL_DB_PASSWORD}
       Telegram__BotToken: ${SIPANDTELL_BOT_TOKEN:?set SIPANDTELL_BOT_TOKEN in .env}
       Telegram__WebhookSecret: ${SIPANDTELL_WEBHOOK_SECRET:-}
+      Telegram__AppUrl: ${SIPANDTELL_PUBLIC_URL:-}
       Moderation__AdminIds: ${SIPANDTELL_ADMIN_IDS:-}
       Database__MigrateOnStartup: "true"
     ports:

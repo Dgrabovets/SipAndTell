@@ -88,6 +88,8 @@ def main() -> None:
     check("profile has an invite code and no admin rights", len(profile["inviteCode"]) == 16 and not profile["isAdmin"])
     check("first person adds a session", call("POST", "/api/evenings", FIRST_PERSON_ID, session(tea, 7))[0] == 201)
     check("a score of 11 is rejected", call("POST", "/api/evenings", FIRST_PERSON_ID, session(tea, 11))[0] == 400)
+    check("a number instead of a place is rejected", call("POST", "/api/evenings", FIRST_PERSON_ID, {**session(tea, 5), "place": 99})[0] == 400)
+    check("a too long tea name is rejected", call("POST", "/api/evenings", FIRST_PERSON_ID, session("x" * 201, 5))[0] == 400)
 
     own = call("GET", "/api/evenings", FIRST_PERSON_ID)[1]
     check("first person sees one own session", len(own) == 1 and own[0]["teaName"] == tea and own[0]["score"] == 7)
@@ -116,6 +118,7 @@ def main() -> None:
     check("ratings disappear after removal", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"] == [])
     check("drafts list is empty", call("GET", "/api/drafts", FIRST_PERSON_ID)[1] == [])
     check("owner deletes a session", call("DELETE", f"/api/evenings/{own[0]['id']}", FIRST_PERSON_ID)[0] == 204)
+    check("a session without a score is accepted", call("POST", "/api/evenings", FIRST_PERSON_ID, {**session(tea, 5), "score": None})[0] == 201)
     check("webhook without the secret is hidden", call("POST", "/bot/update", body={})[0] == 404)
 # endregion Checks
 

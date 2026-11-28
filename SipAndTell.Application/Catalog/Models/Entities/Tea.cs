@@ -8,6 +8,15 @@ namespace SipAndTell.Application.Catalog.Models.Entities
     /// </summary>
     public class Tea : IAggregateRoot
     {
+        #region Constants
+
+        /// <summary>
+        /// Longest tea name
+        /// </summary>
+        public const int MaxNameLength = 200;
+
+        #endregion Constants
+
         #region Constructor
 
         /// <summary>
@@ -31,6 +40,11 @@ namespace SipAndTell.Application.Catalog.Models.Entities
             if (string.IsNullOrWhiteSpace(name))
             {
                 throw new ArgumentException("Tea name must not be empty", nameof(name));
+            }
+
+            if (name.Trim().Length > MaxNameLength)
+            {
+                throw new ArgumentException("Tea name is too long", nameof(name));
             }
 
             Id = Guid.NewGuid();
