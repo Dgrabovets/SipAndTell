@@ -4,33 +4,33 @@ using SipAndTell.Application.Evenings.Models.Enums;
 namespace SipAndTell.Application.Evenings.Models.Entities
 {
     /// <summary>
-    /// Чаепитие пользователя
+    /// A user's tea session
     /// </summary>
     public class Evening : IAggregateRoot
     {
-        #region Константы
+        #region Constants
 
         /// <summary>
-        /// Сколько осей у настроения
+        /// Number of mood axes
         /// </summary>
         public const int MoodAxes = 8;
 
         /// <summary>
-        /// Сколько осей у эффекта чая
+        /// Number of tea effect axes
         /// </summary>
         public const int EffectAxes = 7;
 
         /// <summary>
-        /// Самый длинный отзыв
+        /// Longest review
         /// </summary>
         public const int MaxReviewLength = 4000;
 
-        #endregion Константы
+        #endregion Constants
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Конструктор для EF
+        /// Constructor for EF
         /// </summary>
         protected Evening()
         {
@@ -40,22 +40,22 @@ namespace SipAndTell.Application.Evenings.Models.Entities
         }
 
         /// <summary>
-        /// Создать чаепитие
+        /// Creates a tea session
         /// </summary>
-        /// <param name="ownerId">Кто пил (идентификатор Telegram)</param>
-        /// <param name="teaId">Какой чай</param>
-        /// <param name="score">Оценка от 1 до 10 или null, если не оценивал</param>
-        /// <param name="place">Где пили</param>
-        /// <param name="time">Время суток</param>
-        /// <param name="mood">Сила восьми настроений, каждая от 0 до 1</param>
-        /// <param name="effects">Сила семи эффектов чая, каждая от 0 до 1</param>
-        /// <param name="review">Свой отзыв</param>
-        /// <param name="drankAt">Когда пили</param>
+        /// <param name="ownerId">Who drank (Telegram identifier)</param>
+        /// <param name="teaId">Which tea</param>
+        /// <param name="score">Score from 1 to 10, or null when not rated</param>
+        /// <param name="place">Where the tea was drunk</param>
+        /// <param name="time">Time of day</param>
+        /// <param name="mood">Strength of the eight moods, each from 0 to 1</param>
+        /// <param name="effects">Strength of the seven tea effects, each from 0 to 1</param>
+        /// <param name="review">Own review</param>
+        /// <param name="drankAt">When the tea was drunk</param>
         public Evening(long ownerId, Guid teaId, int? score, Place place, Daytime time, IReadOnlyList<double> mood, IReadOnlyList<double> effects, string review, DateTimeOffset drankAt)
         {
             if (score is < 1 or > 10)
             {
-                throw new ArgumentOutOfRangeException(nameof(score), "Оценка от 1 до 10");
+                throw new ArgumentOutOfRangeException(nameof(score), "Score must be from 1 to 10");
             }
 
             Id = Guid.NewGuid();
@@ -69,88 +69,88 @@ namespace SipAndTell.Application.Evenings.Models.Entities
             Review = (review ?? string.Empty).Trim();
             if (Review.Length > MaxReviewLength)
             {
-                throw new ArgumentException("Отзыв слишком длинный", nameof(review));
+                throw new ArgumentException("Review is too long", nameof(review));
             }
 
             DrankAt = drankAt;
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Свойства
+        #region Properties
 
         /// <summary>
-        /// Идентификатор
+        /// Identifier
         /// </summary>
         public Guid Id { get; private set; }
 
         /// <summary>
-        /// Кто пил (идентификатор Telegram)
+        /// Who drank (Telegram identifier)
         /// </summary>
         public long OwnerId { get; private set; }
 
         /// <summary>
-        /// Какой чай
+        /// Which tea
         /// </summary>
         public Guid TeaId { get; private set; }
 
         /// <summary>
-        /// Оценка от 1 до 10 или null
+        /// Score from 1 to 10 or null
         /// </summary>
         public int? Score { get; private set; }
 
         /// <summary>
-        /// Где пили
+        /// Where the tea was drunk
         /// </summary>
         public Place Place { get; private set; }
 
         /// <summary>
-        /// Время суток
+        /// Time of day
         /// </summary>
         public Daytime Time { get; private set; }
 
         /// <summary>
-        /// Сила восьми настроений
+        /// Strength of the eight moods
         /// </summary>
         public double[] Mood { get; private set; }
 
         /// <summary>
-        /// Сила семи эффектов чая
+        /// Strength of the seven tea effects
         /// </summary>
         public double[] Effects { get; private set; }
 
         /// <summary>
-        /// Свой отзыв
+        /// Own review
         /// </summary>
         public string Review { get; private set; }
 
         /// <summary>
-        /// Когда пили
+        /// When the tea was drunk
         /// </summary>
         public DateTimeOffset DrankAt { get; private set; }
 
-        #endregion Свойства
+        #endregion Properties
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Проверить число осей и диапазон значений
+        /// Checks the number of axes and the range of values
         /// </summary>
         private static double[] CheckAxes(IReadOnlyList<double> values, int expected, string name)
         {
             if (values is null || values.Count != expected)
             {
-                throw new ArgumentException($"Нужно значений: {expected}", name);
+                throw new ArgumentException($"Expected values: {expected}", name);
             }
 
             if (values.Any(v => double.IsNaN(v) || v < 0 || v > 1))
             {
-                throw new ArgumentOutOfRangeException(name, "Каждое значение от 0 до 1");
+                throw new ArgumentOutOfRangeException(name, "Every value must be from 0 to 1");
             }
 
             return [.. values];
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

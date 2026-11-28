@@ -1,19 +1,19 @@
 ﻿namespace SipAndTell.Application.Evenings.Exceptions
 {
     /// <summary>
-    /// Чаепитие не найдено или принадлежит другому человеку
+    /// The tea session was not found or belongs to another person
     /// </summary>
     public class EveningNotFoundException : Exception
     {
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать исключение
+        /// Creates the exception
         /// </summary>
-        public EveningNotFoundException() : base("Чаепитие не найдено")
+        public EveningNotFoundException() : base("Tea session not found")
         {
         }
 
-        #endregion Конструктор
+        #endregion Constructor
     }
 }

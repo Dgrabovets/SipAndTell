@@ -1,9 +1,9 @@
 ﻿namespace SipAndTell.Application.Auth.Models
 {
     /// <summary>
-    /// Пользователь Telegram, подпись данных которого проверена
+    /// Telegram user whose launch data signature was verified
     /// </summary>
-    /// <param name="Id">Идентификатор Telegram</param>
-    /// <param name="FirstName">Имя</param>
+    /// <param name="Id">Telegram identifier</param>
+    /// <param name="FirstName">First name</param>
     public record TelegramUser(long Id, string FirstName);
 }

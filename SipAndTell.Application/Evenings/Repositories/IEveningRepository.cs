@@ -4,29 +4,29 @@ using SipAndTell.Application.Evenings.Models.Entities;
 namespace SipAndTell.Application.Evenings.Repositories
 {
     /// <summary>
-    /// Репозиторий чаепитий
+    /// Tea session repository
     /// </summary>
     public interface IEveningRepository : IRepository<Evening>
     {
         /// <summary>
-        /// Добавить чаепитие
+        /// Adds a tea session
         /// </summary>
-        /// <param name="evening">Чаепитие</param>
+        /// <param name="evening">Tea session</param>
         void Add(Evening evening);
 
         /// <summary>
-        /// Удалить чаепитие
+        /// Removes a tea session
         /// </summary>
-        /// <param name="evening">Чаепитие</param>
+        /// <param name="evening">Tea session</param>
         void Remove(Evening evening);
 
         /// <summary>
-        /// Найти чаепитие, если оно принадлежит пользователю
+        /// Finds a tea session when it belongs to the user
         /// </summary>
-        /// <param name="id">Идентификатор чаепития</param>
-        /// <param name="ownerId">Идентификатор пользователя</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Чаепитие или null, в том числе если оно чужое</returns>
+        /// <param name="id">Tea session identifier</param>
+        /// <param name="ownerId">User identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>The tea session, or null, including when it belongs to someone else</returns>
         Task<Evening?> GetOwnedAsync(Guid id, long ownerId, CancellationToken cancellationToken = default);
     }
 }

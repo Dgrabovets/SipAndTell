@@ -3,24 +3,24 @@
 namespace SipAndTell.Application.Ai.Services
 {
     /// <summary>
-    /// Разбор фото и рассказа в черновик чаепития
+    /// Turns a photo or a story into a tea session draft
     /// </summary>
     public interface IAiDraftService
     {
         /// <summary>
-        /// Разобрать фото чая: упаковка даёт название и тип, настой только догадку о типе
+        /// Analyses a photo of tea: the package gives the name and type, a photo of the brew only allows a guess at the type
         /// </summary>
-        /// <param name="photo">Содержимое фото</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Черновик</returns>
+        /// <param name="photo">Photo content</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>The draft</returns>
         Task<DraftResult> FromPhotoAsync(Stream photo, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Расшифровать рассказ (голос или звук видео) и разложить по полям. Рассказ остаётся словами человека.
+        /// Transcribes a story (voice or the sound of a video) and splits it into fields. The story stays in the person's words.
         /// </summary>
-        /// <param name="audio">Содержимое записи</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Черновик</returns>
+        /// <param name="audio">Recording content</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>The draft</returns>
         Task<DraftResult> FromVoiceAsync(Stream audio, CancellationToken cancellationToken = default);
     }
 }

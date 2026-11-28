@@ -1,27 +1,27 @@
 ﻿namespace SipAndTell.Application.Evenings.Models.Enums
 {
     /// <summary>
-    /// Где пили чай
+    /// Where the tea was drunk
     /// </summary>
     public enum Place
     {
         /// <summary>
-        /// Дома
+        /// At home
         /// </summary>
         Home = 0,
 
         /// <summary>
-        /// На работе
+        /// At work
         /// </summary>
         Work = 1,
 
         /// <summary>
-        /// С друзьями
+        /// With friends
         /// </summary>
         Friends = 2,
 
         /// <summary>
-        /// В дороге
+        /// On the road
         /// </summary>
         Road = 3
     }

@@ -5,18 +5,18 @@ using SipAndTell.Application.Evenings.Models.Enums;
 namespace SipAndTell.Application.Evenings.Commands
 {
     /// <summary>
-    /// Команда добавления чаепития. Чай задаётся либо идентификатором, либо названием и типом нового чая.
+    /// Command that adds a tea session. The tea is given by its identifier, or by the name and type of a new tea.
     /// </summary>
-    /// <param name="OwnerId">Кто пил (идентификатор Telegram)</param>
-    /// <param name="TeaId">Идентификатор известного чая или null</param>
-    /// <param name="NewTeaName">Название нового чая, если TeaId не задан</param>
-    /// <param name="NewTeaType">Тип нового чая, если TeaId не задан</param>
-    /// <param name="Score">Оценка от 1 до 10 или null</param>
-    /// <param name="Place">Где пили</param>
-    /// <param name="Time">Время суток</param>
-    /// <param name="Mood">Сила восьми настроений</param>
-    /// <param name="Effects">Сила семи эффектов</param>
-    /// <param name="Review">Отзыв</param>
-    /// <param name="DrankAt">Когда пили</param>
+    /// <param name="OwnerId">Who drank (Telegram identifier)</param>
+    /// <param name="TeaId">Identifier of a known tea or null</param>
+    /// <param name="NewTeaName">Name of a new tea when TeaId is not set</param>
+    /// <param name="NewTeaType">Type of a new tea when TeaId is not set</param>
+    /// <param name="Score">Score from 1 to 10 or null</param>
+    /// <param name="Place">Where the tea was drunk</param>
+    /// <param name="Time">Time of day</param>
+    /// <param name="Mood">Strength of the eight moods</param>
+    /// <param name="Effects">Strength of the seven tea effects</param>
+    /// <param name="Review">Review</param>
+    /// <param name="DrankAt">When the tea was drunk</param>
     public record CreateEveningCommand(long OwnerId, Guid? TeaId, string? NewTeaName, TeaType? NewTeaType, int? Score, Place Place, Daytime Time, IReadOnlyList<double> Mood, IReadOnlyList<double> Effects, string Review, DateTimeOffset DrankAt) : IRequest<Guid>;
 }

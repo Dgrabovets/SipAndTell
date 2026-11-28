@@ -3,17 +3,17 @@
 namespace SipAndTell.Application.Evenings.Services
 {
     /// <summary>
-    /// Чтение чаепитий для экранов
+    /// Reads tea sessions for the screens
     /// </summary>
     public interface IEveningQuery
     {
         /// <summary>
-        /// Свои чаепития, новые первыми
+        /// The user's own tea sessions, newest first
         /// </summary>
-        /// <param name="ownerId">Идентификатор пользователя</param>
-        /// <param name="limit">Сколько вернуть не больше</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Чаепития для дневника</returns>
+        /// <param name="ownerId">User identifier</param>
+        /// <param name="limit">Maximum number to return</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>Tea sessions for the diary</returns>
         Task<IReadOnlyList<EveningDto>> ListAsync(long ownerId, int limit, CancellationToken cancellationToken = default);
     }
 }

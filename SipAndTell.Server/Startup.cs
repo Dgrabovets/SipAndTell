@@ -8,47 +8,47 @@ using SipAndTell.Server.Auth;
 namespace SipAndTell.Server
 {
     /// <summary>
-    /// Настройка службы: контроллеры, инфраструктура, проверка Telegram, раздача клиента
+    /// Service setup: controllers, infrastructure, Telegram check, serving the client
     /// </summary>
     public class Startup
     {
-        #region Константы
+        #region Constants
 
         /// <summary>
-        /// Сколько данные запуска Mini App считаются свежими
+        /// How long the Mini App launch data counts as fresh
         /// </summary>
         private static readonly TimeSpan InitDataMaxAge = TimeSpan.FromHours(24);
 
-        #endregion Константы
+        #endregion Constants
 
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Настройки приложения
+        /// Application settings
         /// </summary>
         private readonly IConfiguration _configuration;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать настройку
+        /// Creates the setup
         /// </summary>
-        /// <param name="configuration">Настройки приложения</param>
+        /// <param name="configuration">Application settings</param>
         public Startup(IConfiguration configuration)
         {
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Зарегистрировать службы
+        /// Registers the services
         /// </summary>
-        /// <param name="services">Контейнер служб</param>
+        /// <param name="services">Service container</param>
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
@@ -56,16 +56,16 @@ namespace SipAndTell.Server
             services.AddInfrastructure(_configuration);
             services.AddSingleton(TimeProvider.System);
             services.AddSingleton<ITelegramAuth>(sp => new TelegramInitDataValidator(
-                _configuration["Telegram:BotToken"] ?? throw new InvalidOperationException("Не задан токен бота Telegram:BotToken (переменная окружения Telegram__BotToken)"),
+                _configuration["Telegram:BotToken"] ?? throw new InvalidOperationException("Bot token Telegram:BotToken is not set (environment variable Telegram__BotToken)"),
                 InitDataMaxAge,
                 sp.GetRequiredService<TimeProvider>()));
             services.AddScoped<BotUpdateHandler>();
         }
 
         /// <summary>
-        /// Настроить конвейер запросов: клиент из wwwroot, проверка Telegram для /api, контроллеры
+        /// Configures the request pipeline: the client from wwwroot, the Telegram check for /api, controllers
         /// </summary>
-        /// <param name="app">Приложение</param>
+        /// <param name="app">Application</param>
         public void Configure(WebApplication app)
         {
             app.UseDefaultFiles();
@@ -75,6 +75,6 @@ namespace SipAndTell.Server
             app.MapFallbackToFile("index.html");
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

@@ -6,33 +6,33 @@ using SipAndTell.Application.Evenings.Repositories;
 namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
 {
     /// <summary>
-    /// Обработчик команды удаления своего чаепития. Чужое чаепитие выглядит как несуществующее.
+    /// Handles the command that deletes the user's own tea session. Someone else's session looks like a missing one.
     /// </summary>
     public class DeleteEveningCommandHandler : IRequestHandler<DeleteEveningCommand>
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Репозиторий чаепитий
+        /// Tea session repository
         /// </summary>
         private readonly IEveningRepository _eveningRepository;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать обработчик
+        /// Creates the handler
         /// </summary>
-        /// <param name="eveningRepository">Репозиторий чаепитий</param>
+        /// <param name="eveningRepository">Tea session repository</param>
         public DeleteEveningCommandHandler(IEveningRepository eveningRepository)
         {
             _eveningRepository = eveningRepository ?? throw new ArgumentNullException(nameof(eveningRepository));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public async Task Handle(DeleteEveningCommand request, CancellationToken cancellationToken)
@@ -42,6 +42,6 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
             await _eveningRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

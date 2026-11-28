@@ -3,25 +3,25 @@
 namespace SipAndTell.Server.Tests.Bot
 {
     /// <summary>
-    /// Бот, который запоминает, что ему велели сделать
+    /// A bot that remembers what it was told to do
     /// </summary>
     internal sealed class FakeBot : IBotMessenger
     {
-        #region Свойства
+        #region Properties
 
         /// <summary>
-        /// Отправленные тексты
+        /// Sent texts
         /// </summary>
         public List<string> Sent { get; } = [];
 
         /// <summary>
-        /// Удалённые сообщения
+        /// Deleted messages
         /// </summary>
         public List<int> Deleted { get; } = [];
 
-        #endregion Свойства
+        #endregion Properties
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public Task<Stream> DownloadAsync(string fileId, CancellationToken cancellationToken = default) => Task.FromResult<Stream>(new MemoryStream([1, 2, 3]));
@@ -40,6 +40,6 @@ namespace SipAndTell.Server.Tests.Bot
             return Task.CompletedTask;
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

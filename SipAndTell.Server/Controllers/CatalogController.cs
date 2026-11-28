@@ -5,48 +5,48 @@ using SipAndTell.Server.Auth;
 namespace SipAndTell.Server.Controllers
 {
     /// <summary>
-    /// Каталог чаёв: проверенные и свои, ждущие проверки
+    /// Tea catalog: confirmed teas and the user's own pending ones
     /// </summary>
     [ApiController]
     [Route("api/catalog")]
     public class CatalogController : ControllerBase
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Чтение каталога
+        /// Catalog reading
         /// </summary>
         private readonly ICatalogQuery _query;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать контроллер
+        /// Creates the controller
         /// </summary>
-        /// <param name="query">Чтение каталога</param>
+        /// <param name="query">Catalog reading</param>
         public CatalogController(ICatalogQuery query)
         {
             _query = query ?? throw new ArgumentNullException(nameof(query));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Найти чай по части названия
+        /// Finds a tea by a part of its name
         /// </summary>
-        /// <param name="text">Часть названия</param>
-        /// <param name="limit">Сколько вернуть не больше</param>
-        /// <param name="cancellationToken">Токен отмены</param>
+        /// <param name="text">Part of the name</param>
+        /// <param name="limit">Maximum number to return</param>
+        /// <param name="cancellationToken">Cancellation token</param>
         [HttpGet]
         public async Task<IActionResult> Search([FromQuery] string? text, [FromQuery] int limit = 50, CancellationToken cancellationToken = default)
         {
             return Ok(await _query.SearchAsync(HttpContext.GetTelegramUser().Id, text, limit, cancellationToken));
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

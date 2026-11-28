@@ -6,11 +6,11 @@ using SipAndTell.Application.Evenings.Models.Entities;
 namespace SipAndTell.Infrastructure.Evenings.EntityConfigurations
 {
     /// <summary>
-    /// Настройка таблицы чаепитий
+    /// Tea session table configuration
     /// </summary>
     public class EveningConfiguration : IEntityTypeConfiguration<Evening>
     {
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public void Configure(EntityTypeBuilder<Evening> builder)
@@ -23,6 +23,6 @@ namespace SipAndTell.Infrastructure.Evenings.EntityConfigurations
             builder.HasIndex(e => new { e.OwnerId, e.DrankAt });
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

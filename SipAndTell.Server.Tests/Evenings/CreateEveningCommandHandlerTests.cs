@@ -12,11 +12,11 @@ using Microsoft.EntityFrameworkCore;
 namespace SipAndTell.Server.Tests.Evenings
 {
     /// <summary>
-    /// Добавление чаепития: новый чай ждёт проверки, известный переиспользуется, чужой непроверенный недоступен
+    /// Adding a tea session: a new tea waits for a check, a known one is reused, a foreign unchecked one is unavailable
     /// </summary>
     public class CreateEveningCommandHandlerTests
     {
-        #region Методы
+        #region Methods
 
         private static CreateEveningCommand Command(long owner, Guid? teaId = null, string? name = null, TeaType? type = null)
         {
@@ -29,7 +29,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Новый чай создаётся ждущим проверки и принадлежит автору, чаепитие сохраняется
+        /// A new tea is created as pending and belongs to its author, the session is saved
         /// </summary>
         [Fact]
         public async Task Handle_NewTea_CreatesPendingTeaAndEvening()
@@ -45,7 +45,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Проверенный чай с тем же названием не дублируется
+        /// A confirmed tea with the same name is not duplicated
         /// </summary>
         [Fact]
         public async Task Handle_KnownNameInDifferentCase_ReusesConfirmedTea()
@@ -60,7 +60,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Чужой чай, ждущий проверки, по идентификатору не берётся
+        /// A foreign pending tea cannot be taken by identifier
         /// </summary>
         [Fact]
         public async Task Handle_ForeignPendingTea_Throws()
@@ -74,7 +74,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Без чая команда отклоняется
+        /// A command without a tea is rejected
         /// </summary>
         [Fact]
         public async Task Handle_NoTea_Throws()
@@ -84,6 +84,6 @@ namespace SipAndTell.Server.Tests.Evenings
             await Assert.ThrowsAsync<ArgumentException>(() => Handler(context).Handle(Command(1), default));
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

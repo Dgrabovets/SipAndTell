@@ -3,41 +3,41 @@
 namespace SipAndTell.Server.Auth
 {
     /// <summary>
-    /// Пользователь Telegram в контексте запроса
+    /// The Telegram user in the request context
     /// </summary>
     public static class HttpContextExtensions
     {
-        #region Константы
+        #region Constants
 
         /// <summary>
-        /// Ключ пользователя в контексте запроса
+        /// Key of the user in the request context
         /// </summary>
         private const string UserKey = "telegram-user";
 
-        #endregion Константы
+        #endregion Constants
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Запомнить проверенного пользователя
+        /// Remembers the verified user
         /// </summary>
-        /// <param name="context">Контекст запроса</param>
-        /// <param name="user">Пользователь</param>
+        /// <param name="context">Request context</param>
+        /// <param name="user">User</param>
         public static void SetTelegramUser(this HttpContext context, TelegramUser user)
         {
             context.Items[UserKey] = user;
         }
 
         /// <summary>
-        /// Получить проверенного пользователя
+        /// Gets the verified user
         /// </summary>
-        /// <param name="context">Контекст запроса</param>
-        /// <returns>Пользователь</returns>
+        /// <param name="context">Request context</param>
+        /// <returns>The user</returns>
         public static TelegramUser GetTelegramUser(this HttpContext context)
         {
-            return context.Items[UserKey] as TelegramUser ?? throw new InvalidOperationException("Запрос не прошёл проверку Telegram");
+            return context.Items[UserKey] as TelegramUser ?? throw new InvalidOperationException("The request did not pass the Telegram check");
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

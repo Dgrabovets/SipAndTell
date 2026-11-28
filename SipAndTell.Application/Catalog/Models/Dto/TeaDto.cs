@@ -3,11 +3,11 @@
 namespace SipAndTell.Application.Catalog.Models.Dto
 {
     /// <summary>
-    /// Чай для экрана каталога
+    /// Tea for the catalog screen
     /// </summary>
-    /// <param name="Id">Идентификатор</param>
-    /// <param name="Name">Название</param>
-    /// <param name="Type">Тип чая</param>
-    /// <param name="Status">Состояние в каталоге</param>
+    /// <param name="Id">Identifier</param>
+    /// <param name="Name">Name</param>
+    /// <param name="Type">Tea type</param>
+    /// <param name="Status">Catalog status</param>
     public record TeaDto(Guid Id, string Name, TeaType Type, CatalogStatus Status);
 }

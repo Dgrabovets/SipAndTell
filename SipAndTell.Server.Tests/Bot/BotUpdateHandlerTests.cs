@@ -5,14 +5,14 @@ using SipAndTell.Infrastructure.Ai;
 namespace SipAndTell.Server.Tests.Bot
 {
     /// <summary>
-    /// Бот: присланное разбирается, ответ уходит в чат, присланное удаляется только после успеха
+    /// Bot: sent files are analysed, the answer goes to the chat, the message is removed only after success
     /// </summary>
     public class BotUpdateHandlerTests
     {
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Фото разобрано: ответ отправлен, исходное сообщение удалено
+        /// A photo is analysed: the answer is sent and the original message removed
         /// </summary>
         [Fact]
         public async Task Handle_Photo_RepliesAndDeletesOriginal()
@@ -27,7 +27,7 @@ namespace SipAndTell.Server.Tests.Bot
         }
 
         /// <summary>
-        /// Голосовое разобрано: оценка в ответе, сообщение удалено
+        /// A voice message is analysed: the score is in the answer and the message removed
         /// </summary>
         [Fact]
         public async Task Handle_Voice_RepliesAndDeletesOriginal()
@@ -41,7 +41,7 @@ namespace SipAndTell.Server.Tests.Bot
         }
 
         /// <summary>
-        /// Видео идёт тем же путём, что и голос
+        /// A video goes the same way as voice
         /// </summary>
         [Fact]
         public async Task Handle_Video_IsTreatedAsVoice()
@@ -54,7 +54,7 @@ namespace SipAndTell.Server.Tests.Bot
         }
 
         /// <summary>
-        /// При сбое разбора человеку сообщают, а присланное остаётся в чате, чтобы отправить снова
+        /// When analysis fails the person is told, and the message stays in the chat to be sent again
         /// </summary>
         [Fact]
         public async Task Handle_AiFails_KeepsOriginalAndApologises()
@@ -68,7 +68,7 @@ namespace SipAndTell.Server.Tests.Bot
         }
 
         /// <summary>
-        /// Сообщение без файлов бот не трогает
+        /// The bot ignores a message without files
         /// </summary>
         [Fact]
         public async Task Handle_NoFiles_DoesNothing()
@@ -81,6 +81,6 @@ namespace SipAndTell.Server.Tests.Bot
             Assert.Empty(bot.Deleted);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

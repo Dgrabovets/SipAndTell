@@ -3,48 +3,48 @@
 namespace SipAndTell.Server.Auth
 {
     /// <summary>
-    /// Проверка Telegram для запросов к /api: заголовок Authorization: tma initData. Без верной подписи ответ 401.
+    /// Telegram check for requests to /api: the header Authorization: tma initData. Without a valid signature the answer is 401.
     /// </summary>
     public class TelegramAuthMiddleware
     {
-        #region Константы
+        #region Constants
 
         /// <summary>
-        /// Начало значения заголовка Authorization
+        /// Start of the Authorization header value
         /// </summary>
         private const string Scheme = "tma ";
 
-        #endregion Константы
+        #endregion Constants
 
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Следующий обработчик запроса
+        /// Next request handler
         /// </summary>
         private readonly RequestDelegate _next;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать обработчик
+        /// Creates the handler
         /// </summary>
-        /// <param name="next">Следующий обработчик запроса</param>
+        /// <param name="next">Next request handler</param>
         public TelegramAuthMiddleware(RequestDelegate next)
         {
             _next = next ?? throw new ArgumentNullException(nameof(next));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Обработать запрос
+        /// Handles the request
         /// </summary>
-        /// <param name="context">Контекст запроса</param>
-        /// <param name="auth">Проверка данных Telegram</param>
+        /// <param name="context">Request context</param>
+        /// <param name="auth">Telegram data check</param>
         public async Task InvokeAsync(HttpContext context, ITelegramAuth auth)
         {
             if (!context.Request.Path.StartsWithSegments("/api"))
@@ -65,6 +65,6 @@ namespace SipAndTell.Server.Auth
             await _next(context);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

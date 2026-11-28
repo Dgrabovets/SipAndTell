@@ -1,32 +1,32 @@
 ﻿namespace SipAndTell.Application.Bot.Services
 {
     /// <summary>
-    /// Действия бота в Telegram
+    /// Bot actions in Telegram
     /// </summary>
     public interface IBotMessenger
     {
         /// <summary>
-        /// Скачать присланный файл
+        /// Downloads a sent file
         /// </summary>
-        /// <param name="fileId">Идентификатор файла в Telegram</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Содержимое файла</returns>
+        /// <param name="fileId">Telegram file identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>File content</returns>
         Task<Stream> DownloadAsync(string fileId, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Отправить текст в чат
+        /// Sends a text to the chat
         /// </summary>
-        /// <param name="chatId">Идентификатор чата</param>
-        /// <param name="text">Текст</param>
-        /// <param name="cancellationToken">Токен отмены</param>
+        /// <param name="chatId">Chat identifier</param>
+        /// <param name="text">Text</param>
+        /// <param name="cancellationToken">Cancellation token</param>
         Task SendTextAsync(long chatId, string text, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Удалить сообщение из чата
+        /// Deletes a message from the chat
         /// </summary>
-        /// <param name="chatId">Идентификатор чата</param>
-        /// <param name="messageId">Идентификатор сообщения</param>
-        /// <param name="cancellationToken">Токен отмены</param>
+        /// <param name="chatId">Chat identifier</param>
+        /// <param name="messageId">Message identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
         Task DeleteMessageAsync(long chatId, int messageId, CancellationToken cancellationToken = default);
     }
 }

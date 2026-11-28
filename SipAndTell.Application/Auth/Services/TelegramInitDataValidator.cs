@@ -7,37 +7,37 @@ using SipAndTell.Application.Auth.Models;
 namespace SipAndTell.Application.Auth.Services
 {
     /// <summary>
-    /// Проверка initData по правилам Telegram: подпись HMAC-SHA256 от токена бота и срок действия
+    /// Checks initData by the Telegram rules: an HMAC-SHA256 signature derived from the bot token, and the age
     /// </summary>
     public class TelegramInitDataValidator : ITelegramAuth
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Секретный ключ, полученный из токена бота
+        /// Secret key derived from the bot token
         /// </summary>
         private readonly byte[] _secretKey;
 
         /// <summary>
-        /// Сколько данные считаются свежими
+        /// How long the data counts as fresh
         /// </summary>
         private readonly TimeSpan _maxAge;
 
         /// <summary>
-        /// Источник времени
+        /// Time source
         /// </summary>
         private readonly TimeProvider _time;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать проверку
+        /// Creates the validator
         /// </summary>
-        /// <param name="botToken">Токен бота</param>
-        /// <param name="maxAge">Сколько данные считаются свежими</param>
-        /// <param name="time">Источник времени</param>
+        /// <param name="botToken">Bot token</param>
+        /// <param name="maxAge">How long the data counts as fresh</param>
+        /// <param name="time">Time source</param>
         public TelegramInitDataValidator(string botToken, TimeSpan maxAge, TimeProvider time)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(botToken);
@@ -46,9 +46,9 @@ namespace SipAndTell.Application.Auth.Services
             _time = time ?? throw new ArgumentNullException(nameof(time));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public TelegramUser? Validate(string initData)
@@ -95,7 +95,7 @@ namespace SipAndTell.Application.Auth.Services
         }
 
         /// <summary>
-        /// Достать пользователя из поля user
+        /// Reads the user from the user field
         /// </summary>
         private static TelegramUser? ReadUser(string? json)
         {
@@ -117,6 +117,6 @@ namespace SipAndTell.Application.Auth.Services
             }
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

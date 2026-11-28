@@ -4,15 +4,15 @@ using SipAndTell.Application.Evenings.Models.Enums;
 namespace SipAndTell.Application.Ai.Models
 {
     /// <summary>
-    /// Черновик чаепития, который ИИ собрал по фото, видео или рассказу. Пустое поле значит, что ИИ его не определил.
+    /// Tea session draft that the AI assembled from a photo, a video or a story. An empty field means the AI did not determine it.
     /// </summary>
-    /// <param name="TeaName">Название чая</param>
-    /// <param name="TeaType">Тип чая</param>
-    /// <param name="Score">Оценка от 1 до 10</param>
-    /// <param name="Place">Где пили</param>
-    /// <param name="Time">Время суток</param>
-    /// <param name="Mood">Сила восьми настроений по тексту рассказа</param>
-    /// <param name="Effects">Сила семи эффектов</param>
-    /// <param name="Review">Слова человека из расшифровки</param>
+    /// <param name="TeaName">Tea name</param>
+    /// <param name="TeaType">Tea type</param>
+    /// <param name="Score">Score from 1 to 10</param>
+    /// <param name="Place">Where the tea was drunk</param>
+    /// <param name="Time">Time of day</param>
+    /// <param name="Mood">Strength of the eight moods, taken from the story text</param>
+    /// <param name="Effects">Strength of the seven tea effects</param>
+    /// <param name="Review">The person's own words from the transcription</param>
     public record DraftResult(string? TeaName, TeaType? TeaType, int? Score, Place? Place, Daytime? Time, IReadOnlyList<double>? Mood, IReadOnlyList<double>? Effects, string? Review);
 }

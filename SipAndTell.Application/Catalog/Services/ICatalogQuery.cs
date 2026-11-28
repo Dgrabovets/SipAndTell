@@ -3,18 +3,18 @@
 namespace SipAndTell.Application.Catalog.Services
 {
     /// <summary>
-    /// Чтение каталога чаёв
+    /// Reads the tea catalog
     /// </summary>
     public interface ICatalogQuery
     {
         /// <summary>
-        /// Найти чаи, видимые пользователю: проверенные и свои ждущие проверки
+        /// Finds teas visible to the user: confirmed ones and their own pending ones
         /// </summary>
-        /// <param name="userId">Идентификатор пользователя</param>
-        /// <param name="text">Часть названия или null</param>
-        /// <param name="limit">Сколько чаёв вернуть не больше</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Чаи для экрана каталога</returns>
+        /// <param name="userId">User identifier</param>
+        /// <param name="text">Part of the name or null</param>
+        /// <param name="limit">Maximum number of teas to return</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>Teas for the catalog screen</returns>
         Task<IReadOnlyList<TeaDto>> SearchAsync(long userId, string? text, int limit, CancellationToken cancellationToken = default);
     }
 }

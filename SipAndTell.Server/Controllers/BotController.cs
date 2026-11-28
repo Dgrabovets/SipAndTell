@@ -8,48 +8,48 @@ using SipAndTell.Application.Bot.Services;
 namespace SipAndTell.Server.Controllers
 {
     /// <summary>
-    /// Вебхук бота. Telegram присылает секрет в заголовке X-Telegram-Bot-Api-Secret-Token, без него ответ 404.
+    /// Bot webhook. Telegram sends the secret in the X-Telegram-Bot-Api-Secret-Token header, without it the answer is 404.
     /// </summary>
     [ApiController]
     [Route("bot")]
     public class BotController : ControllerBase
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Обработка присланных боту файлов
+        /// Handles files sent to the bot
         /// </summary>
         private readonly BotUpdateHandler _handler;
 
         /// <summary>
-        /// Секрет вебхука из настроек
+        /// Webhook secret from the settings
         /// </summary>
         private readonly string? _secret;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать контроллер
+        /// Creates the controller
         /// </summary>
-        /// <param name="handler">Обработка присланных боту файлов</param>
-        /// <param name="configuration">Настройки: Telegram:WebhookSecret</param>
+        /// <param name="handler">Handles files sent to the bot</param>
+        /// <param name="configuration">Settings: Telegram:WebhookSecret</param>
         public BotController(BotUpdateHandler handler, IConfiguration configuration)
         {
             _handler = handler ?? throw new ArgumentNullException(nameof(handler));
             _secret = configuration["Telegram:WebhookSecret"];
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Принять обновление от Telegram
+        /// Accepts an update from Telegram
         /// </summary>
-        /// <param name="update">Тело обновления</param>
-        /// <param name="cancellationToken">Токен отмены</param>
+        /// <param name="update">Update body</param>
+        /// <param name="cancellationToken">Cancellation token</param>
         [HttpPost("update")]
         public async Task<IActionResult> Update([FromBody] JsonElement update, CancellationToken cancellationToken = default)
         {
@@ -69,7 +69,7 @@ namespace SipAndTell.Server.Controllers
         }
 
         /// <summary>
-        /// Достать из обновления чат, сообщение и файлы
+        /// Reads the chat, the message and the files from an update
         /// </summary>
         private static BotUpdate? Parse(JsonElement update)
         {
@@ -90,13 +90,13 @@ namespace SipAndTell.Server.Controllers
         }
 
         /// <summary>
-        /// Идентификатор файла из поля сообщения или null
+        /// File identifier from a message field or null
         /// </summary>
         private static string? FileId(JsonElement message, string field)
         {
             return message.TryGetProperty(field, out var value) ? value.GetProperty("file_id").GetString() : null;
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

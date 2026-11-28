@@ -1,34 +1,34 @@
 ﻿namespace SipAndTell.Server.Tests.Auth
 {
     /// <summary>
-    /// Источник времени с одним и тем же моментом
+    /// Time source that always returns the same moment
     /// </summary>
     internal sealed class FixedTime : TimeProvider
     {
-        #region Поля
+        #region Fields
 
         private readonly DateTimeOffset _now;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать источник времени
+        /// Creates the time source
         /// </summary>
-        /// <param name="now">Какой сейчас момент</param>
+        /// <param name="now">The current moment</param>
         public FixedTime(DateTimeOffset now)
         {
             _now = now;
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public override DateTimeOffset GetUtcNow() => _now;
 
-        #endregion Методы
+        #endregion Methods
     }
 }

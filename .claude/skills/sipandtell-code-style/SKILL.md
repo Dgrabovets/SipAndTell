@@ -29,8 +29,8 @@ Taken from `D:\MyRepositories\RestshopAPI`. Match that layout and formatting.
 - One public type per file. The file name is the type name.
 - Namespace matches the folder. Usings stay above the namespace.
 - Braces on the next line. Indent with four spaces.
-- Public types and members have an XML summary in Russian.
-- Group a class with `#region Поля`, `#region Конструктор`, `#region Методы`, `#region Свойства`.
+- Public types and members have an XML summary in English.
+- Group a class with `#region Fields`, `#region Constructor`, `#region Methods`, `#region Properties`, `#region Constants`.
 - Private fields use `_camelCase`. A constructor rejects a null dependency.
 - A controller only receives the request and calls an application service or MediatR. It does not own the business rule.
 - SipAndTell keeps nullable reference types enabled.
@@ -41,5 +41,5 @@ Taken from `D:\MyRepositories\RestshopAPI`. Match that layout and formatting.
 - One component, one function, or one type per file.
 - Feature folders: `app`, `theme`, `catalog`, `evenings`. Models go in `models` under the feature.
 - A component's props type is its own file.
-- Same brace and indent rules as C#. Comments on exported types are JSDoc in Russian.
+- Same brace and indent rules as C#. Comments on exported types are JSDoc in English.
 - A test file sits next to the file it checks.

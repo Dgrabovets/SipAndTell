@@ -4,18 +4,18 @@ using SipAndTell.Application.Evenings.Models.Enums;
 namespace SipAndTell.Application.Evenings.Models.Dto
 {
     /// <summary>
-    /// Чаепитие для экрана дневника
+    /// Tea session for the diary screen
     /// </summary>
-    /// <param name="Id">Идентификатор</param>
-    /// <param name="TeaId">Идентификатор чая</param>
-    /// <param name="TeaName">Название чая</param>
-    /// <param name="TeaType">Тип чая</param>
-    /// <param name="Score">Оценка или null</param>
-    /// <param name="Place">Где пили</param>
-    /// <param name="Time">Время суток</param>
-    /// <param name="Mood">Сила восьми настроений</param>
-    /// <param name="Effects">Сила семи эффектов</param>
-    /// <param name="Review">Отзыв</param>
-    /// <param name="DrankAt">Когда пили</param>
+    /// <param name="Id">Identifier</param>
+    /// <param name="TeaId">Tea identifier</param>
+    /// <param name="TeaName">Tea name</param>
+    /// <param name="TeaType">Tea type</param>
+    /// <param name="Score">Score or null</param>
+    /// <param name="Place">Where the tea was drunk</param>
+    /// <param name="Time">Time of day</param>
+    /// <param name="Mood">Strength of the eight moods</param>
+    /// <param name="Effects">Strength of the seven tea effects</param>
+    /// <param name="Review">Review</param>
+    /// <param name="DrankAt">When the tea was drunk</param>
     public record EveningDto(Guid Id, Guid TeaId, string TeaName, TeaType TeaType, int? Score, Place Place, Daytime Time, double[] Mood, double[] Effects, string Review, DateTimeOffset DrankAt);
 }

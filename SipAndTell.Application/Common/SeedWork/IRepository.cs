@@ -1,13 +1,13 @@
 ﻿namespace SipAndTell.Application.Common.SeedWork
 {
     /// <summary>
-    /// Репозиторий агрегата
+    /// Aggregate repository
     /// </summary>
-    /// <typeparam name="T">Тип корня агрегата</typeparam>
+    /// <typeparam name="T">Aggregate root type</typeparam>
     public interface IRepository<T> where T : IAggregateRoot
     {
         /// <summary>
-        /// Единица работы репозитория
+        /// Unit of work of the repository
         /// </summary>
         IUnitOfWork UnitOfWork { get; }
     }

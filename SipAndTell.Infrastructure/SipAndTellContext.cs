@@ -6,37 +6,37 @@ using SipAndTell.Application.Evenings.Models.Entities;
 namespace SipAndTell.Infrastructure
 {
     /// <summary>
-    /// Контекст базы данных и единица работы приложения
+    /// Database context and unit of work of the application
     /// </summary>
     public class SipAndTellContext : DbContext, IUnitOfWork
     {
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать контекст
+        /// Creates the context
         /// </summary>
-        /// <param name="options">Настройки контекста</param>
+        /// <param name="options">Context options</param>
         public SipAndTellContext(DbContextOptions<SipAndTellContext> options) : base(options)
         {
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Свойства
+        #region Properties
 
         /// <summary>
-        /// Чаи каталога
+        /// Catalog teas
         /// </summary>
         public DbSet<Tea> Teas => Set<Tea>();
 
         /// <summary>
-        /// Чаепития пользователей
+        /// Users' tea sessions
         /// </summary>
         public DbSet<Evening> Evenings => Set<Evening>();
 
-        #endregion Свойства
+        #endregion Properties
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public async Task<bool> SaveEntitiesAsync(CancellationToken cancellationToken = default)
@@ -51,6 +51,6 @@ namespace SipAndTell.Infrastructure
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(SipAndTellContext).Assembly);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

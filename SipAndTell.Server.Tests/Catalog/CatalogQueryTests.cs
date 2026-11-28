@@ -6,14 +6,14 @@ using SipAndTell.Server.Tests.Support;
 namespace SipAndTell.Server.Tests.Catalog
 {
     /// <summary>
-    /// Каталог: проверенные чаи видят все, непроверенные только автор
+    /// Catalog: everyone sees confirmed teas, only the author sees unchecked ones
     /// </summary>
     public class CatalogQueryTests
     {
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Чужой чай, ждущий проверки, в каталог не попадает
+        /// Someone else's pending tea does not appear in the catalog
         /// </summary>
         [Fact]
         public async Task Search_HidesForeignPendingTea()
@@ -33,7 +33,7 @@ namespace SipAndTell.Server.Tests.Catalog
         }
 
         /// <summary>
-        /// Поиск по части названия не зависит от регистра
+        /// Search by a part of the name ignores case
         /// </summary>
         [Fact]
         public async Task Search_ByText_IgnoresCase()
@@ -47,6 +47,6 @@ namespace SipAndTell.Server.Tests.Catalog
             Assert.Single(found);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

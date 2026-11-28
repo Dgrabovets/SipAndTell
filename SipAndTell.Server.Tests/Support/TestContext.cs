@@ -4,22 +4,22 @@ using SipAndTell.Infrastructure;
 namespace SipAndTell.Server.Tests.Support
 {
     /// <summary>
-    /// Контекст базы в памяти для тестов, у каждого теста своя база
+    /// In-memory database context for tests, each test gets its own database
     /// </summary>
     internal static class TestContext
     {
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Создать контекст с пустой базой
+        /// Creates a context with an empty database
         /// </summary>
-        /// <returns>Контекст</returns>
+        /// <returns>The context</returns>
         public static SipAndTellContext Create()
         {
             var options = new DbContextOptionsBuilder<SipAndTellContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
             return new SipAndTellContext(options);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

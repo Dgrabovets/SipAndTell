@@ -1,32 +1,32 @@
 ﻿namespace SipAndTell.Application.Catalog.Models.Enums
 {
     /// <summary>
-    /// Тип чая
+    /// Tea type
     /// </summary>
     public enum TeaType
     {
         /// <summary>
-        /// Улун
+        /// Oolong
         /// </summary>
         Oolong = 0,
 
         /// <summary>
-        /// Зелёный
+        /// Green
         /// </summary>
         Green = 1,
 
         /// <summary>
-        /// Пуэр
+        /// Puer
         /// </summary>
         Puer = 2,
 
         /// <summary>
-        /// Чёрный
+        /// Black
         /// </summary>
         Black = 3,
 
         /// <summary>
-        /// Белый
+        /// White
         /// </summary>
         White = 4
     }
