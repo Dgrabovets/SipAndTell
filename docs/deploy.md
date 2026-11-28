@@ -49,7 +49,7 @@ python tools/set_webhook.py
 
 ## Backups
 
-The data is in the `db-data` Docker volume. Back it up with `docker compose exec db pg_dump -U sipandtell sipandtell`.
+The data, photos included, is in the `db-data` Docker volume. Back it up with `docker compose exec db pg_dump -U sipandtell sipandtell`.
 
 ## Known limits
 

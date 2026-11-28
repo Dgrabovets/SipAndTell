@@ -8,8 +8,8 @@ The interface is in Russian. The first round is for the author's friends only.
 
 - **Diary:** tea cards tinted by tea type, a weekly summary, a calendar, swipe to edit or delete.
 - **Session details:** an animated mood radar, circumstances, review, friends' scores, an "Effect" tab (you and friends, or two teas side by side) and an "About the tea" tab.
-- **"I drank" form:** a photo, a video or a voice story fill the fields; every field can be corrected by hand.
-- **Friends** by invite link, a **catalog** with moderation of new teas, **charts**.
+- **"I drank" form:** a photo, a video or a voice story fill the fields; every field can be corrected by hand. Photos of the packaging and the surroundings stay with the session.
+- **Friends** by invite link, a **catalog** with moderation of new teas and the effect of each tea, **charts** with your progress.
 - **Bot:** send a photo or a voice message, get a draft in the diary; the sent message is deleted after a successful analysis.
 
 The AI analysis is simulated for now.

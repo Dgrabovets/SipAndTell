@@ -63,3 +63,15 @@
 - A real AI model: photo and voice analysis and the tea reference are simulated.
 - Hosting, the bot, a check inside Telegram on a real phone, the README video.
 - An allow list and rate limits for the bot and the API.
+
+## Added in stage 3 (to be reviewed)
+
+| Element | What it does |
+|---|---|
+| Photos in the form | two places, "Упаковка" and "Обстановка", add or remove; the photo used for analysis fills the first |
+| Photos in details | panel "Вид": two side by side, or full width one under another |
+| Effect of a tea | in the catalog sheet: you and friends, the same bars as in the details |
+| Effect in charts | your average over all sessions |
+| Progress | panel "Вид": level by different teas, or a collection of tea types |
+| Refresh line | when a refresh or a photo upload fails, the data stays and a line explains |
+| Error lines | removing a draft or a friend now says when it failed |

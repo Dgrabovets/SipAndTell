@@ -78,3 +78,23 @@ The owner asked to finish the project without them; Claude may open and merge pu
 - [ ] Owner: check on a real phone inside Telegram, record the README video.
 
 Not in scope: public launch, a real AI model (needs keys and a choice), statistics on the server (the client computes them).
+
+## Stage 3 (28 November 2026): review, audit, ideas
+
+The owner asked to fix every review finding, run an audit and fix it, then apply the ideas, and to check it all afterwards.
+
+- [x] Review of the server stage: 15 findings fixed (pull request 6).
+- [x] Repository audit: 12 findings fixed (pull request 7).
+- [x] Photos of the packaging and the surroundings, in the app and from the bot (pull request 8).
+- [x] Tea effect in the catalog, charts and sharing; progress in two variants (pull request 9).
+- [ ] Owner: choose the new variants (photos, progress) and answer the questions in `docs/review.md`.
+
+Ideas left for the owner, each needs a decision or a key first:
+
+- [ ] A real AI model: photo, speech, mood from text, the tea reference, the AI check before the administrator.
+- [ ] Optional geolocation: what is stored and who sees it.
+- [ ] Learning pages: what to teach.
+- [ ] Search in outside tea databases: which ones.
+- [ ] Own attributes per tea type: which attributes.
+- [ ] Bot notifications: about what.
+- [ ] README video, recorded together.
