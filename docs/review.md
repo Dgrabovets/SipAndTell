@@ -6,6 +6,19 @@
 
 Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window about 375x812. With a local server: [api.md](api.md). In Telegram: [deploy.md](deploy.md).
 
+## New in the third stage
+
+- Check: add both photos to a session, see them in the details, remove one in an edit. On a phone: camera and gallery, an iPhone photo.
+- Check: the bot keeps a sent photo, and it appears in the draft and then in the session.
+- Check: a tea in the catalog shows its effect; the effect card in charts; the shared text.
+- Check: Telegram's Back button with the delete question open closes only the question.
+- Decide: photo layout (panel "Вид"). Recommendation: two side by side.
+- Decide: progress variant (panel "Вид") and the level names. Recommendation: levels.
+- Decide: should friends see your photos? Today they do not. Recommendation: keep them private until someone asks.
+- Decide: removing a friend now replaces both invite links, so links sent earlier stop working. Keep it?
+- Decide: "Общих чаёв" on the friends screen counts teas, not sessions. Keep it?
+- Decide: the ideas that wait for you are listed in [PLAN.md](../PLAN.md).
+
 ## Interface
 
 ### 1. Diary
@@ -72,7 +85,7 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 
 - Check: `python tools/api_check.py` against your server.
 - Decide: VPS, domain, bot name, backup schedule.
-- Note: the Docker image is built by CI only, it has not been run as a container.
+- Note: on 28 November the container ran locally with a throwaway database and passed the end-to-end check. The error about `__EFMigrationsHistory` in the log of the first start is normal. It has not run on a server behind a proxy.
 
 ### 13. Code
 
@@ -88,4 +101,4 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 
 ## Never verified
 
-Real Telegram, a real phone, microphone recording, the bot with real messages, the container, load.
+Real Telegram, a real phone, microphone recording, the camera, the bot with real messages, a deployment, load.
