@@ -1,7 +1,7 @@
 import { animate } from 'motion/react'
 import { useEffect, useState } from 'react'
 
-/** Число, которое набегает от нуля. */
+/** A number that counts up from zero. */
 export function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
   const [value, setValue] = useState(0)
 

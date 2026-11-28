@@ -54,6 +54,12 @@ namespace SipAndTell.Infrastructure.Evenings.Repositories
         }
 
         /// <inheritdoc />
+        public Task<List<Evening>> ListByTeaAsync(Guid teaId, CancellationToken cancellationToken = default)
+        {
+            return _context.Evenings.Where(e => e.TeaId == teaId).ToListAsync(cancellationToken);
+        }
+
+        /// <inheritdoc />
         public Task<Evening?> GetOwnedAsync(Guid id, long ownerId, CancellationToken cancellationToken = default)
         {
             return _context.Evenings.FirstOrDefaultAsync(e => e.Id == id && e.OwnerId == ownerId, cancellationToken);

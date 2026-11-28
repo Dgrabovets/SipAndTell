@@ -9,17 +9,18 @@ const DAY_MS = 86_400_000
 
 const oneDecimal = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
 
-/** Последние семь дней, от старого к сегодняшнему. */
+/** The last seven days, oldest first. */
 function weekDays(now: Date): Date[] {
   return Array.from({ length: WEEK_DAYS }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - (WEEK_DAYS - 1 - i)))
 }
 
-/** Сводка за последние семь дней: сколько чашек, средняя оценка, любимый тип и чашки по дням. */
+/** Summary of the last seven days: number of sessions, average score, favourite type and sessions per day. */
 function weekStats(all: Cup[], now: Date) {
   const days = weekDays(now)
   const from = +days[0]
   const cups = all.filter((c) => +c.date >= from - DAY_MS / 2)
-  const average = cups.reduce((sum, c) => sum + c.score, 0) / (cups.length || 1)
+  const scores = cups.flatMap((c) => (c.score === null ? [] : [c.score]))
+  const average = scores.reduce((sum, score) => sum + score, 0) / (scores.length || 1)
   const counts = new Map<string, number>()
   for (const c of cups) counts.set(c.type, (counts.get(c.type) ?? 0) + 1)
   const favourite = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'
@@ -29,7 +30,7 @@ function weekStats(all: Cup[], now: Date) {
 
 type Stats = ReturnType<typeof weekStats>
 
-/** Неделя столбиками: каждая чашка кубик цвета чая, сегодня подсвечен. Под столбиками итог одной строкой. */
+/** The week as columns: one block of tea colour per session, today highlighted, a one-line total below. */
 function Week({ s }: { s: Stats }) {
   return (
     <motion.div className="sum-week" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
@@ -52,7 +53,7 @@ function Week({ s }: { s: Stats }) {
   )
 }
 
-/** Шапка главной: приветствие, сводка недели и справа место под действие. */
+/** Diary header: greeting, weekly summary and room for actions on the right. */
 export function Header({ action }: { action?: ReactNode }) {
   const [now] = useState(() => new Date())
   const s = weekStats(useCups(), now)

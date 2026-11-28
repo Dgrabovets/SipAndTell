@@ -48,9 +48,18 @@
 | Настоящая запись голоса | кнопка «Голосом» просит микрофон, при отказе идёт имитация |
 | Кнопки съёмки формы: три вида | панель «Вид», выбрать вид |
 
-## Не сделано
+## Added in stage 2 (to be reviewed)
 
-- Загрузка списка (скелет карточек) появится с сервером.
-- Подключение клиента к серверу, друзья и статистика на сервере, модерация каталога, миграции PostgreSQL, настоящая модель ИИ.
-- Оценка в форме сейчас обязательна для сохранения, по замыслу она необязательна.
-- Видео в README, проверка на реальном телефоне и в Telegram.
+| Element | What it does |
+|---|---|
+| Loading and errors | skeleton cards while the diary loads, an error block with "retry" |
+| Bot drafts | dashed cards on top of the diary, tap to open the form, cross to remove |
+| Friends, server mode | every friend is listed, "remove" asks for a second tap |
+| Moderation | administrators see "to be checked" in the catalog with approve and reject |
+| Drink form | the score is optional; the tea cannot be changed while editing; errors are shown above "save" |
+
+## Not done
+
+- A real AI model: photo and voice analysis and the tea reference are simulated.
+- Hosting, the bot, a check inside Telegram on a real phone, the README video.
+- An allow list and rate limits for the bot and the API.

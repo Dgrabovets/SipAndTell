@@ -154,6 +154,15 @@ namespace SipAndTell.Application.Evenings.Models.Entities
         }
 
         /// <summary>
+        /// Moves the session onto another catalog tea, used when two teas turn out to be one
+        /// </summary>
+        /// <param name="teaId">The tea that stays</param>
+        public void MoveTo(Guid teaId)
+        {
+            TeaId = teaId;
+        }
+
+        /// <summary>
         /// Checks the number of axes and the range of values
         /// </summary>
         private static double[] CheckAxes(IReadOnlyList<double> values, int expected, string name)

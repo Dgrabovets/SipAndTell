@@ -21,6 +21,11 @@ namespace SipAndTell.Infrastructure.Bot
         /// </summary>
         private readonly string _token;
 
+        /// <summary>
+        /// Address of the Mini App, empty while it is not deployed
+        /// </summary>
+        private readonly string? _appUrl;
+
         #endregion Fields
 
         #region Constructor
@@ -30,11 +35,13 @@ namespace SipAndTell.Infrastructure.Bot
         /// </summary>
         /// <param name="http">HTTP client</param>
         /// <param name="token">Bot token</param>
-        public TelegramBotMessenger(HttpClient http, string token)
+        /// <param name="appUrl">HTTPS address of the Mini App, optional</param>
+        public TelegramBotMessenger(HttpClient http, string token, string? appUrl = null)
         {
             _http = http ?? throw new ArgumentNullException(nameof(http));
             ArgumentException.ThrowIfNullOrWhiteSpace(token);
             _token = token;
+            _appUrl = appUrl;
         }
 
         #endregion Constructor
@@ -55,6 +62,20 @@ namespace SipAndTell.Infrastructure.Bot
         public async Task SendTextAsync(long chatId, string text, CancellationToken cancellationToken = default)
         {
             using var response = await _http.PostAsJsonAsync($"https://api.telegram.org/bot{_token}/sendMessage", new { chat_id = chatId, text }, cancellationToken);
+            response.EnsureSuccessStatusCode();
+        }
+
+        /// <inheritdoc />
+        public async Task SendAppButtonAsync(long chatId, string text, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(_appUrl))
+            {
+                await SendTextAsync(chatId, text, cancellationToken);
+                return;
+            }
+
+            var markup = new { inline_keyboard = new[] { new[] { new { text = "Открыть дневник", web_app = new { url = _appUrl } } } } };
+            using var response = await _http.PostAsJsonAsync($"https://api.telegram.org/bot{_token}/sendMessage", new { chat_id = chatId, text, reply_markup = markup }, cancellationToken);
             response.EnsureSuccessStatusCode();
         }
 

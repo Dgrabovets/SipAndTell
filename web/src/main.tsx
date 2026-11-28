@@ -12,6 +12,6 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Вне Telegram SDK ничего не делает, на экране остаются свои токены.
+// Outside Telegram the SDK does nothing and the app's own tokens stay on screen.
 webApp.ready()
 webApp.expand()

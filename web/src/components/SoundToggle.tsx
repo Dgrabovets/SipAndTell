@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { setSound, soundOn } from '../feedback'
 import { Icon } from './Icon'
 
-/** Включает и выключает звук сохранения. */
+/** Turns the save sound on and off. */
 export function SoundToggle() {
   const [on, setOn] = useState(soundOn)
 

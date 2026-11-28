@@ -1,8 +1,8 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-/** Обёртка, которая плавно меняет высоту вслед за содержимым. Нужна там, где число карточек
- *  или длина текста меняется: шторка не прыгает, а тихо подстраивается. */
+/** A wrapper that changes height smoothly after its content. Used where the number of cards
+ *  or the text length changes: the sheet adjusts quietly instead of jumping. */
 export function Smooth({ children }: { children: ReactNode }) {
   const inner = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState<number | 'auto'>('auto')

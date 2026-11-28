@@ -1,13 +1,13 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { TEA_COLOR, type Cup } from '../data/cups'
+import { TEA_COLOR, type TeaAbout, type TeaType } from '../data/cups'
 import { Icon } from './Icon'
 
 const THINKING_MS = 700
 
-/** Вкладка «О чае»: справка от ИИ о чае из чаепития. Пока ответ тестовый, перед ним короткая заглушка загрузки. */
-export function AboutTea({ cup }: { cup: Cup }) {
+/** "About the tea" tab: the AI reference about the tea, preceded by a short loading placeholder. */
+export function AboutTea({ about, type }: { about: TeaAbout; type: TeaType }) {
   const [loading, setLoading] = useState(true)
-  const { origin, brew, notes, text, effect, caffeine } = cup.about
+  const { origin, brew, notes, text, effect, caffeine } = about
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), THINKING_MS)
@@ -15,7 +15,7 @@ export function AboutTea({ cup }: { cup: Cup }) {
   }, [])
 
   return (
-    <div className="details about" style={{ '--tint': TEA_COLOR[cup.type] } as CSSProperties}>
+    <div className="details about" style={{ '--tint': TEA_COLOR[type] } as CSSProperties}>
       <p className="ai-badge">
         <Icon name="spark" />
         Справка от ИИ

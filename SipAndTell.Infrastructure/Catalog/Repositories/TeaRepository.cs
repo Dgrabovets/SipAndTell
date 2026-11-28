@@ -49,6 +49,18 @@ namespace SipAndTell.Infrastructure.Catalog.Repositories
         }
 
         /// <inheritdoc />
+        public void Remove(Tea tea)
+        {
+            _context.Teas.Remove(tea);
+        }
+
+        /// <inheritdoc />
+        public Task<Tea?> FindConfirmedByNameAsync(string normalizedName, CancellationToken cancellationToken = default)
+        {
+            return _context.Teas.FirstOrDefaultAsync(t => t.NormalizedName == normalizedName && t.Status == CatalogStatus.Confirmed, cancellationToken);
+        }
+
+        /// <inheritdoc />
         public Task<Tea?> GetAnyAsync(Guid id, CancellationToken cancellationToken = default)
         {
             return _context.Teas.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);

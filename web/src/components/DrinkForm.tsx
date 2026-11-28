@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { TYPE_FROM_SERVER, lower, request, serverMode, type DraftDto } from '../data/api'
 import { EFFECT_LABELS, TEA_COLOR, type Cup, type Daytime, type Place, type TeaType } from '../data/cups'
 import type { DrinkRequest } from '../data/drinkStore'
+import { AXES } from '../data/moods'
 import { cupStore } from '../data/store'
 import { chime, haptics } from '../feedback'
-import { AXES } from '../data/moods'
 import { useVariants } from '../variants/useVariants'
 import { Icon } from './Icon'
 import { MoodBlock } from './mood/MoodBlock'
@@ -13,7 +14,7 @@ const TEA_TYPES = Object.keys(TEA_COLOR) as TeaType[]
 const PLACES: [Place, string][] = [['home', 'Дома'], ['work', 'На работе'], ['friends', 'С друзьями'], ['road', 'В дороге']]
 const TIMES: [Daytime, string][] = [['morning', 'Утро'], ['day', 'День'], ['evening', 'Вечер']]
 
-/** Четыре ступени силы для настроений и эффектов: нет, чуть, заметно, сильно. */
+/** Four strength steps for moods and effects: none, a little, noticeable, strong. */
 const LEVELS = [0, 0.35, 0.65, 0.95]
 const levelOf = (v: number) => (v < 0.15 ? 0 : v < 0.5 ? 1 : v < 0.8 ? 2 : 3)
 
@@ -28,19 +29,30 @@ interface Draft {
   review: string
 }
 
-/** Справка для чая, о котором пока ничего не известно: настоящую даст ИИ после проверки. */
-const NEW_ABOUT: Cup['about'] = { origin: '', brew: '', notes: [], text: 'Справку подготовим, когда чай пройдёт проверку.', effect: '', caffeine: '' }
-
 const timeNow = (): Daytime => {
-  const h = new Date().getHours()
-  return h < 11 ? 'morning' : h < 18 ? 'day' : 'evening'
+  const hour = new Date().getHours()
+  return hour < 11 ? 'morning' : hour < 18 ? 'day' : 'evening'
 }
-
-const draftOf = (cup: Cup): Draft => ({ name: cup.name, type: cup.type, score: cup.score, place: cup.place, time: cup.time, mood: cup.mood, effects: cup.effects['Ты'], review: cup.review })
 
 const EMPTY: Draft = { name: '', type: null, score: null, place: null, time: null, mood: AXES.map(() => 0), effects: EFFECT_LABELS.map(() => 0), review: '' }
 
-/** Пока сервера нет, ответ ИИ имитируется: по фото известен только чай, по рассказу всё остальное. */
+const draftOf = (cup: Cup): Draft => ({ name: cup.name, type: cup.type, score: cup.score, place: cup.place, time: cup.time, mood: cup.mood, effects: cup.effects['Ты'], review: cup.review })
+
+/** The fields the AI actually determined, in the form's shape. */
+function aiFields(dto: DraftDto): Partial<Draft> {
+  const fields: Partial<Draft> = {}
+  if (dto.teaName) fields.name = dto.teaName
+  if (dto.teaType) fields.type = TYPE_FROM_SERVER[dto.teaType]
+  if (dto.score !== null) fields.score = dto.score
+  if (dto.place) fields.place = lower<Place>(dto.place)
+  if (dto.time) fields.time = lower<Daytime>(dto.time)
+  if (dto.mood) fields.mood = dto.mood
+  if (dto.effects) fields.effects = dto.effects
+  if (dto.review) fields.review = dto.review
+  return fields
+}
+
+/** Without a server the AI answer is simulated: a photo gives the tea, a story gives the rest. */
 const FROM_PHOTO: Partial<Draft> = { name: 'Да Хун Пао', type: 'Улун' }
 const FROM_VOICE: Partial<Draft> = {
   score: 9,
@@ -54,7 +66,7 @@ const FROM_VOICE: Partial<Draft> = {
 type Source = 'photo' | 'video' | 'voice'
 const STATUS: Record<Source, string> = { photo: 'Смотрю на фото', video: 'Смотрю и слушаю видео', voice: 'Расшифровываю рассказ' }
 const RECORD_MS = 2400
-/** Самое длинное голосовое: запись сама останавливается. */
+/** Longest voice story: the recording stops by itself. */
 const MAX_RECORD_MS = 90_000
 const THINK_MS = 1300
 
@@ -73,7 +85,7 @@ function AiMark({ on }: { on: boolean }) {
   ) : null
 }
 
-/** Ряд значков, который по тапу меняет ступень силы по кругу. */
+/** A row of chips, a tap moves the strength one step round. */
 function LevelChips({ labels, values, colors, onChange }: { labels: string[]; values: number[]; colors?: string[]; onChange: (i: number, v: number) => void }) {
   return (
     <div className="level-grid">
@@ -94,75 +106,93 @@ function LevelChips({ labels, values, colors, onChange }: { labels: string[]; va
   )
 }
 
-/** Форма «Выпил»: съёмка и рассказ заполняют поля, человек правит. Вид кнопок съёмки выбирается в панели «Вид». */
-export function DrinkForm({ seed, target, onDone }: { seed?: DrinkRequest['seed']; target?: Cup; onDone: () => void }) {
+interface Props {
+  seed?: DrinkRequest['seed']
+  /** The session being edited. Its tea cannot be changed. */
+  target?: Cup
+  /** A draft the bot made. */
+  draft?: DraftDto
+  onDone: () => void
+}
+
+/** The "I drank" form: a photo, a video or a story fill the fields, the person corrects them. */
+export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const { variants } = useVariants()
   const style = variants.capture
-  const [draft, setDraft] = useState<Draft>(() => (target ? draftOf(target) : { ...EMPTY, ...seed }))
-  const [ai, setAi] = useState<Set<keyof Draft>>(new Set())
+  const [draft, setDraft] = useState<Draft>(() => (target ? draftOf(target) : { ...EMPTY, ...seed, ...(botDraft && aiFields(botDraft)) }))
+  const [ai, setAi] = useState<Set<keyof Draft>>(() => new Set(botDraft ? (Object.keys(aiFields(botDraft)) as (keyof Draft)[]) : []))
   const [phase, setPhase] = useState<'idle' | 'recording' | 'thinking'>('idle')
   const [source, setSource] = useState<Source>('photo')
   const [preview, setPreview] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const recorder = useRef<MediaRecorder>(undefined)
   const filled = ai.size > 0
 
-  /** Сохранение: правка меняет чашку, новая добавляется. Справка берётся у уже известного чая с тем же названием. */
-  const save = () => {
-    const known = cupStore.known(draft.name)
-    const fields = {
-      name: draft.name.trim(),
-      type: draft.type!,
-      score: draft.score!,
-      mood: draft.mood,
-      place: draft.place ?? 'home',
-      time: draft.time ?? timeNow(),
-      review: draft.review,
-    }
-    if (target) cupStore.update({ ...target, ...fields, effects: { ...target.effects, Ты: draft.effects } })
-    else cupStore.add({ ...fields, friends: [], date: new Date(), about: known?.about ?? NEW_ABOUT, effects: { Ты: draft.effects } })
-    haptics.success()
-    chime()
-    onDone()
-  }
-
-  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      // Closing the form must release the microphone.
+      if (recorder.current?.state === 'recording') {
+        recorder.current.onstop = null
+        recorder.current.stream.getTracks().forEach((track) => track.stop())
+        recorder.current.stop()
+      }
+    },
+    [],
+  )
 
   const edit = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }))
-    // Поправленное руками поле больше не считается заполненным ИИ.
+    // A field corrected by hand no longer counts as filled by the AI.
     setAi((s) => {
       const next = new Set(s)
-      for (const k of Object.keys(patch) as (keyof Draft)[]) next.delete(k)
+      for (const key of Object.keys(patch) as (keyof Draft)[]) next.delete(key)
       return next
     })
   }
 
   const apply = (patch: Partial<Draft>) => {
+    // The tea of an edited session stays as it is.
+    if (target) {
+      delete patch.name
+      delete patch.type
+    }
     setDraft((d) => ({ ...d, ...patch }))
     setAi((s) => new Set([...s, ...(Object.keys(patch) as (keyof Draft)[])]))
   }
 
-  /** Имитация ответа ИИ: коротко «думаем», потом заполняем поля. */
-  const analyse = (from: Source) => {
+  const analyse = (from: Source, file?: Blob) => {
     setSource(from)
     setPhase('thinking')
-    timer.current = setTimeout(() => {
-      if (from !== 'voice') apply(FROM_PHOTO)
-      if (from !== 'photo') apply(FROM_VOICE)
-      setPhase('idle')
-    }, THINK_MS)
+    setError('')
+
+    if (!serverMode()) {
+      timer.current = setTimeout(() => {
+        if (from !== 'voice') apply({ ...FROM_PHOTO })
+        if (from !== 'photo') apply({ ...FROM_VOICE })
+        setPhase('idle')
+      }, THINK_MS)
+      return
+    }
+
+    const data = new FormData()
+    data.append('file', file ?? new Blob(), from === 'photo' ? 'photo' : 'record')
+    request<DraftDto>('POST', `/api/drafts/${from === 'photo' ? 'photo' : 'voice'}`, data)
+      .then((answer) => apply(aiFields(answer)))
+      .catch(() => setError('Не получилось разобрать. Попробуй ещё раз или заполни вручную.'))
+      .finally(() => setPhase('idle'))
   }
 
   const pickFile = (from: Source, file: File | undefined) => {
     if (!file) return
     setPreview(from === 'photo' ? URL.createObjectURL(file) : null)
-    analyse(from)
+    analyse(from, file)
   }
 
-  const recorder = useRef<MediaRecorder>(undefined)
-
-  /** Настоящая запись с микрофона: нажал, говоришь, нажал ещё раз. Звук нигде не сохраняется, после остановки
-   *  идёт имитация расшифровки. Если микрофон недоступен, работает короткая имитация записи. */
+  /** Records from the microphone: tap, talk, tap again. The sound is sent for transcription and kept nowhere.
+   *  Without a microphone the demo simulates a short recording. */
   const record = async () => {
     if (phase === 'recording') {
       if (recorder.current?.state === 'recording') recorder.current.stop()
@@ -171,10 +201,12 @@ export function DrinkForm({ seed, target, onDone }: { seed?: DrinkRequest['seed'
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const media = new MediaRecorder(stream)
+      const chunks: Blob[] = []
+      media.ondataavailable = (e) => chunks.push(e.data)
       media.onstop = () => {
         clearTimeout(timer.current)
-        stream.getTracks().forEach((t) => t.stop())
-        analyse('voice')
+        stream.getTracks().forEach((track) => track.stop())
+        analyse('voice', new Blob(chunks, { type: media.mimeType }))
       }
       media.start()
       recorder.current = media
@@ -182,8 +214,39 @@ export function DrinkForm({ seed, target, onDone }: { seed?: DrinkRequest['seed'
       timer.current = setTimeout(() => media.stop(), MAX_RECORD_MS)
     } catch {
       recorder.current = undefined
+      if (serverMode()) {
+        setError('Нет доступа к микрофону.')
+        return
+      }
       setPhase('recording')
       timer.current = setTimeout(() => analyse('voice'), RECORD_MS)
+    }
+  }
+
+  const save = async () => {
+    setSaving(true)
+    setError('')
+    const fields = {
+      name: draft.name.trim(),
+      type: draft.type!,
+      score: draft.score,
+      mood: draft.mood,
+      effects: draft.effects,
+      place: draft.place ?? 'home',
+      time: draft.time ?? timeNow(),
+      review: draft.review,
+    }
+    try {
+      if (target) await cupStore.update(target, fields)
+      else await cupStore.add(fields)
+      // The session is already saved: a draft that fails to disappear must not look like a failed save and be saved twice.
+      if (botDraft?.id) await cupStore.removeDraft(botDraft.id).catch(() => {})
+      haptics.success()
+      chime()
+      onDone()
+    } catch {
+      setError('Не сохранилось. Проверь связь и попробуй ещё раз.')
+      setSaving(false)
     }
   }
 
@@ -229,10 +292,10 @@ export function DrinkForm({ seed, target, onDone }: { seed?: DrinkRequest['seed'
         <h3 className="block-title">
           Чай <AiMark on={ai.has('name') || ai.has('type')} />
         </h3>
-        <input className="text-input" placeholder="Название" value={draft.name} onChange={(e) => edit({ name: e.target.value })} />
+        <input className="text-input" placeholder="Название" aria-label="Название чая" maxLength={200} disabled={!!target} value={draft.name} onChange={(e) => edit({ name: e.target.value })} />
         <div className="chips-row" role="group" aria-label="Тип чая">
           {TEA_TYPES.map((t) => (
-            <button key={t} className="chip tinted pick" aria-pressed={draft.type === t} style={{ '--tint': TEA_COLOR[t] } as CSSProperties} onClick={() => edit({ type: t })}>
+            <button key={t} className="chip tinted pick" aria-pressed={draft.type === t} disabled={!!target} style={{ '--tint': TEA_COLOR[t] } as CSSProperties} onClick={() => edit({ type: t })}>
               {t}
             </button>
           ))}
@@ -243,9 +306,9 @@ export function DrinkForm({ seed, target, onDone }: { seed?: DrinkRequest['seed'
         <h3 className="block-title">
           Оценка <AiMark on={ai.has('score')} />
         </h3>
-        <div className="score-row" role="group" aria-label="Оценка из десяти">
+        <div className="score-row" role="group" aria-label="Оценка из десяти, можно не ставить">
           {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-            <button key={n} aria-pressed={draft.score === n} onClick={() => edit({ score: n })}>
+            <button key={n} aria-pressed={draft.score === n} onClick={() => edit({ score: draft.score === n ? null : n })}>
               {n}
             </button>
           ))}
@@ -291,13 +354,18 @@ export function DrinkForm({ seed, target, onDone }: { seed?: DrinkRequest['seed'
         <h3 className="block-title">
           Отзыв <AiMark on={ai.has('review')} />
         </h3>
-        <textarea className="text-input" rows={3} placeholder="Своими словами" value={draft.review} onChange={(e) => edit({ review: e.target.value })} />
+        <textarea className="text-input" rows={3} placeholder="Своими словами" aria-label="Отзыв" maxLength={4000} value={draft.review} onChange={(e) => edit({ review: e.target.value })} />
       </section>
 
       {style === 'dock' && capture}
 
-      <motion.button className="save-btn" whileTap={{ scale: 0.97 }} disabled={!draft.name.trim() || !draft.type || draft.score === null} onClick={save}>
-        {target ? 'Сохранить правку' : 'Сохранить'}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <motion.button className="save-btn" whileTap={{ scale: 0.97 }} disabled={!draft.name.trim() || !draft.type || saving} onClick={save}>
+        {saving ? 'Сохраняю' : target ? 'Сохранить правку' : 'Сохранить'}
       </motion.button>
     </div>
   )

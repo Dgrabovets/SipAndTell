@@ -1,66 +1,66 @@
 # Sip & Tell
 
-Чайный дневник для друзей в виде Telegram Mini App. Записываешь чаепитие: какой чай, оценка, настроение, обстоятельства, как подействовал, свой отзыв. Друзья видят твои оценки, а ты сравниваешь их со своими. Ничего скачивать не нужно: бот открывает приложение кнопкой прямо в Telegram.
+A tea diary for friends as a Telegram Mini App. You record a tea session (the tea, a score, your mood, the circumstances, how it felt, your own words), your friends see your ratings and you compare them with theirs. Nothing to install: the bot opens the app inside Telegram.
 
-Первый круг только для друзей автора. Публичного запуска пока нет.
+The interface is in Russian. The first round is for the author's friends only.
 
-## Что умеет клиент
+## What it does
 
-Клиент работает на тестовых данных, сервера в нём нет.
+- **Diary:** tea cards tinted by tea type, a weekly summary, a calendar, swipe to edit or delete.
+- **Session details:** an animated mood radar, circumstances, review, friends' scores, an "Effect" tab (you and friends, or two teas side by side) and an "About the tea" tab.
+- **"I drank" form:** a photo, a video or a voice story fill the fields; every field can be corrected by hand.
+- **Friends** by invite link, a **catalog** with moderation of new teas, **charts**.
+- **Bot:** send a photo or a voice message, get a draft in the diary; the sent message is deleted after a successful analysis.
 
-- **Дневник:** карточки чаепитий в цвет чая, группы «Сегодня», «Вчера», «На прошлой неделе», сводка недели, календарь с чашками по дням, свайп для правки и удаления.
-- **Детали чаепития:** настроение радаром с живой анимацией, обстоятельства, отзыв, оценки друзей на одной шкале. Вкладки «Эффект» (как подействовал чай: твоя оценка и друзей, сравнение двух чаёв) и «О чае» (справка от ИИ).
-- **Форма «Выпил»:** фото, видео или голос заполняют поля, поле от ИИ помечено значком, всё правится руками. Пока ответ ИИ имитируется.
-- **Друзья, каталог, графики.**
-- Вибрация и звук сохранения, кнопка «Назад» Telegram, пустые состояния.
+The AI analysis is simulated for now.
 
-![Дневник](docs/screenshots/01-diary.jpg)
+![Diary](docs/screenshots/01-diary.jpg)
 
-| Детали | Эффект | Календарь |
+| Details | Effect | Calendar |
 |---|---|---|
-| ![Детали](docs/screenshots/02-details.jpg) | ![Эффект](docs/screenshots/03-effect.jpg) | ![Календарь](docs/screenshots/04-calendar.jpg) |
+| ![Details](docs/screenshots/02-details.jpg) | ![Effect](docs/screenshots/03-effect.jpg) | ![Calendar](docs/screenshots/04-calendar.jpg) |
 
-| Друзья | Графики | Форма «Выпил» |
+| Friends | Charts | "I drank" form |
 |---|---|---|
-| ![Друзья](docs/screenshots/05-friends.jpg) | ![Графики](docs/screenshots/06-charts.jpg) | ![Форма](docs/screenshots/07-drink-form.jpg) |
+| ![Friends](docs/screenshots/05-friends.jpg) | ![Charts](docs/screenshots/06-charts.jpg) | ![Form](docs/screenshots/07-drink-form.jpg) |
 
-## Что умеет сервер
+## Run it
 
-Каркас сервера лежит в отдельной ветке `feat/server`: проверка подписи Telegram, чаепития и каталог (чужие строки не отдаются), имитация ИИ, вебхук бота, который разбирает присланное и удаляет его из чата после успеха. Подробности в [docs/api.md](docs/api.md).
-
-## Как запустить клиент
+Demo without a server (data stays in the browser):
 
 ```bash
-cd web
-npm install
-npm run dev
+npm --prefix web ci
 ```
 
-Открой адрес из вывода на телефоне или в браузере с размером окна около 375×812. Данные сохраняются в браузере.
+```bash
+npm --prefix web run dev
+```
 
-## Стек
+Open the address in a window about 375x812. With a local server see [docs/api.md](docs/api.md); to put it into Telegram see [docs/deploy.md](docs/deploy.md).
 
-- Сервер: C#, ASP.NET Core на .NET 10, один процесс (клиент, API, вебхук бота), PostgreSQL.
-- Клиент: React, TypeScript, Vite, `@twa-dev/sdk`, анимации на Motion, шрифты Jost и Manrope.
+## Check it
 
-Состав первого круга обсуждается, см. [docs/PRODUCT.md](docs/PRODUCT.md). Решения по каждому элементу интерфейса в [docs/ELEMENTS.md](docs/ELEMENTS.md), идеи на потом в [docs/IDEAS.md](docs/IDEAS.md).
+```bash
+dotnet test SipAndTell.slnx
+```
 
-## Эксперимент
+```bash
+npm --prefix web test
+```
 
-Проект ведётся как эксперимент в разделении ролей:
+## Stack
 
-- Владелец выступает заказчиком: решает, как приложение выглядит и как работает, предлагает идеи.
-- Claude (Claude Code) пишет весь код, тесты и документацию.
-- Каждый экран сначала собирается в живом клиенте на тестовых данных, у каждого элемента несколько вариантов, владелец выбирает, остальные удаляются.
-- Каждый шаг заканчивается проверкой: тестом или запуском.
-- Коммиты мелкие, со смыслом, сделаны Claude.
+- Server: C#, ASP.NET Core on .NET 10, one process (client, API, bot webhook), PostgreSQL with EF Core.
+- Client: React, TypeScript, Vite, Motion, `@twa-dev/sdk`.
 
-Цель эксперимента: понять, можно ли довести рабочий продукт от идеи до друзей, не написав ни строки кода руками.
+Interface decisions are in [docs/ELEMENTS.md](docs/ELEMENTS.md), ideas for later in [docs/IDEAS.md](docs/IDEAS.md), the work plan in [PLAN.md](PLAN.md).
 
-## Видео-презентация
+## The experiment
 
-Будет добавлена вместе с владельцем: видео загружается им как вложение GitHub, ссылка встанет сюда.
+The owner decides how the app looks and works. Claude (Claude Code) writes all the code, tests and documentation. Each element was chosen by the owner from live variants. The goal is to find out whether a working product can go from an idea to friends without the owner writing code.
 
-## История
+A video presentation will be added together with the owner.
 
-Идеи пришли из архивного проекта Nightpour («Что я пью»). Автор перестал пить, а друзья заинтересовались чаем.
+## History
+
+The ideas came from an archived project, Nightpour. The author stopped drinking, and the friends got into tea.

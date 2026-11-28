@@ -3,22 +3,25 @@ import { useState } from 'react'
 import { CalendarButton, MonthSheet } from '../components/Calendar'
 import { CupCard } from '../components/CupCard'
 import { CupDetails } from '../components/CupDetails'
+import { Drafts } from '../components/Drafts'
 import { GlassSheet } from '../components/GlassSheet'
 import { Header } from '../components/Header'
-import { SoundToggle } from '../components/SoundToggle'
 import { Nav, type Tab } from '../components/Nav'
 import { Score } from '../components/Score'
+import { SoundToggle } from '../components/SoundToggle'
 import { SwipeRow } from '../components/SwipeRow'
 import { TEA_COLOR, type Cup } from '../data/cups'
-import { drinkStore } from '../data/drinkStore'
-import { cupStore, useCups } from '../data/store'
-import { haptics } from '../feedback'
 import { dayGroup } from '../data/days'
+import { drinkStore } from '../data/drinkStore'
+import { cupStore, useAppState } from '../data/store'
+import { haptics } from '../feedback'
 import { CatalogScreen } from './CatalogScreen'
 import { FriendsScreen } from './FriendsScreen'
 import { StatsScreen } from './StatsScreen'
 
-/** Карточки по группам: «Сегодня», «Вчера», «На этой неделе» и так далее, порядок как в списке. */
+const SKELETON_CARDS = 5
+
+/** Cards grouped as "today", "yesterday", "this week" and so on, in list order. */
 function grouped(cups: Cup[]): [string, Cup[]][] {
   const groups = new Map<string, Cup[]>()
   for (const cup of cups) {
@@ -28,32 +31,74 @@ function grouped(cups: Cup[]): [string, Cup[]][] {
   return [...groups]
 }
 
-/** Главная: навигация, сводка недели, календарь и карточки чаепитий. Детали открываются шторкой. */
+/** The app screen: navigation, the diary with the weekly summary, calendar and cards, the other sections and the details sheet. */
 export function Home() {
-  const cups = useCups()
+  const { cups, status, drafts } = useAppState()
   const order = new Map(cups.map((c, i) => [c.id, i]))
-  const [toDelete, setToDelete] = useState<Cup | null>(null)
   const [tab, setTab] = useState<Tab>('diary')
-  const [openId, setOpenId] = useState<number | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
   const [shown, setShown] = useState(false)
   const [month, setMonth] = useState(false)
   const [from, setFrom] = useState<'top' | 'bottom'>('top')
-  // Чашка остаётся в состоянии, пока шторка уезжает, иначе содержимое пропало бы раньше неё.
+  const [toDelete, setToDelete] = useState<Cup | null>(null)
+  const [deleteError, setDeleteError] = useState('')
+  // The cup stays in state while the sheet slides away, otherwise its content would vanish first.
   const opened = cups.find((c) => c.id === openId)
-  /** Из календаря рябь входит в детали снизу, с главной сверху. */
-  const open = (id: number, edge: 'top' | 'bottom' = 'top') => {
+
+  /** From the calendar the ripple enters the details from the bottom, from the diary from the top. */
+  const open = (id: string, edge: 'top' | 'bottom' = 'top') => {
     setFrom(edge)
     setOpenId(id)
     setShown(true)
   }
 
+  const askDelete = (cup: Cup) => {
+    setDeleteError('')
+    setToDelete(cup)
+  }
+
+  const remove = async () => {
+    if (!toDelete) return
+    try {
+      await cupStore.remove(toDelete.id)
+      haptics.warning()
+      setToDelete(null)
+      setShown(false)
+    } catch {
+      setDeleteError('Не удалилось. Проверь связь и попробуй ещё раз.')
+    }
+  }
+
   return (
     <>
       <Nav active={tab} onChange={setTab} />
-      {tab === 'friends' && <FriendsScreen />}
-      {tab === 'catalog' && <CatalogScreen />}
-      {tab === 'stats' && <StatsScreen />}
-      {tab === 'diary' && (
+
+      {status === 'loading' && (
+        <ul className="list skeleton-list" aria-busy="true" aria-label="Загружаю дневник">
+          {Array.from({ length: SKELETON_CARDS }, (_, i) => (
+            <li key={i} className="skeleton" />
+          ))}
+        </ul>
+      )}
+      {status === 'error' && (
+        <div className="empty">
+          <b>Не получилось загрузить</b>
+          Проверь связь или открой приложение из бота ещё раз.
+          <button className="glass-btn retry" onClick={() => cupStore.retry()}>
+            Повторить
+          </button>
+        </div>
+      )}
+
+      {status === 'ready' && (
+        <>
+          {tab === 'friends' && <FriendsScreen />}
+          {tab === 'catalog' && <CatalogScreen />}
+          {tab === 'stats' && <StatsScreen />}
+        </>
+      )}
+
+      {status === 'ready' && tab === 'diary' && (
         <>
           <Header
             action={
@@ -63,55 +108,34 @@ export function Home() {
               </div>
             }
           />
+          <Drafts drafts={drafts} />
           {cups.length === 0 && (
             <p className="empty">
               <b>Дневник пока пуст</b>
               Нажми плюс внизу, сфотографируй чай или расскажи о нём голосом.
             </p>
           )}
+          {grouped(cups).map(([label, group]) => (
+            <section key={label}>
+              <h2 className="day-label">{label}</h2>
+              <ul className="list">
+                {group.map((cup) => {
+                  const i = order.get(cup.id) ?? 0
+                  return (
+                    <motion.li key={cup.id} initial={{ opacity: 0, x: -70 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.12 + Math.min(i, 10) * 0.08, type: 'spring', stiffness: 260, damping: 24 }}>
+                      <SwipeRow onEdit={() => drinkStore.edit(cup)} onDelete={() => askDelete(cup)}>
+                        <CupCard cup={cup} index={Math.min(i, 10)} onOpen={() => open(cup.id)} />
+                      </SwipeRow>
+                    </motion.li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
         </>
       )}
 
-      {tab === 'diary' && grouped(cups).map(([label, group]) => (
-        <section key={label}>
-          <h2 className="day-label">{label}</h2>
-          <ul className="list">
-            {group.map((cup) => {
-              const i = order.get(cup.id) ?? 0
-              return (
-                <motion.li key={cup.id} initial={{ opacity: 0, x: -70 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.12 + i * 0.08, type: 'spring', stiffness: 260, damping: 24 }}>
-                  <SwipeRow onEdit={() => drinkStore.edit(cup)} onDelete={() => setToDelete(cup)}>
-                    <CupCard cup={cup} index={i} onOpen={() => open(cup.id)} />
-                  </SwipeRow>
-                </motion.li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
-
       <MonthSheet open={month} onClose={() => setMonth(false)} onOpenCup={(id) => open(id, 'bottom')} />
-
-      <GlassSheet open={!!toDelete} label="Удалить чаепитие" narrow onClose={() => setToDelete(null)}>
-        <h2 className="sheet-title">Удалить чаепитие?</h2>
-        <p className="sheet-sub">{toDelete?.name}. Вернуть его будет нельзя.</p>
-        <div className="confirm-row">
-          <button className="glass-btn" onClick={() => setToDelete(null)}>
-            Оставить
-          </button>
-          <button
-            className="glass-btn danger"
-            onClick={() => {
-              if (toDelete) cupStore.remove(toDelete.id)
-              haptics.warning()
-              setToDelete(null)
-              setShown(false)
-            }}
-          >
-            Удалить
-          </button>
-        </div>
-      </GlassSheet>
 
       <GlassSheet open={shown && !!opened} label={opened?.name ?? ''} tint={opened && TEA_COLOR[opened.type]} rippleFrom={from} onClose={() => setShown(false)}>
         {opened && (
@@ -134,11 +158,29 @@ export function Home() {
                   setShown(false)
                   drinkStore.edit(opened)
                 },
-                onDelete: () => setToDelete(opened),
+                onDelete: () => askDelete(opened),
               }}
             />
           </>
         )}
+      </GlassSheet>
+
+      <GlassSheet open={!!toDelete} label="Удалить чаепитие" narrow onClose={() => setToDelete(null)}>
+        <h2 className="sheet-title">Удалить чаепитие?</h2>
+        <p className="sheet-sub">{toDelete?.name}. Вернуть его будет нельзя.</p>
+        {deleteError && (
+          <p className="form-error" role="alert">
+            {deleteError}
+          </p>
+        )}
+        <div className="confirm-row">
+          <button className="glass-btn" onClick={() => setToDelete(null)}>
+            Оставить
+          </button>
+          <button className="glass-btn danger" onClick={remove}>
+            Удалить
+          </button>
+        </div>
       </GlassSheet>
     </>
   )

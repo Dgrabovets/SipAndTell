@@ -4,8 +4,8 @@ import { Icon } from './Icon'
 
 const OPEN = -132
 
-/** Карточка, которую можно сдвинуть влево: под ней появляются «Изменить» и «Удалить».
- *  Кнопки проявляются по мере сдвига, чтобы не просвечивать сквозь прозрачное стекло. */
+/** A card that can be swiped left to reveal "Edit" and "Delete".
+ *  The buttons fade in with the swipe so they do not show through the clear glass. */
 export function SwipeRow({ children, onEdit, onDelete }: { children: ReactNode; onEdit: () => void; onDelete: () => void }) {
   const x = useMotionValue(0)
   const reveal = useTransform(x, [-20, -90], [0, 1])

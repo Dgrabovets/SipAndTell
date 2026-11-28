@@ -25,3 +25,23 @@ def server_url() -> str:
     """
     return os.environ.get("SIPANDTELL_URL", DEFAULT_URL).rstrip("/")
 # endregion Settings
+
+
+# region Deployment
+def webhook_secret() -> str:
+    """Secret Telegram sends with every update
+
+    Returns:
+        Value of `SIPANDTELL_WEBHOOK_SECRET` or an empty string
+    """
+    return os.environ.get("SIPANDTELL_WEBHOOK_SECRET", "")
+
+
+def public_url() -> str:
+    """Public HTTPS address of the deployed app
+
+    Returns:
+        Value of `SIPANDTELL_PUBLIC_URL` or an empty string
+    """
+    return os.environ.get("SIPANDTELL_PUBLIC_URL", "").rstrip("/")
+# endregion Deployment

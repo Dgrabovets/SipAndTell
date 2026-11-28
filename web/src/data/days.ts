@@ -4,17 +4,17 @@ export const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрел
 const MONTHS_OF = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
 export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 
-/** День недели с понедельника: 0 это Пн, 6 это Вс. */
+/** Day of the week from Monday: 0 is Monday, 6 is Sunday. */
 export const weekdayOf = (d: Date) => (d.getDay() + 6) % 7
 
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 
-/** Ключ дня для сравнения: «2026-11-18». */
+/** Day key for comparisons: "2026-11-18". */
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 const mondayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - weekdayOf(d))
 
-/** Заголовок группы в списке: «Сегодня», «Вчера», «На этой неделе», «На прошлой неделе», дальше название месяца. */
+/** Group title in the list: today, yesterday, this week, last week, then the month name. */
 export function dayGroup(date: Date, now = new Date()): string {
   const days = Math.round((+startOfDay(now) - +startOfDay(date)) / DAY_MS)
   if (days <= 0) return 'Сегодня'
@@ -25,5 +25,5 @@ export function dayGroup(date: Date, now = new Date()): string {
   return MONTHS[date.getMonth()]
 }
 
-/** «18 ноября». */
+/** "18 ноября". */
 export const longDay = (d: Date) => `${d.getDate()} ${MONTHS_OF[d.getMonth()]}`

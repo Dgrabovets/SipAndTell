@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react'
 const LIFETIME_MS = 3600
 const SHEET_DELAY_MS = 380
 
-/** Где по горизонтали нажали на карточку: от этой точки волна войдёт в шторку. */
+/** Horizontal position of the card tap: the wave enters the sheet from this point. */
 let pressX: number | null = null
 
 function ring(host: HTMLElement, x: number, y: number, reach: number, delay: number, second: boolean) {
@@ -14,11 +14,11 @@ function ring(host: HTMLElement, x: number, y: number, reach: number, delay: num
   el.style.setProperty('--to', String(reach))
   el.style.animationDelay = `${delay + (second ? 450 : 0)}ms`
   host.append(el)
-  // Убираем по таймеру: animationend не придёт, если анимацию отключили.
+  // Removed by timer: animationend never fires when animations are disabled.
   setTimeout(() => el.remove(), LIFETIME_MS + delay)
 }
 
-/** Рябь на карточке: два кольца от точки касания, карточка обрезает их по краю. */
+/** Card ripple: two rings from the touch point, clipped by the card edges. */
 export function spawnRipple(e: PointerEvent<HTMLElement>) {
   const box = e.currentTarget.getBoundingClientRect()
   pressX = e.clientX
@@ -26,7 +26,7 @@ export function spawnRipple(e: PointerEvent<HTMLElement>) {
   ring(e.currentTarget, e.clientX - box.left, e.clientY - box.top, 6, 0, true)
 }
 
-/** Продолжение ряби в шторке: волна выходит у верхней или нижней кромки в той же точке по горизонтали, как будто перетекла из карточки. */
+/** Continues the ripple in the sheet: the wave appears at the top or bottom edge at the same horizontal point, as if it flowed over. */
 export function flowRippleInto(sheet: HTMLElement, from: 'top' | 'bottom' = 'top') {
   if (pressX === null) return
   const box = sheet.getBoundingClientRect()

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Простые контурные значки 24×24. Подпись всегда рядом, значок только украшает. */
+/** Simple 24x24 outline icons. A label is always next to them, the icon only decorates. */
 const PATHS: Record<string, ReactNode> = {
   home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   work: (

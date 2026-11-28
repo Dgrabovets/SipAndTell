@@ -4,6 +4,7 @@ using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Catalog.Commands;
 using SipAndTell.Application.Catalog.Exceptions;
 using SipAndTell.Application.Catalog.Repositories;
+using SipAndTell.Application.Evenings.Repositories;
 
 namespace SipAndTell.Infrastructure.Catalog.CommandHandlers
 {
@@ -29,6 +30,11 @@ namespace SipAndTell.Infrastructure.Catalog.CommandHandlers
         /// </summary>
         private readonly IAiTeaInfoService _info;
 
+        /// <summary>
+        /// Tea session repository
+        /// </summary>
+        private readonly IEveningRepository _evenings;
+
         #endregion Fields
 
         #region Constructor
@@ -39,11 +45,12 @@ namespace SipAndTell.Infrastructure.Catalog.CommandHandlers
         /// <param name="teas">Tea repository</param>
         /// <param name="admins">Who may check teas</param>
         /// <param name="info">Reference text writer</param>
-        public ModerateTeaCommandHandler(ITeaRepository teas, IAdminPolicy admins, IAiTeaInfoService info)
+        public ModerateTeaCommandHandler(ITeaRepository teas, IAdminPolicy admins, IAiTeaInfoService info, IEveningRepository evenings)
         {
             _teas = teas ?? throw new ArgumentNullException(nameof(teas));
             _admins = admins ?? throw new ArgumentNullException(nameof(admins));
             _info = info ?? throw new ArgumentNullException(nameof(info));
+            _evenings = evenings ?? throw new ArgumentNullException(nameof(evenings));
         }
 
         #endregion Constructor
@@ -59,7 +66,18 @@ namespace SipAndTell.Infrastructure.Catalog.CommandHandlers
             }
 
             var tea = await _teas.GetAnyAsync(request.TeaId, cancellationToken) ?? throw new TeaNotFoundException();
-            if (request.Approve)
+            var twin = request.Approve ? await _teas.FindConfirmedByNameAsync(tea.NormalizedName, cancellationToken) : null;
+            if (twin is not null && twin.Id != tea.Id)
+            {
+                // Sessions move to the confirmed tea and the duplicate is removed, all in one save.
+                foreach (var evening in await _evenings.ListByTeaAsync(tea.Id, cancellationToken))
+                {
+                    evening.MoveTo(twin.Id);
+                }
+
+                _teas.Remove(tea);
+            }
+            else if (request.Approve)
             {
                 tea.Confirm();
                 tea.Describe(await _info.DescribeAsync(tea.Name, tea.Type, cancellationToken));

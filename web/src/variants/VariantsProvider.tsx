@@ -4,7 +4,7 @@ import { VariantsContext } from './context'
 
 const STORAGE_KEY = 'sipandtell.variants.v2'
 
-/** Берём из хранилища только то, что ещё есть в конфиге: удалённые варианты не должны ломать экран. */
+/** Takes from storage only what the config still has: removed variants must not break the screen. */
 function load(): Variants {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
@@ -19,15 +19,15 @@ export function VariantsProvider({ children }: { children: ReactNode }) {
   const [variants, setVariants] = useState<Variants>(load)
 
   useEffect(() => {
-    // Выбор запоминаем, чтобы он пережил перезагрузку страницы. Без хранилища всё работает как есть.
+    // The choice is remembered across reloads. Everything works without storage.
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(variants))
     } catch {
-      /* хранилище недоступно */
+      /* storage is unavailable */
     }
   }, [variants])
 
-  // Выбор виден CSS: html[data-label-font='manrope'] и так далее.
+  // The choice is visible to CSS: html[data-<key>='<id>'].
   useEffect(() => {
     for (const [key, id] of Object.entries(variants)) document.documentElement.dataset[key] = id
   }, [variants])

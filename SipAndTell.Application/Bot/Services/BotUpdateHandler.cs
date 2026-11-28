@@ -12,6 +12,15 @@ namespace SipAndTell.Application.Bot.Services
     /// </summary>
     public class BotUpdateHandler
     {
+        #region Constants
+
+        /// <summary>
+        /// Answer to the /start command
+        /// </summary>
+        private const string Welcome = "Это чайный дневник. Пришли сюда фото чая или расскажи о нём голосом, я соберу черновик.";
+
+        #endregion Constants
+
         #region Fields
 
         /// <summary>
@@ -68,6 +77,11 @@ namespace SipAndTell.Application.Bot.Services
             var sound = update.VoiceFileId ?? update.VideoFileId;
             if (photo is null && sound is null)
             {
+                if (update.Text?.StartsWith("/start", StringComparison.Ordinal) == true)
+                {
+                    await _bot.SendAppButtonAsync(update.ChatId, Welcome, cancellationToken);
+                }
+
                 return;
             }
 

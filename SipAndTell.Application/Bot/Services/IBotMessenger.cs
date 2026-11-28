@@ -22,6 +22,14 @@
         Task SendTextAsync(long chatId, string text, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Sends a text with a button that opens the Mini App
+        /// </summary>
+        /// <param name="chatId">Chat identifier</param>
+        /// <param name="text">Text</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        Task SendAppButtonAsync(long chatId, string text, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Deletes a message from the chat
         /// </summary>
         /// <param name="chatId">Chat identifier</param>

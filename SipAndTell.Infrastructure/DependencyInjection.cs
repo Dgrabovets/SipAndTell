@@ -55,7 +55,8 @@ namespace SipAndTell.Infrastructure
             services.AddScoped<IAiTeaInfoService, FakeAiTeaInfoService>();
             services.AddHttpClient<IBotMessenger, TelegramBotMessenger>((http, _) => new TelegramBotMessenger(
                 http,
-                configuration["Telegram:BotToken"] ?? throw new InvalidOperationException("Bot token Telegram:BotToken is not set (environment variable Telegram__BotToken)")));
+                configuration["Telegram:BotToken"] ?? throw new InvalidOperationException("Bot token Telegram:BotToken is not set (environment variable Telegram__BotToken)"),
+                configuration["Telegram:AppUrl"]));
             return services;
         }
 

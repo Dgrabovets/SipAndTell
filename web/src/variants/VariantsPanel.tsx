@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { VARIANT_GROUPS } from './config'
 import { useVariants } from './useVariants'
 
-/** Только для разработки: выбор варианта каждого элемента. */
+/** Development only: picks a variant for each element. */
 export function VariantsPanel() {
   const [open, setOpen] = useState(false)
   const { variants, set } = useVariants()

@@ -4,6 +4,9 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+# Bot user name for invite links.
+ARG VITE_BOT_USERNAME=
+ENV VITE_BOT_USERNAME=$VITE_BOT_USERNAME
 RUN npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server

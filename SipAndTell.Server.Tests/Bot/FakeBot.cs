@@ -19,6 +19,11 @@ namespace SipAndTell.Server.Tests.Bot
         /// </summary>
         public List<int> Deleted { get; } = [];
 
+        /// <summary>
+        /// Chats that received the app button
+        /// </summary>
+        public List<long> Buttons { get; } = [];
+
         #endregion Properties
 
         #region Methods
@@ -30,6 +35,13 @@ namespace SipAndTell.Server.Tests.Bot
         public Task SendTextAsync(long chatId, string text, CancellationToken cancellationToken = default)
         {
             Sent.Add(text);
+            return Task.CompletedTask;
+        }
+
+        /// <inheritdoc />
+        public Task SendAppButtonAsync(long chatId, string text, CancellationToken cancellationToken = default)
+        {
+            Buttons.Add(chatId);
             return Task.CompletedTask;
         }
 

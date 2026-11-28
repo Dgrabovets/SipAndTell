@@ -25,7 +25,7 @@ const MINE = { id: 'mine', label: 'Моё чаепитие', icon: 'book' }
 const EFFECT = { id: 'effect', label: 'Эффект', icon: 'pulse' }
 const ABOUT = { id: 'about', label: 'О чае', icon: 'spark' }
 
-/** Первая вкладка: настроение радаром, обстоятельства значками, короткий отзыв, друзья, действия. */
+/** First tab: mood radar, circumstance icons, short review, friends, actions. */
 function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
   const [full, setFull] = useState(false)
   const long = cup.review.length > REVIEW_PREVIEW
@@ -47,15 +47,17 @@ function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
         ))}
       </ul>
 
-      <blockquote className="review">
-        <p className={full ? '' : 'clamp'}>{cup.review}</p>
-        {long && (
-          <button className={full ? 'more-chip open' : 'more-chip'} aria-expanded={full} onClick={() => setFull(!full)}>
-            {full ? 'Свернуть' : 'Читать целиком'}
-            <Icon name="chevron" />
-          </button>
-        )}
-      </blockquote>
+      {cup.review && (
+        <blockquote className="review">
+          <p className={full ? '' : 'clamp'}>{cup.review}</p>
+          {long && (
+            <button className={full ? 'more-chip open' : 'more-chip'} aria-expanded={full} onClick={() => setFull(!full)}>
+              {full ? 'Свернуть' : 'Читать целиком'}
+              <Icon name="chevron" />
+            </button>
+          )}
+        </blockquote>
+      )}
 
       <Friends cup={cup} />
       <Actions cup={cup} onAgain={actions.onAgain} onEdit={actions.onEdit} onDelete={actions.onDelete} />
@@ -63,7 +65,7 @@ function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
   )
 }
 
-/** Переключатель вкладок: текст с подчёркиванием цвета чая, которое переезжает между ними. */
+/** Tab switcher: text with an underline in the tea colour that moves between tabs. */
 function TabBar({ tabs, tab, onTab }: { tabs: (typeof MINE)[]; tab: number; onTab: (i: number) => void }) {
   return (
     <div className="tabs" role="tablist">
@@ -78,8 +80,8 @@ function TabBar({ tabs, tab, onTab }: { tabs: (typeof MINE)[]; tab: number; onTa
   )
 }
 
-/** Детали чаепития во вкладках: «Моё чаепитие», «Эффект» и «О чае» (справка от ИИ).
- *  Содержимое сдвигается по направлению вкладки, высота меняется плавно, вкладки листаются тапом и свайпом вбок. */
+/** Session details in tabs: "My session", "Effect" and "About the tea" (AI reference).
+ *  Content slides towards the chosen tab, height changes smoothly, tabs switch by tap and horizontal swipe. */
 export function CupDetails({ cup, actions }: { cup: Cup; actions: CupActions }) {
   const tabs = [MINE, EFFECT, ABOUT]
   const [[picked, dir], setTab] = useState([0, 1])
@@ -113,7 +115,7 @@ export function CupDetails({ cup, actions }: { cup: Cup; actions: CupActions }) 
           >
             {tabs[tab].id === 'mine' && <MyCup cup={cup} actions={actions} />}
             {tabs[tab].id === 'effect' && <EffectTab cup={cup} />}
-            {tabs[tab].id === 'about' && <AboutTea cup={cup} />}
+            {tabs[tab].id === 'about' && <AboutTea about={cup.about} type={cup.type} />}
           </motion.div>
         </AnimatePresence>
       </Smooth>

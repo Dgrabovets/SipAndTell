@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from 'react'
 import { EFFECTS_COUNT, EFFECT_LABELS, SAME_TYPE, TEA_CHART, type Cup } from '../data/cups'
 import { useCups } from '../data/store'
 
-/** Одна линия на графике: чьи это значения, каким цветом и как подписать. */
+/** One series on the chart: whose values, in which colour and with which label. */
 interface Series {
   name: string
   color: string
@@ -17,16 +17,16 @@ const MODES: { id: Mode; label: string }[] = [
   { id: 'versus', label: 'С другим чаем' },
 ]
 
-/** Цвета режима «Ты и друзья»: твой янтарный, средний по друзьям сиреневый. */
+/** Colours of the "You and friends" mode: yours amber, the friends' average lilac. */
 const YOU_BAR = '#f2a33a'
 const FRIENDS_BAR = '#b78cf5'
 
-/** Число из десяти с одной десятой: средние значения не должны округляться до целого. */
+/** A number out of ten with one decimal: averages must not be rounded to integers. */
 const tenths = (v: number) => (v * 10).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 const averageOf = (list: number[][]) => Array.from({ length: EFFECTS_COUNT }, (_, a) => list.reduce((sum, v) => sum + v[a], 0) / list.length)
 
-/** Полоски по одной на эффект, между эффектами тонкая линия. Длина пружинит к значению, справа число из десяти. */
+/** One pair of bars per effect with a thin line between effects. The length springs to the value, the number out of ten on the right. */
 function Bars({ series }: { series: Series[] }) {
   return (
     <div className="eff-bars">
@@ -49,12 +49,12 @@ function Bars({ series }: { series: Series[] }) {
   )
 }
 
-/** Вкладка «Эффект». Два режима: твоя оценка рядом со средней по друзьям и сравнение твоей оценки с другим чаем.
+/** "Effect" tab. Two modes: your rating next to the friends' average, and your rating compared with another tea.
  *   */
 export function EffectTab({ cup }: { cup: Cup }) {
   const [asked, setMode] = useState<Mode>('both')
   const others = useCups().filter((c) => c.id !== cup.id)
-  const [pickedId, setPickedId] = useState<number | null>(null)
+  const [pickedId, setPickedId] = useState<string | null>(null)
   const other = others.find((c) => c.id === pickedId) ?? others[0]
   const canCompare = others.length > 0
   const friendNames = Object.keys(cup.effects).filter((n) => n !== 'Ты')

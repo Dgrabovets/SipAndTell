@@ -4,8 +4,8 @@ import { WAVE_BY_MOOD, anchorOf, pointsOf, smoothPath, useGrow, useSettlingWave,
 
 const R = 68
 
-/** Радар настроения: плавная капля с градиентом цвета главного настроения. После роста движение затихает
- *  на значениях, а его рисунок зависит от главного настроения. Вершины не выходят за внешнее кольцо. */
+/** Mood radar: a smooth shape with a gradient in the colour of the main mood. After growing, the motion settles
+ *  on the values, and its pattern depends on the main mood. Vertices never leave the outer ring. */
 export function MoodRadar({ mood }: { mood: Mood }) {
   const grow = useGrow()
   const lead = topMoods(mood)[0]
