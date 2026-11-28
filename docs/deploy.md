@@ -10,7 +10,7 @@ Nothing here has been run against real Telegram yet. These are the steps to do i
 
 ## 2. Server
 
-You need a machine with Docker and a domain with HTTPS. Put a reverse proxy (Caddy, nginx) in front of port 8080.
+You need a machine with Docker and a domain with HTTPS. Put a reverse proxy (Caddy, nginx) in front of port 8080. Uploads are up to 15 MB: nginx needs `client_max_body_size 15m;` (its default is 1 MB), Caddy has no limit by default.
 
 ```bash
 cp .env.example .env

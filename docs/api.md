@@ -23,12 +23,12 @@ Every `/api` request carries `Authorization: tma <initData>`, where `initData` i
 - `GET /api/me`: `id`, `firstName`, `inviteCode`, `isAdmin`. The first call creates the user.
 - `GET /api/friends`: friends as `id` and `firstName`.
 - `POST /api/friends/accept` with `{ "code": "..." }`: both people become friends. Repeating changes nothing. An unknown code or one's own code: 404.
-- `DELETE /api/friends/{id}`: ends the friendship from either side.
+- `DELETE /api/friends/{id}`: ends the friendship from either side and replaces both invite codes, so links sent before stop working.
 
 ## Tea sessions
 
-- `GET /api/evenings?limit=50`: own sessions, newest first. Each has `about` (reference text or null) and `friends`: the latest rating (`score`, `effects`) of each friend for a tea with the same name. A friend's review text is never shared.
-- `POST /api/evenings`: `teaId` of a known tea, or `newTeaName` and `newTeaType` (`Oolong`, `Green`, `Puer`, `Black`, `White`), `score` from 1 to 10 or null, `place` (`Home`, `Work`, `Friends`, `Road`), `time` (`Morning`, `Day`, `Evening`), `mood` of 8 numbers from 0 to 1, `effects` of 7 numbers from 0 to 1, `review`, `drankAt` (now by default). A new tea is pending and visible to its author only. 201 with `id`, 400 for bad data, 404 for a foreign or unknown tea.
+- `GET /api/evenings?limit=50&offset=0`: own sessions, newest first, at most 200 per page. Each has `about` (reference text or null) and `friends`: for a tea with the same name, each friend's latest `effects` and the latest `score` they gave (null if they never did). A friend's review text is never shared.
+- `POST /api/evenings`: `teaId` of a known tea, or `newTeaName` and `newTeaType` (`Oolong`, `Green`, `Puer`, `Black`, `White`), `score` from 1 to 10 or null, `place` (`Home`, `Work`, `Friends`, `Road`), `time` (`Morning`, `Day`, `Evening`), `mood` of 8 numbers from 0 to 1, `effects` of 7 numbers from 0 to 1, `review`, `drankAt` (now by default, any time zone, stored as UTC). A new tea is pending and visible to its author only. 201 with `id`, 400 for bad data, 404 for a foreign or unknown tea.
 - `PUT /api/evenings/{id}`: `score`, `place`, `time`, `mood`, `effects`, `review`. Own sessions only, otherwise 404.
 - `DELETE /api/evenings/{id}`: own sessions only, otherwise 404.
 
@@ -36,7 +36,7 @@ Mood axes in order: energetic, joyful, curious, cosy, tired, sad, irritated, anx
 
 ## Catalog and moderation
 
-- `GET /api/catalog?text=&limit=50`: confirmed teas and the user's own unconfirmed ones.
+- `GET /api/catalog?text=&limit=50&offset=0`: confirmed teas and the user's own unconfirmed ones, at most 100 per page.
 - `GET /api/moderation/teas`: pending teas, administrators only (403 otherwise).
 - `POST /api/moderation/teas/{id}/approve`: the tea becomes public and gets its reference text.
 - `POST /api/moderation/teas/{id}/reject`: the tea stays visible to its author only.
@@ -54,7 +54,7 @@ The uploaded file is analysed and not stored. The AI is a fake for now and alway
 
 - `POST /bot/update`: Telegram webhook. Without the secret: 404.
 
-The bot analyses a sent photo, voice message or video (the sound of a video is treated as voice), saves a draft, answers in the chat and then deletes the sent message. If anything fails the message stays, so it can be sent again. Audio and video are never stored.
+The bot works in private chats only. It analyses a sent photo, voice message or video (the sound of a video is treated as voice), saves a draft, answers in the chat and then deletes the sent message. If no draft was made the message stays, so it can be sent again. The webhook answers 200 even then, so Telegram does not repeat the update; the failure is in the log. Telegram lets bots download files up to 20 MB. Audio and video are never stored.
 
 ## Run and check locally
 
