@@ -47,15 +47,17 @@ function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
         ))}
       </ul>
 
-      <blockquote className="review">
-        <p className={full ? '' : 'clamp'}>{cup.review}</p>
-        {long && (
-          <button className={full ? 'more-chip open' : 'more-chip'} aria-expanded={full} onClick={() => setFull(!full)}>
-            {full ? 'Свернуть' : 'Читать целиком'}
-            <Icon name="chevron" />
-          </button>
-        )}
-      </blockquote>
+      {cup.review && (
+        <blockquote className="review">
+          <p className={full ? '' : 'clamp'}>{cup.review}</p>
+          {long && (
+            <button className={full ? 'more-chip open' : 'more-chip'} aria-expanded={full} onClick={() => setFull(!full)}>
+              {full ? 'Свернуть' : 'Читать целиком'}
+              <Icon name="chevron" />
+            </button>
+          )}
+        </blockquote>
+      )}
 
       <Friends cup={cup} />
       <Actions cup={cup} onAgain={actions.onAgain} onEdit={actions.onEdit} onDelete={actions.onDelete} />
@@ -113,7 +115,7 @@ export function CupDetails({ cup, actions }: { cup: Cup; actions: CupActions }) 
           >
             {tabs[tab].id === 'mine' && <MyCup cup={cup} actions={actions} />}
             {tabs[tab].id === 'effect' && <EffectTab cup={cup} />}
-            {tabs[tab].id === 'about' && <AboutTea cup={cup} />}
+            {tabs[tab].id === 'about' && <AboutTea about={cup.about} type={cup.type} />}
           </motion.div>
         </AnimatePresence>
       </Smooth>

@@ -54,7 +54,7 @@ function Bars({ series }: { series: Series[] }) {
 export function EffectTab({ cup }: { cup: Cup }) {
   const [asked, setMode] = useState<Mode>('both')
   const others = useCups().filter((c) => c.id !== cup.id)
-  const [pickedId, setPickedId] = useState<number | null>(null)
+  const [pickedId, setPickedId] = useState<string | null>(null)
   const other = others.find((c) => c.id === pickedId) ?? others[0]
   const canCompare = others.length > 0
   const friendNames = Object.keys(cup.effects).filter((n) => n !== 'Ты')

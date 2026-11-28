@@ -19,7 +19,8 @@ function weekStats(all: Cup[], now: Date) {
   const days = weekDays(now)
   const from = +days[0]
   const cups = all.filter((c) => +c.date >= from - DAY_MS / 2)
-  const average = cups.reduce((sum, c) => sum + c.score, 0) / (cups.length || 1)
+  const scores = cups.flatMap((c) => (c.score === null ? [] : [c.score]))
+  const average = scores.reduce((sum, score) => sum + score, 0) / (scores.length || 1)
   const counts = new Map<string, number>()
   for (const c of cups) counts.set(c.type, (counts.get(c.type) ?? 0) + 1)
   const favourite = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'

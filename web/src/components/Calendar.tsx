@@ -30,7 +30,7 @@ interface Props {
   open: boolean
   onClose: () => void
   /** Открыть детали чашки: календарь при этом закрывается. */
-  onOpenCup: (id: number) => void
+  onOpenCup: (id: string) => void
 }
 
 /** Компактная шторка с месяцем. Размер постоянный: всегда шесть рядов. Месяцы листаются со сдвигом,

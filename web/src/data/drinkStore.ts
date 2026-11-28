@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { DraftDto } from './api'
 import type { Cup, TeaType } from './cups'
 
 /** Что просит открыть шторка «Выпил»: пустую форму, форму с уже выбранным чаем или правку чашки. */
@@ -8,6 +9,8 @@ export interface DrinkRequest {
   id: number
   seed?: { name: string; type: TeaType }
   edit?: Cup
+  /** A draft the bot made, removed after saving. */
+  draft?: DraftDto
 }
 
 let seq = 0
@@ -22,6 +25,7 @@ function set(next: DrinkRequest) {
 export const drinkStore = {
   open: (seed?: DrinkRequest['seed']) => set({ open: true, id: ++seq, seed }),
   edit: (cup: Cup) => set({ open: true, id: ++seq, edit: cup }),
+  fromDraft: (draft: DraftDto) => set({ open: true, id: ++seq, draft }),
   close: () => set({ ...state, open: false }),
 }
 

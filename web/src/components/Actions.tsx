@@ -12,7 +12,8 @@ interface Props {
 
 /** Текст, которым делятся: название, оценка и отзыв. Если в Telegram есть системное меню, оно, иначе копирование. */
 async function share(cup: Cup) {
-  const text = `Пил ${cup.name}, ${cup.score} из 10. ${cup.review}`.trim()
+  const rating = cup.score === null ? '' : `, ${cup.score} из 10`
+  const text = `Пил ${cup.name}${rating}. ${cup.review}`.trim()
   try {
     if (navigator.share) await navigator.share({ text })
     else await navigator.clipboard.writeText(text)

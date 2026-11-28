@@ -51,7 +51,7 @@ export function DrinkSheet() {
     <>
       <Steam trigger={request.open} />
       <GlassSheet open={request.open} label="Выпил" onClose={drinkStore.close}>
-        <DrinkForm key={request.id} seed={request.seed} target={request.edit} onDone={drinkStore.close} />
+        <DrinkForm key={request.id} seed={request.seed} target={request.edit} draft={request.draft} onDone={drinkStore.close} />
       </GlassSheet>
     </>
   )
