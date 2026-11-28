@@ -62,3 +62,19 @@
 - Что брать из видео: звук и несколько кадров.
 - Можно ли боту удалять присланное в личном чате (по документации Telegram можно, не проверено).
 - Слить `feat/web-client` одним pull request или разделить на части.
+
+## Stage 2 (28 November 2026): bring the project to completion
+
+The owner asked to finish the project without them; Claude may open and merge pull requests.
+
+- [x] Merge pull requests 1 and 2.
+- [x] English comments and regions in C# and the web client, CI.
+- [x] Server: friends and invites, editing, bot drafts, moderation, tea reference, `/start` button, input checks.
+- [x] Server: migrations, checked end to end on a real PostgreSQL, Docker and compose, webhook tool.
+- [x] Client: server mode with Telegram sign-in, loading and error states, drafts, moderation, optional score.
+- [x] Client tests.
+- [x] Docs: README, API, deployment guide.
+- [ ] Owner: choose the capture button layout, the AI provider, hosting and the bot name.
+- [ ] Owner: check on a real phone inside Telegram, record the README video.
+
+Not in scope: public launch, a real AI model (needs keys and a choice), statistics on the server (the client computes them).
