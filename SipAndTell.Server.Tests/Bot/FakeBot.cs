@@ -34,7 +34,7 @@ namespace SipAndTell.Server.Tests.Bot
         #region Methods
 
         /// <inheritdoc />
-        public Task<Stream> DownloadAsync(string fileId, CancellationToken cancellationToken = default) => Task.FromResult<Stream>(new MemoryStream([1, 2, 3]));
+        public Task<Stream> DownloadAsync(string fileId, CancellationToken cancellationToken = default) => Task.FromResult<Stream>(new MemoryStream([0xFF, 0xD8, 0xFF, 0xE0, 1]));
 
         /// <inheritdoc />
         public Task SendTextAsync(long chatId, string text, CancellationToken cancellationToken = default)

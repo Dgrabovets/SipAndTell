@@ -1,6 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SipAndTell.Application.Photos.Repositories;
+using SipAndTell.Application.Photos.Services;
+using SipAndTell.Infrastructure.Photos.Repositories;
+using SipAndTell.Infrastructure.Photos.Services;
 using SipAndTell.Application.Accounts.Repositories;
 using SipAndTell.Application.Accounts.Services;
 using SipAndTell.Application.Ai.Services;
@@ -50,6 +54,8 @@ namespace SipAndTell.Infrastructure
             services.AddScoped<IFriendQuery, FriendQuery>();
             services.AddScoped<IDraftRepository, DraftRepository>();
             services.AddScoped<IDraftQuery, DraftQuery>();
+            services.AddScoped<IPhotoRepository, PhotoRepository>();
+            services.AddScoped<IPhotoQuery, PhotoQuery>();
             services.AddSingleton<IAdminPolicy, ConfigurationAdminPolicy>();
             services.AddScoped<IAiDraftService, FakeAiDraftService>();
             services.AddScoped<IAiTeaInfoService, FakeAiTeaInfoService>();

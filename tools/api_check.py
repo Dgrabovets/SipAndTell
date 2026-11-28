@@ -55,6 +55,36 @@ def call(method: str,
         return exception.code, None
 
 
+def photo(method: str,
+          evening_id: str,
+          user_id: int,
+          data: bytes | None = None) -> int:
+    """Reads, uploads or removes the packaging photo of a session
+
+    Args:
+        method: HTTP method
+        evening_id: Tea session
+        user_id: Who sends it
+        data: File to upload
+
+    Returns:
+        Status code
+    """
+    request = urllib.request.Request(f"{settings.server_url()}/api/evenings/{evening_id}/photos/package", method=method)
+    request.add_header("Authorization", "tma " + init_data.sign(user_id, f"User {user_id}", settings.bot_token()))
+    if data is not None:
+        head = b'--check\r\nContent-Disposition: form-data; name="file"; filename="photo.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'
+        request.data = head + data + b"\r\n--check--\r\n"
+        request.add_header("Content-Type", "multipart/form-data; boundary=check")
+
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return response.status
+
+    except urllib.error.HTTPError as exception:
+        return exception.code
+
+
 def session(tea_name: str, score: int) -> dict:
     """Body of a new tea session
 
@@ -122,7 +152,13 @@ def main() -> None:
     check("ratings disappear after removal", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"] == [])
     check("the old invite no longer works", call("POST", "/api/friends/accept", SECOND_PERSON_ID, {"code": profile["inviteCode"]})[0] == 404)
     check("drafts list is empty", call("GET", "/api/drafts", FIRST_PERSON_ID)[1] == [])
+    jpeg = b"\xff\xd8\xff\xe0check"
+    check("a file that is not a JPEG is rejected", photo("PUT", own[0]["id"], FIRST_PERSON_ID, b"not a photo") == 400)
+    check("owner adds a photo", photo("PUT", own[0]["id"], FIRST_PERSON_ID, jpeg) == 204)
+    check("the session lists the photo", call("GET", "/api/evenings", FIRST_PERSON_ID)[1][0]["photos"] == ["Package"])
+    check("the photo is private", photo("GET", own[0]["id"], SECOND_PERSON_ID) == 404 and photo("GET", own[0]["id"], FIRST_PERSON_ID) == 200)
     check("owner deletes a session", call("DELETE", f"/api/evenings/{own[0]['id']}", FIRST_PERSON_ID)[0] == 204)
+    check("the photo goes with the session", photo("GET", own[0]["id"], FIRST_PERSON_ID) == 404)
     check("a session without a score is accepted", call("POST", "/api/evenings", FIRST_PERSON_ID, {**session(tea, 5), "score": None})[0] == 201)
     zoned = {**session(tea, 6), "drankAt": "2026-01-02T10:00:00+03:00"}
     check("a time with a zone is accepted", call("POST", "/api/evenings", FIRST_PERSON_ID, zoned)[0] == 201)

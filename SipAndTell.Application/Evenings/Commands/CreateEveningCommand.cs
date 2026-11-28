@@ -18,5 +18,6 @@ namespace SipAndTell.Application.Evenings.Commands
     /// <param name="Effects">Strength of the seven tea effects</param>
     /// <param name="Review">Review</param>
     /// <param name="DrankAt">When the tea was drunk</param>
-    public record CreateEveningCommand(long OwnerId, Guid? TeaId, string? NewTeaName, TeaType? NewTeaType, int? Score, Place Place, Daytime Time, IReadOnlyList<double> Mood, IReadOnlyList<double> Effects, string Review, DateTimeOffset DrankAt) : IRequest<Guid>;
+    /// <param name="DraftId">Bot draft the session was made from: it is removed and its photo moves to the session</param>
+    public record CreateEveningCommand(long OwnerId, Guid? TeaId, string? NewTeaName, TeaType? NewTeaType, int? Score, Place Place, Daytime Time, IReadOnlyList<double> Mood, IReadOnlyList<double> Effects, string Review, DateTimeOffset DrankAt, Guid? DraftId = null) : IRequest<Guid>;
 }

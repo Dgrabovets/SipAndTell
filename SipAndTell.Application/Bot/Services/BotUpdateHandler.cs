@@ -4,6 +4,9 @@ using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Bot.Models;
 using SipAndTell.Application.Drafts.Models.Entities;
 using SipAndTell.Application.Drafts.Repositories;
+using SipAndTell.Application.Photos.Models.Entities;
+using SipAndTell.Application.Photos.Models.Enums;
+using SipAndTell.Application.Photos.Repositories;
 
 namespace SipAndTell.Application.Bot.Services
 {
@@ -46,6 +49,11 @@ namespace SipAndTell.Application.Bot.Services
         private readonly IDraftRepository _drafts;
 
         /// <summary>
+        /// Photo repository
+        /// </summary>
+        private readonly IPhotoRepository _photos;
+
+        /// <summary>
         /// Time source
         /// </summary>
         private readonly TimeProvider _time;
@@ -65,13 +73,15 @@ namespace SipAndTell.Application.Bot.Services
         /// <param name="ai">Photo and story analysis</param>
         /// <param name="bot">Bot actions in Telegram</param>
         /// <param name="drafts">Draft repository</param>
+        /// <param name="photos">Photo repository</param>
         /// <param name="time">Time source</param>
         /// <param name="logger">Log of failures</param>
-        public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot, IDraftRepository drafts, TimeProvider time, ILogger<BotUpdateHandler> logger)
+        public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot, IDraftRepository drafts, IPhotoRepository photos, TimeProvider time, ILogger<BotUpdateHandler> logger)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
             _bot = bot ?? throw new ArgumentNullException(nameof(bot));
             _drafts = drafts ?? throw new ArgumentNullException(nameof(drafts));
+            _photos = photos ?? throw new ArgumentNullException(nameof(photos));
             _time = time ?? throw new ArgumentNullException(nameof(time));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
@@ -103,10 +113,16 @@ namespace SipAndTell.Application.Bot.Services
             DraftResult draft;
             try
             {
+                // The packaging photo is kept, sound and video are not stored anywhere.
+                byte[]? picture = null;
                 if (photo is not null)
                 {
                     await using var stream = await _bot.DownloadAsync(photo, cancellationToken);
-                    draft = await _ai.FromPhotoAsync(stream, cancellationToken);
+                    using var buffer = new MemoryStream();
+                    await stream.CopyToAsync(buffer, cancellationToken);
+                    picture = buffer.ToArray();
+                    buffer.Position = 0;
+                    draft = await _ai.FromPhotoAsync(buffer, cancellationToken);
                 }
                 else
                 {
@@ -115,7 +131,14 @@ namespace SipAndTell.Application.Bot.Services
                 }
 
                 // The draft is saved before the original message is removed, so nothing is lost on a failure.
-                _drafts.Add(new Draft(update.UserId, draft, _time.GetUtcNow()));
+                var keep = Photo.IsAcceptable(picture);
+                var saved = new Draft(update.UserId, draft, _time.GetUtcNow(), keep);
+                _drafts.Add(saved);
+                if (keep)
+                {
+                    _photos.Add(new Photo(saved.Id, update.UserId, PhotoKind.Package, picture!));
+                }
+
                 await _drafts.UnitOfWork.SaveEntitiesAsync(cancellationToken);
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested)

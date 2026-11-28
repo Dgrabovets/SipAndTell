@@ -3,6 +3,9 @@ using SipAndTell.Application.Catalog.Exceptions;
 using SipAndTell.Application.Catalog.Models.Entities;
 using SipAndTell.Application.Catalog.Models.Enums;
 using SipAndTell.Application.Catalog.Repositories;
+using SipAndTell.Application.Drafts.Repositories;
+using SipAndTell.Application.Photos.Models.Entities;
+using SipAndTell.Application.Photos.Repositories;
 using SipAndTell.Application.Evenings.Commands;
 using SipAndTell.Application.Evenings.Models.Entities;
 using SipAndTell.Application.Evenings.Repositories;
@@ -10,7 +13,7 @@ using SipAndTell.Application.Evenings.Repositories;
 namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
 {
     /// <summary>
-    /// Handles the command that adds a tea session. The tea and the session are saved in one transaction.
+    /// Handles the command that adds a tea session. The tea, the session and the removal of its draft are saved in one transaction.
     /// </summary>
     public class CreateEveningCommandHandler : IRequestHandler<CreateEveningCommand, Guid>
     {
@@ -26,6 +29,16 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
         /// </summary>
         private readonly IEveningRepository _eveningRepository;
 
+        /// <summary>
+        /// Draft repository
+        /// </summary>
+        private readonly IDraftRepository _drafts;
+
+        /// <summary>
+        /// Photo repository
+        /// </summary>
+        private readonly IPhotoRepository _photos;
+
         #endregion Fields
 
         #region Constructor
@@ -35,10 +48,14 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
         /// </summary>
         /// <param name="teaRepository">Tea repository</param>
         /// <param name="eveningRepository">Tea session repository</param>
-        public CreateEveningCommandHandler(ITeaRepository teaRepository, IEveningRepository eveningRepository)
+        /// <param name="drafts">Draft repository</param>
+        /// <param name="photos">Photo repository</param>
+        public CreateEveningCommandHandler(ITeaRepository teaRepository, IEveningRepository eveningRepository, IDraftRepository drafts, IPhotoRepository photos)
         {
             _teaRepository = teaRepository ?? throw new ArgumentNullException(nameof(teaRepository));
             _eveningRepository = eveningRepository ?? throw new ArgumentNullException(nameof(eveningRepository));
+            _drafts = drafts ?? throw new ArgumentNullException(nameof(drafts));
+            _photos = photos ?? throw new ArgumentNullException(nameof(photos));
         }
 
         #endregion Constructor
@@ -51,8 +68,28 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
             var tea = await FindOrCreateTeaAsync(request, cancellationToken);
             var evening = new Evening(request.OwnerId, tea.Id, request.Score, request.Place, request.Time, request.Mood, request.Effects, request.Review, request.DrankAt);
             _eveningRepository.Add(evening);
+            await UseDraftAsync(request, evening.Id, cancellationToken);
             await _eveningRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
             return evening.Id;
+        }
+
+        /// <summary>
+        /// Moves the draft's photo to the session and removes the draft. A draft that is already gone is not an error.
+        /// </summary>
+        private async Task UseDraftAsync(CreateEveningCommand request, Guid eveningId, CancellationToken cancellationToken)
+        {
+            if (request.DraftId is not { } draftId || await _drafts.GetOwnedAsync(draftId, request.OwnerId, cancellationToken) is not { } draft)
+            {
+                return;
+            }
+
+            foreach (var photo in await _photos.ListOwnedAsync(draft.Id, request.OwnerId, cancellationToken))
+            {
+                _photos.Add(new Photo(eveningId, request.OwnerId, photo.Kind, photo.Data));
+                _photos.Remove(photo);
+            }
+
+            _drafts.Remove(draft);
         }
 
         /// <summary>
