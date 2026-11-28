@@ -8,6 +8,7 @@ using SipAndTell.Infrastructure.Ai;
 using SipAndTell.Infrastructure.Catalog.CommandHandlers;
 using SipAndTell.Infrastructure.Catalog.Repositories;
 using SipAndTell.Infrastructure.Catalog.Services;
+using SipAndTell.Infrastructure.Evenings.Repositories;
 using SipAndTell.Server.Tests.Support;
 
 namespace SipAndTell.Server.Tests.Catalog
@@ -31,7 +32,7 @@ namespace SipAndTell.Server.Tests.Catalog
             var tea = new Tea("Новый", TeaType.Black, 1, CatalogStatus.Pending);
             context.Teas.Add(tea);
             await context.SaveChangesAsync();
-            var handler = new ModerateTeaCommandHandler(new TeaRepository(context), Admins(), new FakeAiTeaInfoService());
+            var handler = new ModerateTeaCommandHandler(new TeaRepository(context), Admins(), new FakeAiTeaInfoService(), new EveningRepository(context));
 
             await Assert.ThrowsAsync<AdminRequiredException>(() => handler.Handle(new ModerateTeaCommand(1, tea.Id, true), default));
             Assert.Equal(CatalogStatus.Pending, tea.Status);
@@ -48,7 +49,7 @@ namespace SipAndTell.Server.Tests.Catalog
             var bad = new Tea("Плохой", TeaType.Black, 1, CatalogStatus.Pending);
             context.Teas.AddRange(good, bad);
             await context.SaveChangesAsync();
-            var handler = new ModerateTeaCommandHandler(new TeaRepository(context), Admins(), new FakeAiTeaInfoService());
+            var handler = new ModerateTeaCommandHandler(new TeaRepository(context), Admins(), new FakeAiTeaInfoService(), new EveningRepository(context));
 
             await handler.Handle(new ModerateTeaCommand(100, good.Id, true), default);
             await handler.Handle(new ModerateTeaCommand(200, bad.Id, false), default);
@@ -59,6 +60,26 @@ namespace SipAndTell.Server.Tests.Catalog
             Assert.NotNull(others[0].About);
             Assert.Equal(2, (await query.SearchAsync(1, null, 50)).Count);
             Assert.Empty(await query.ListPendingAsync(50));
+        }
+
+        /// <summary>
+        /// Approving a second tea with the same name moves its sessions to the confirmed one and removes the duplicate
+        /// </summary>
+        [Fact]
+        public async Task Handle_ApproveDuplicate_Merges()
+        {
+            await using var context = TestContext.Create();
+            var first = new Tea("Сенча", TeaType.Green, null, CatalogStatus.Confirmed);
+            var second = new Tea("сенча", TeaType.Green, 2, CatalogStatus.Pending);
+            context.Teas.AddRange(first, second);
+            context.Evenings.Add(Samples.MakeEvening(2, second.Id));
+            await context.SaveChangesAsync();
+
+            await new ModerateTeaCommandHandler(new TeaRepository(context), Admins(), new FakeAiTeaInfoService(), new EveningRepository(context))
+                .Handle(new ModerateTeaCommand(100, second.Id, true), default);
+
+            Assert.Equal(first.Id, Assert.Single(context.Teas).Id);
+            Assert.Equal(first.Id, Assert.Single(context.Evenings).TeaId);
         }
 
         #endregion Methods

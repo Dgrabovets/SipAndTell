@@ -15,6 +15,20 @@ namespace SipAndTell.Application.Catalog.Repositories
         void Add(Tea tea);
 
         /// <summary>
+        /// Removes a tea that no session points to any more
+        /// </summary>
+        /// <param name="tea">Tea</param>
+        void Remove(Tea tea);
+
+        /// <summary>
+        /// Finds a confirmed tea by name
+        /// </summary>
+        /// <param name="normalizedName">Name prepared for search</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>The tea or null</returns>
+        Task<Tea?> FindConfirmedByNameAsync(string normalizedName, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Finds any tea by identifier. For administrators only.
         /// </summary>
         /// <param name="id">Tea identifier</param>

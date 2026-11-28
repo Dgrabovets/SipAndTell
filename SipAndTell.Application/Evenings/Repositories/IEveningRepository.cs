@@ -21,6 +21,14 @@ namespace SipAndTell.Application.Evenings.Repositories
         void Remove(Evening evening);
 
         /// <summary>
+        /// Every session of one tea, of any owner. For merging teas.
+        /// </summary>
+        /// <param name="teaId">Tea identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>Tea sessions</returns>
+        Task<List<Evening>> ListByTeaAsync(Guid teaId, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Finds a tea session when it belongs to the user
         /// </summary>
         /// <param name="id">Tea session identifier</param>
