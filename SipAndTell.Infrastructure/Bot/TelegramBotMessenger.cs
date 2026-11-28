@@ -5,31 +5,31 @@ using SipAndTell.Application.Bot.Services;
 namespace SipAndTell.Infrastructure.Bot
 {
     /// <summary>
-    /// Действия бота через Bot API Telegram. Токен приходит из окружения и в журнал не пишется.
+    /// Bot actions through the Telegram Bot API. The token comes from the environment and is never logged.
     /// </summary>
     public class TelegramBotMessenger : IBotMessenger
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Клиент HTTP
+        /// HTTP client
         /// </summary>
         private readonly HttpClient _http;
 
         /// <summary>
-        /// Токен бота
+        /// Bot token
         /// </summary>
         private readonly string _token;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать клиента
+        /// Creates the client
         /// </summary>
-        /// <param name="http">Клиент HTTP</param>
-        /// <param name="token">Токен бота</param>
+        /// <param name="http">HTTP client</param>
+        /// <param name="token">Bot token</param>
         public TelegramBotMessenger(HttpClient http, string token)
         {
             _http = http ?? throw new ArgumentNullException(nameof(http));
@@ -37,9 +37,9 @@ namespace SipAndTell.Infrastructure.Bot
             _token = token;
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public async Task<Stream> DownloadAsync(string fileId, CancellationToken cancellationToken = default)
@@ -65,6 +65,6 @@ namespace SipAndTell.Infrastructure.Bot
             response.EnsureSuccessStatusCode();
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

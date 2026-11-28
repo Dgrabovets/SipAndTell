@@ -1,7 +1,7 @@
 ﻿namespace SipAndTell.Application.Common.SeedWork
 {
     /// <summary>
-    /// Корень агрегата
+    /// Aggregate root
     /// </summary>
     public interface IAggregateRoot
     {

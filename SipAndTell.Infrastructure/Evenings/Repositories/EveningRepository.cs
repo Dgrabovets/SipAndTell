@@ -6,40 +6,40 @@ using SipAndTell.Application.Evenings.Repositories;
 namespace SipAndTell.Infrastructure.Evenings.Repositories
 {
     /// <summary>
-    /// Репозиторий чаепитий. Чужое чаепитие он не отдаёт.
+    /// Tea session repository. It never returns someone else's session.
     /// </summary>
     public class EveningRepository : IEveningRepository
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Контекст базы данных
+        /// Database context
         /// </summary>
         private readonly SipAndTellContext _context;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать репозиторий
+        /// Creates the repository
         /// </summary>
-        /// <param name="context">Контекст базы данных</param>
+        /// <param name="context">Database context</param>
         public EveningRepository(SipAndTellContext context)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Свойства
+        #region Properties
 
         /// <inheritdoc />
         public IUnitOfWork UnitOfWork => _context;
 
-        #endregion Свойства
+        #endregion Properties
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public void Add(Evening evening)
@@ -59,6 +59,6 @@ namespace SipAndTell.Infrastructure.Evenings.Repositories
             return _context.Evenings.FirstOrDefaultAsync(e => e.Id == id && e.OwnerId == ownerId, cancellationToken);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

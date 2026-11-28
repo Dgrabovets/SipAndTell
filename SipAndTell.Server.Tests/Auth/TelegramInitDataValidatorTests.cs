@@ -5,21 +5,21 @@ using SipAndTell.Application.Auth.Services;
 namespace SipAndTell.Server.Tests.Auth
 {
     /// <summary>
-    /// Проверка подписи данных запуска Mini App
+    /// Checks the signature of the Mini App launch data
     /// </summary>
     public class TelegramInitDataValidatorTests
     {
-        #region Поля
+        #region Fields
 
         private const string Token = "123456:test-token";
         private static readonly DateTimeOffset Now = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Подписать данные так, как это делает Telegram
+        /// Signs data the way Telegram does
         /// </summary>
         private static string Sign(string token, Dictionary<string, string> fields)
         {
@@ -42,7 +42,7 @@ namespace SipAndTell.Server.Tests.Auth
         private static TelegramInitDataValidator Validator() => new(Token, TimeSpan.FromHours(24), new FixedTime(Now));
 
         /// <summary>
-        /// Верная подпись даёт пользователя
+        /// A valid signature yields the user
         /// </summary>
         [Fact]
         public void Validate_ValidData_ReturnsUser()
@@ -55,7 +55,7 @@ namespace SipAndTell.Server.Tests.Auth
         }
 
         /// <summary>
-        /// Подпись, сделанная другим токеном, не проходит
+        /// A signature made with another token is rejected
         /// </summary>
         [Fact]
         public void Validate_WrongToken_ReturnsNull()
@@ -64,7 +64,7 @@ namespace SipAndTell.Server.Tests.Auth
         }
 
         /// <summary>
-        /// Подмена поля ломает подпись
+        /// Changing a field breaks the signature
         /// </summary>
         [Fact]
         public void Validate_TamperedField_ReturnsNull()
@@ -75,7 +75,7 @@ namespace SipAndTell.Server.Tests.Auth
         }
 
         /// <summary>
-        /// Старые данные не принимаются
+        /// Old data is rejected
         /// </summary>
         [Fact]
         public void Validate_Expired_ReturnsNull()
@@ -84,7 +84,7 @@ namespace SipAndTell.Server.Tests.Auth
         }
 
         /// <summary>
-        /// Пустая строка, строка без подписи и мусор не проходят
+        /// An empty string, a string without a signature and garbage are rejected
         /// </summary>
         [Theory]
         [InlineData("")]
@@ -96,6 +96,6 @@ namespace SipAndTell.Server.Tests.Auth
             Assert.Null(Validator().Validate(initData));
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

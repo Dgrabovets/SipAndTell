@@ -7,40 +7,40 @@ using SipAndTell.Application.Common.SeedWork;
 namespace SipAndTell.Infrastructure.Catalog.Repositories
 {
     /// <summary>
-    /// Репозиторий чаёв. Чужие чаи, ждущие проверки, он не отдаёт.
+    /// Tea repository. It never returns other people's pending teas.
     /// </summary>
     public class TeaRepository : ITeaRepository
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Контекст базы данных
+        /// Database context
         /// </summary>
         private readonly SipAndTellContext _context;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать репозиторий
+        /// Creates the repository
         /// </summary>
-        /// <param name="context">Контекст базы данных</param>
+        /// <param name="context">Database context</param>
         public TeaRepository(SipAndTellContext context)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Свойства
+        #region Properties
 
         /// <inheritdoc />
         public IUnitOfWork UnitOfWork => _context;
 
-        #endregion Свойства
+        #endregion Properties
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public void Add(Tea tea)
@@ -64,6 +64,6 @@ namespace SipAndTell.Infrastructure.Catalog.Repositories
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

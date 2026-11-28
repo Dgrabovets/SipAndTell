@@ -5,11 +5,11 @@ using SipAndTell.Server.Tests.Support;
 namespace SipAndTell.Server.Tests.Evenings
 {
     /// <summary>
-    /// Правила чаепития: оценка, оси настроения и эффекта, длина отзыва
+    /// Tea session rules: score, mood and effect axes, review length
     /// </summary>
     public class EveningTests
     {
-        #region Методы
+        #region Methods
 
         private static Evening Make(int? score = 8, double[]? mood = null, double[]? effects = null, string review = "ок")
         {
@@ -17,7 +17,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Оценка от 1 до 10 и пустая оценка допустимы
+        /// Scores from 1 to 10 and an empty score are allowed
         /// </summary>
         [Theory]
         [InlineData(1)]
@@ -29,7 +29,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Оценка вне диапазона отклоняется
+        /// A score out of range is rejected
         /// </summary>
         [Theory]
         [InlineData(0)]
@@ -41,7 +41,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Неверное число осей настроения отклоняется
+        /// A wrong number of mood axes is rejected
         /// </summary>
         [Fact]
         public void Create_WrongMoodLength_Throws()
@@ -50,7 +50,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Значение эффекта больше единицы отклоняется
+        /// An effect value above one is rejected
         /// </summary>
         [Fact]
         public void Create_EffectAboveOne_Throws()
@@ -62,7 +62,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Слишком длинный отзыв отклоняется
+        /// A review that is too long is rejected
         /// </summary>
         [Fact]
         public void Create_TooLongReview_Throws()
@@ -70,6 +70,6 @@ namespace SipAndTell.Server.Tests.Evenings
             Assert.Throws<ArgumentException>(() => Make(review: new string('я', Evening.MaxReviewLength + 1)));
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

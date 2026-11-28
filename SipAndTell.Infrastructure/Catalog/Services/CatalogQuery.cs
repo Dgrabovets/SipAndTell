@@ -7,42 +7,42 @@ using SipAndTell.Application.Catalog.Services;
 namespace SipAndTell.Infrastructure.Catalog.Services
 {
     /// <summary>
-    /// Чтение каталога: общий список только из проверенных чаёв, свои ждущие проверки видит один автор
+    /// Reads the catalog: the shared list holds confirmed teas only, a pending tea is visible to its author alone
     /// </summary>
     public class CatalogQuery : ICatalogQuery
     {
-        #region Константы
+        #region Constants
 
         /// <summary>
-        /// Самое большое число чаёв в ответе
+        /// Largest number of teas in a response
         /// </summary>
         private const int MaxLimit = 100;
 
-        #endregion Константы
+        #endregion Constants
 
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Контекст базы данных
+        /// Database context
         /// </summary>
         private readonly SipAndTellContext _context;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать сервис
+        /// Creates the service
         /// </summary>
-        /// <param name="context">Контекст базы данных</param>
+        /// <param name="context">Database context</param>
         public CatalogQuery(SipAndTellContext context)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public async Task<IReadOnlyList<TeaDto>> SearchAsync(long userId, string? text, int limit, CancellationToken cancellationToken = default)
@@ -61,6 +61,6 @@ namespace SipAndTell.Infrastructure.Catalog.Services
                 .ToListAsync(cancellationToken);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

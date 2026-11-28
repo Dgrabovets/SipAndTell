@@ -1,22 +1,22 @@
 ﻿namespace SipAndTell.Application.Evenings.Models.Enums
 {
     /// <summary>
-    /// Время суток чаепития
+    /// Time of day of a tea session
     /// </summary>
     public enum Daytime
     {
         /// <summary>
-        /// Утро
+        /// Morning
         /// </summary>
         Morning = 0,
 
         /// <summary>
-        /// День
+        /// Day
         /// </summary>
         Day = 1,
 
         /// <summary>
-        /// Вечер
+        /// Evening
         /// </summary>
         Evening = 2
     }

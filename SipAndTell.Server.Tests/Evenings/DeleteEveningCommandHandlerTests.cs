@@ -10,14 +10,14 @@ using SipAndTell.Server.Tests.Support;
 namespace SipAndTell.Server.Tests.Evenings
 {
     /// <summary>
-    /// Удаление чаепития: своё удаляется, чужое выглядит несуществующим и остаётся
+    /// Deleting a tea session: own one is removed, a foreign one looks missing and stays
     /// </summary>
     public class DeleteEveningCommandHandlerTests
     {
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Владелец удаляет своё чаепитие
+        /// The owner deletes their own tea session
         /// </summary>
         [Fact]
         public async Task Handle_Owner_DeletesEvening()
@@ -34,7 +34,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Чужое чаепитие удалить нельзя, и оно остаётся
+        /// A foreign tea session cannot be deleted and stays
         /// </summary>
         [Fact]
         public async Task Handle_ForeignEvening_ThrowsAndKeepsRow()
@@ -50,6 +50,6 @@ namespace SipAndTell.Server.Tests.Evenings
             Assert.Single(await context.Evenings.ToListAsync());
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

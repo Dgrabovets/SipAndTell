@@ -1,15 +1,15 @@
 ﻿namespace SipAndTell.Application.Common.SeedWork
 {
     /// <summary>
-    /// Единица работы: сохраняет изменения агрегатов одной транзакцией
+    /// Unit of work: saves aggregate changes in one transaction
     /// </summary>
     public interface IUnitOfWork
     {
         /// <summary>
-        /// Сохранить все изменения
+        /// Saves all changes
         /// </summary>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>true, если изменения сохранены</returns>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>true when the changes are saved</returns>
         Task<bool> SaveEntitiesAsync(CancellationToken cancellationToken = default);
     }
 }

@@ -5,47 +5,47 @@ using SipAndTell.Application.Bot.Models;
 namespace SipAndTell.Application.Bot.Services
 {
     /// <summary>
-    /// Обработка присланных боту фото, видео и голосовых: разбор ИИ, ответ в чат, удаление присланного.
-    /// Присланное удаляется из чата только после успешного разбора, чтобы при сбое его можно было отправить снова.
+    /// Handles photos, videos and voice messages sent to the bot: AI analysis, a reply in the chat, removal of the sent message.
+    /// The message is removed from the chat only after a successful analysis, so it can be sent again after a failure.
     /// </summary>
     public class BotUpdateHandler
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Разбор фото и рассказа
+        /// Photo and story analysis
         /// </summary>
         private readonly IAiDraftService _ai;
 
         /// <summary>
-        /// Действия бота в Telegram
+        /// Bot actions in Telegram
         /// </summary>
         private readonly IBotMessenger _bot;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать обработчик
+        /// Creates the handler
         /// </summary>
-        /// <param name="ai">Разбор фото и рассказа</param>
-        /// <param name="bot">Действия бота в Telegram</param>
+        /// <param name="ai">Photo and story analysis</param>
+        /// <param name="bot">Bot actions in Telegram</param>
         public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
             _bot = bot ?? throw new ArgumentNullException(nameof(bot));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Обработать обновление
+        /// Handles an update
         /// </summary>
-        /// <param name="update">Обновление</param>
-        /// <param name="cancellationToken">Токен отмены</param>
+        /// <param name="update">The update</param>
+        /// <param name="cancellationToken">Cancellation token</param>
         public async Task HandleAsync(BotUpdate update, CancellationToken cancellationToken = default)
         {
             var photo = update.PhotoFileId;
@@ -79,7 +79,7 @@ namespace SipAndTell.Application.Bot.Services
         }
 
         /// <summary>
-        /// Коротко рассказать, что распознано
+        /// Describes briefly what was recognised
         /// </summary>
         private static string Describe(DraftResult draft)
         {
@@ -102,6 +102,6 @@ namespace SipAndTell.Application.Bot.Services
             return parts.Count == 0 ? "Ничего не распознал, открой приложение и заполни вручную." : "Распознал, " + string.Join(", ", parts) + ". Открой приложение, чтобы проверить и сохранить.";
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

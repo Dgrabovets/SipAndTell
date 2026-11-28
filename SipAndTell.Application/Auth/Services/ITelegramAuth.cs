@@ -3,15 +3,15 @@
 namespace SipAndTell.Application.Auth.Services
 {
     /// <summary>
-    /// Проверка данных, которые Telegram передаёт Mini App
+    /// Verifies the data Telegram passes to the Mini App
     /// </summary>
     public interface ITelegramAuth
     {
         /// <summary>
-        /// Проверить подпись и свежесть данных запуска
+        /// Checks the signature and the age of the launch data
         /// </summary>
-        /// <param name="initData">Строка initData из Mini App</param>
-        /// <returns>Пользователь или null, если данные подделаны, устарели или повреждены</returns>
+        /// <param name="initData">The initData string from the Mini App</param>
+        /// <returns>The user, or null when the data is forged, expired or broken</returns>
         TelegramUser? Validate(string initData);
     }
 }

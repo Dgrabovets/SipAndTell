@@ -17,22 +17,22 @@ using SipAndTell.Infrastructure.Evenings.Services;
 namespace SipAndTell.Infrastructure
 {
     /// <summary>
-    /// Подключение инфраструктуры к контейнеру служб
+    /// Registers the infrastructure in the service container
     /// </summary>
     public static class DependencyInjection
     {
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Добавить базу данных, репозитории, чтение, имитацию ИИ и клиента бота. Строка подключения и токен берутся из окружения.
+        /// Adds the database, repositories, queries, the fake AI and the bot client. The connection string and the token come from the environment.
         /// </summary>
-        /// <param name="services">Контейнер служб</param>
-        /// <param name="configuration">Настройки: ConnectionStrings:Default и Telegram:BotToken</param>
-        /// <returns>Тот же контейнер</returns>
+        /// <param name="services">Service container</param>
+        /// <param name="configuration">Settings: ConnectionStrings:Default and Telegram:BotToken</param>
+        /// <returns>The same container</returns>
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddDbContext<SipAndTellContext>(options => options.UseNpgsql(
-                configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("Не задана строка подключения ConnectionStrings:Default (переменная окружения ConnectionStrings__Default)")));
+                configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("Connection string ConnectionStrings:Default is not set (environment variable ConnectionStrings__Default)")));
             services.AddScoped<ITeaRepository, TeaRepository>();
             services.AddScoped<IEveningRepository, EveningRepository>();
             services.AddScoped<ICatalogQuery, CatalogQuery>();
@@ -40,10 +40,10 @@ namespace SipAndTell.Infrastructure
             services.AddScoped<IAiDraftService, FakeAiDraftService>();
             services.AddHttpClient<IBotMessenger, TelegramBotMessenger>((http, _) => new TelegramBotMessenger(
                 http,
-                configuration["Telegram:BotToken"] ?? throw new InvalidOperationException("Не задан токен бота Telegram:BotToken (переменная окружения Telegram__BotToken)")));
+                configuration["Telegram:BotToken"] ?? throw new InvalidOperationException("Bot token Telegram:BotToken is not set (environment variable Telegram__BotToken)")));
             return services;
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

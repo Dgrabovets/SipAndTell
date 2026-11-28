@@ -5,11 +5,11 @@ using SipAndTell.Application.Catalog.Models.Entities;
 namespace SipAndTell.Infrastructure.Catalog.EntityConfigurations
 {
     /// <summary>
-    /// Настройка таблицы чаёв
+    /// Tea table configuration
     /// </summary>
     public class TeaConfiguration : IEntityTypeConfiguration<Tea>
     {
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public void Configure(EntityTypeBuilder<Tea> builder)
@@ -22,6 +22,6 @@ namespace SipAndTell.Infrastructure.Catalog.EntityConfigurations
             builder.HasIndex(t => new { t.Status, t.OwnerId });
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

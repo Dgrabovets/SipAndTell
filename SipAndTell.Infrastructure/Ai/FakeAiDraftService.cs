@@ -6,11 +6,11 @@ using SipAndTell.Application.Evenings.Models.Enums;
 namespace SipAndTell.Infrastructure.Ai
 {
     /// <summary>
-    /// Имитация разбора ИИ: всегда возвращает один и тот же черновик. Настоящую модель подключим, когда владелец выберет её и ключи.
+    /// Fake AI analysis: always returns the same draft. A real model is connected once the owner picks it and provides keys.
     /// </summary>
     public class FakeAiDraftService : IAiDraftService
     {
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public Task<DraftResult> FromPhotoAsync(Stream photo, CancellationToken cancellationToken = default)
@@ -32,6 +32,6 @@ namespace SipAndTell.Infrastructure.Ai
                 "Тёплый, с минеральной ноткой. Заварил шесть раз, к концу почти сладкий."));
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

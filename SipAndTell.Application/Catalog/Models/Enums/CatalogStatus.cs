@@ -1,17 +1,17 @@
 ﻿namespace SipAndTell.Application.Catalog.Models.Enums
 {
     /// <summary>
-    /// Состояние чая в каталоге
+    /// Status of a tea in the catalog
     /// </summary>
     public enum CatalogStatus
     {
         /// <summary>
-        /// Ждёт проверки: виден только автору
+        /// Waiting for a check: visible to the author only
         /// </summary>
         Pending = 0,
 
         /// <summary>
-        /// Проверен: виден всем
+        /// Checked: visible to everyone
         /// </summary>
         Confirmed = 1
     }

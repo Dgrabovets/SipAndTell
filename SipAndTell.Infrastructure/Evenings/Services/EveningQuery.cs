@@ -5,42 +5,42 @@ using SipAndTell.Application.Evenings.Services;
 namespace SipAndTell.Infrastructure.Evenings.Services
 {
     /// <summary>
-    /// Чтение чаепитий: только свои, новые первыми
+    /// Reads tea sessions: own ones only, newest first
     /// </summary>
     public class EveningQuery : IEveningQuery
     {
-        #region Константы
+        #region Constants
 
         /// <summary>
-        /// Самое большое число чаепитий в ответе
+        /// Largest number of tea sessions in a response
         /// </summary>
         private const int MaxLimit = 200;
 
-        #endregion Константы
+        #endregion Constants
 
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Контекст базы данных
+        /// Database context
         /// </summary>
         private readonly SipAndTellContext _context;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать сервис
+        /// Creates the service
         /// </summary>
-        /// <param name="context">Контекст базы данных</param>
+        /// <param name="context">Database context</param>
         public EveningQuery(SipAndTellContext context)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public async Task<IReadOnlyList<EveningDto>> ListAsync(long ownerId, int limit, CancellationToken cancellationToken = default)
@@ -55,6 +55,6 @@ namespace SipAndTell.Infrastructure.Evenings.Services
                 .ToListAsync(cancellationToken);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

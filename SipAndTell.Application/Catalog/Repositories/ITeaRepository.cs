@@ -4,32 +4,32 @@ using SipAndTell.Application.Common.SeedWork;
 namespace SipAndTell.Application.Catalog.Repositories
 {
     /// <summary>
-    /// Репозиторий чаёв
+    /// Tea repository
     /// </summary>
     public interface ITeaRepository : IRepository<Tea>
     {
         /// <summary>
-        /// Добавить чай
+        /// Adds a tea
         /// </summary>
-        /// <param name="tea">Чай</param>
+        /// <param name="tea">Tea</param>
         void Add(Tea tea);
 
         /// <summary>
-        /// Найти чай по идентификатору среди видимых пользователю: проверенных и своих
+        /// Finds a tea by identifier among those visible to the user: confirmed ones and their own
         /// </summary>
-        /// <param name="id">Идентификатор чая</param>
-        /// <param name="userId">Идентификатор пользователя</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Чай или null</returns>
+        /// <param name="id">Tea identifier</param>
+        /// <param name="userId">User identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>The tea or null</returns>
         Task<Tea?> GetVisibleAsync(Guid id, long userId, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Найти чай по названию среди видимых пользователю: проверенных и своих
+        /// Finds a tea by name among those visible to the user: confirmed ones and their own
         /// </summary>
-        /// <param name="name">Название</param>
-        /// <param name="userId">Идентификатор пользователя</param>
-        /// <param name="cancellationToken">Токен отмены</param>
-        /// <returns>Чай или null</returns>
+        /// <param name="name">Name</param>
+        /// <param name="userId">User identifier</param>
+        /// <param name="cancellationToken">Cancellation token</param>
+        /// <returns>The tea or null</returns>
         Task<Tea?> FindVisibleByNameAsync(string name, long userId, CancellationToken cancellationToken = default);
     }
 }

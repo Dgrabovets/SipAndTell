@@ -4,11 +4,11 @@ using SipAndTell.Application.Ai.Services;
 namespace SipAndTell.Server.Tests.Bot
 {
     /// <summary>
-    /// ИИ, который всегда падает
+    /// An AI that always fails
     /// </summary>
     internal sealed class BrokenAi : IAiDraftService
     {
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public Task<DraftResult> FromPhotoAsync(Stream photo, CancellationToken cancellationToken = default) => throw new InvalidOperationException("сбой");
@@ -16,6 +16,6 @@ namespace SipAndTell.Server.Tests.Bot
         /// <inheritdoc />
         public Task<DraftResult> FromVoiceAsync(Stream audio, CancellationToken cancellationToken = default) => throw new InvalidOperationException("сбой");
 
-        #endregion Методы
+        #endregion Methods
     }
 }

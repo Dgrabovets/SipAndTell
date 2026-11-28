@@ -4,14 +4,14 @@ using SipAndTell.Application.Common.SeedWork;
 namespace SipAndTell.Application.Catalog.Models.Entities
 {
     /// <summary>
-    /// Чай в каталоге
+    /// Tea in the catalog
     /// </summary>
     public class Tea : IAggregateRoot
     {
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Конструктор для EF
+        /// Constructor for EF
         /// </summary>
         protected Tea()
         {
@@ -20,17 +20,17 @@ namespace SipAndTell.Application.Catalog.Models.Entities
         }
 
         /// <summary>
-        /// Создать чай
+        /// Creates a tea
         /// </summary>
-        /// <param name="name">Название</param>
-        /// <param name="type">Тип чая</param>
-        /// <param name="ownerId">Кто добавил (идентификатор Telegram), null для чая из общего списка</param>
-        /// <param name="status">Состояние в каталоге</param>
+        /// <param name="name">Name</param>
+        /// <param name="type">Tea type</param>
+        /// <param name="ownerId">Who added it (Telegram identifier), null for a tea from the shared list</param>
+        /// <param name="status">Catalog status</param>
         public Tea(string name, TeaType type, long? ownerId, CatalogStatus status)
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                throw new ArgumentException("Название чая не может быть пустым", nameof(name));
+                throw new ArgumentException("Tea name must not be empty", nameof(name));
             }
 
             Id = Guid.NewGuid();
@@ -41,62 +41,62 @@ namespace SipAndTell.Application.Catalog.Models.Entities
             Status = status;
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Свойства
+        #region Properties
 
         /// <summary>
-        /// Идентификатор
+        /// Identifier
         /// </summary>
         public Guid Id { get; private set; }
 
         /// <summary>
-        /// Название
+        /// Name
         /// </summary>
         public string Name { get; private set; }
 
         /// <summary>
-        /// Название в нижнем регистре для поиска
+        /// Lower-case name used for search
         /// </summary>
         public string NormalizedName { get; private set; }
 
         /// <summary>
-        /// Тип чая
+        /// Tea type
         /// </summary>
         public TeaType Type { get; private set; }
 
         /// <summary>
-        /// Кто добавил (идентификатор Telegram)
+        /// Who added it (Telegram identifier)
         /// </summary>
         public long? OwnerId { get; private set; }
 
         /// <summary>
-        /// Состояние в каталоге
+        /// Catalog status
         /// </summary>
         public CatalogStatus Status { get; private set; }
 
-        #endregion Свойства
+        #endregion Properties
 
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Привести название к виду для поиска
+        /// Normalises a name for search
         /// </summary>
-        /// <param name="name">Название</param>
-        /// <returns>Название без лишних пробелов в нижнем регистре</returns>
+        /// <param name="name">Name</param>
+        /// <returns>The name without extra spaces, in lower case</returns>
         public static string Normalize(string name)
         {
             return name.Trim().ToLowerInvariant();
         }
 
         /// <summary>
-        /// Подтвердить чай после проверки: он становится виден всем
+        /// Confirms the tea after a check: everyone can see it from now on
         /// </summary>
         public void Confirm()
         {
             Status = CatalogStatus.Confirmed;
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

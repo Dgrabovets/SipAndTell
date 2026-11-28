@@ -1,19 +1,19 @@
 ﻿namespace SipAndTell.Application.Catalog.Exceptions
 {
     /// <summary>
-    /// Чай не найден или недоступен пользователю
+    /// The tea was not found or is not available to the user
     /// </summary>
     public class TeaNotFoundException : Exception
     {
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать исключение
+        /// Creates the exception
         /// </summary>
-        public TeaNotFoundException() : base("Чай не найден")
+        public TeaNotFoundException() : base("Tea not found")
         {
         }
 
-        #endregion Конструктор
+        #endregion Constructor
     }
 }

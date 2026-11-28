@@ -1,12 +1,12 @@
 ﻿namespace SipAndTell.Application.Bot.Models
 {
     /// <summary>
-    /// То, что нужно боту из обновления Telegram: откуда сообщение и какие файлы в нём
+    /// What the bot needs from a Telegram update: where the message is and which files it carries
     /// </summary>
-    /// <param name="ChatId">Идентификатор чата</param>
-    /// <param name="MessageId">Идентификатор сообщения</param>
-    /// <param name="PhotoFileId">Файл фото или null</param>
-    /// <param name="VoiceFileId">Файл голосового или null</param>
-    /// <param name="VideoFileId">Файл видео или null</param>
+    /// <param name="ChatId">Chat identifier</param>
+    /// <param name="MessageId">Message identifier</param>
+    /// <param name="PhotoFileId">Photo file or null</param>
+    /// <param name="VoiceFileId">Voice file or null</param>
+    /// <param name="VideoFileId">Video file or null</param>
     public record BotUpdate(long ChatId, int MessageId, string? PhotoFileId, string? VoiceFileId, string? VideoFileId);
 }

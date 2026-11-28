@@ -6,14 +6,14 @@ using SipAndTell.Server.Tests.Support;
 namespace SipAndTell.Server.Tests.Evenings
 {
     /// <summary>
-    /// Чтение дневника: только свои чаепития, новые первыми, с лимитом
+    /// Diary reading: own tea sessions only, newest first, with a limit
     /// </summary>
     public class EveningQueryTests
     {
-        #region Методы
+        #region Methods
 
         /// <summary>
-        /// Чужие чаепития в ответ не попадают
+        /// Foreign tea sessions are not in the response
         /// </summary>
         [Fact]
         public async Task List_ReturnsOnlyOwnEvenings()
@@ -32,7 +32,7 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
-        /// Новые чаепития идут первыми, число ограничено
+        /// Newest sessions come first and the number is limited
         /// </summary>
         [Fact]
         public async Task List_NewestFirstAndLimited()
@@ -50,6 +50,6 @@ namespace SipAndTell.Server.Tests.Evenings
             Assert.True(list[0].DrankAt > list[1].DrankAt);
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }

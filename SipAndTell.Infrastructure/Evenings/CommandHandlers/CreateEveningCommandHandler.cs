@@ -10,40 +10,40 @@ using SipAndTell.Application.Evenings.Repositories;
 namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
 {
     /// <summary>
-    /// Обработчик команды добавления чаепития. Чай и чаепитие сохраняются одной транзакцией.
+    /// Handles the command that adds a tea session. The tea and the session are saved in one transaction.
     /// </summary>
     public class CreateEveningCommandHandler : IRequestHandler<CreateEveningCommand, Guid>
     {
-        #region Поля
+        #region Fields
 
         /// <summary>
-        /// Репозиторий чаёв
+        /// Tea repository
         /// </summary>
         private readonly ITeaRepository _teaRepository;
 
         /// <summary>
-        /// Репозиторий чаепитий
+        /// Tea session repository
         /// </summary>
         private readonly IEveningRepository _eveningRepository;
 
-        #endregion Поля
+        #endregion Fields
 
-        #region Конструктор
+        #region Constructor
 
         /// <summary>
-        /// Создать обработчик
+        /// Creates the handler
         /// </summary>
-        /// <param name="teaRepository">Репозиторий чаёв</param>
-        /// <param name="eveningRepository">Репозиторий чаепитий</param>
+        /// <param name="teaRepository">Tea repository</param>
+        /// <param name="eveningRepository">Tea session repository</param>
         public CreateEveningCommandHandler(ITeaRepository teaRepository, IEveningRepository eveningRepository)
         {
             _teaRepository = teaRepository ?? throw new ArgumentNullException(nameof(teaRepository));
             _eveningRepository = eveningRepository ?? throw new ArgumentNullException(nameof(eveningRepository));
         }
 
-        #endregion Конструктор
+        #endregion Constructor
 
-        #region Методы
+        #region Methods
 
         /// <inheritdoc />
         public async Task<Guid> Handle(CreateEveningCommand request, CancellationToken cancellationToken)
@@ -56,7 +56,7 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
         }
 
         /// <summary>
-        /// Взять известный чай или завести новый, который будет виден только автору до проверки
+        /// Takes a known tea or creates a new one, visible only to its author until checked
         /// </summary>
         private async Task<Tea> FindOrCreateTeaAsync(CreateEveningCommand request, CancellationToken cancellationToken)
         {
@@ -67,7 +67,7 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
 
             if (string.IsNullOrWhiteSpace(request.NewTeaName) || request.NewTeaType is null)
             {
-                throw new ArgumentException("Нужен чай: идентификатор или название и тип");
+                throw new ArgumentException("A tea is required: an identifier, or a name and a type");
             }
 
             var existing = await _teaRepository.FindVisibleByNameAsync(request.NewTeaName, request.OwnerId, cancellationToken);
@@ -81,6 +81,6 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
             return created;
         }
 
-        #endregion Методы
+        #endregion Methods
     }
 }
