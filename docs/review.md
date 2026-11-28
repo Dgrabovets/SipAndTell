@@ -85,7 +85,7 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 
 - Check: `python tools/api_check.py` against your server.
 - Decide: VPS, domain, bot name, backup schedule.
-- Note: the Docker image is built by CI only, it has not been run as a container.
+- Note: on 28 November the container ran locally with a throwaway database and passed the end-to-end check. The error about `__EFMigrationsHistory` in the log of the first start is normal. It has not run on a server behind a proxy.
 
 ### 13. Code
 
@@ -101,4 +101,4 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 
 ## Never verified
 
-Real Telegram, a real phone, microphone recording, the bot with real messages, the container, load.
+Real Telegram, a real phone, microphone recording, the camera, the bot with real messages, a deployment, load.
