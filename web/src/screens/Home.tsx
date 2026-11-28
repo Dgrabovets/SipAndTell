@@ -33,7 +33,7 @@ function grouped(cups: Cup[]): [string, Cup[]][] {
 
 /** The app screen: navigation, the diary with the weekly summary, calendar and cards, the other sections and the details sheet. */
 export function Home() {
-  const { cups, status, drafts } = useAppState()
+  const { cups, status, stale, drafts } = useAppState()
   const order = new Map(cups.map((c, i) => [c.id, i]))
   const [tab, setTab] = useState<Tab>('diary')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -86,6 +86,15 @@ export function Home() {
           Проверь связь или открой приложение из бота ещё раз.
           <button className="glass-btn retry" onClick={() => cupStore.retry()}>
             Повторить
+          </button>
+        </div>
+      )}
+
+      {status === 'ready' && stale && (
+        <div className="form-error" role="alert">
+          Не удалось обновить данные.
+          <button className="glass-btn retry" onClick={() => cupStore.refresh()}>
+            Обновить
           </button>
         </div>
       )}

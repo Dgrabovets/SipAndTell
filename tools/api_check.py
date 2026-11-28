@@ -24,7 +24,8 @@ TIMEOUT_SECONDS = 20
 def call(method: str,
          path: str,
          user_id: int | None = None,
-         body: dict | None = None) -> tuple[int, object]:
+         body: dict | None = None,
+         headers: dict | None = None) -> tuple[int, object]:
     """Sends one request to the server
 
     Args:
@@ -32,12 +33,15 @@ def call(method: str,
         path: Path starting with a slash
         user_id: Who sends it, `None` for a request without a signature
         body: JSON body
+        headers: Extra headers
 
     Returns:
         Status code and the parsed answer, `None` when the answer is empty
     """
     request = urllib.request.Request(settings.server_url() + path, method=method, data=None if body is None else json.dumps(body).encode())
     request.add_header("Content-Type", "application/json")
+    for name, value in (headers or {}).items():
+        request.add_header(name, value)
     if user_id is not None:
         # The header must be ASCII, the signed string already is.
         request.add_header("Authorization", "tma " + init_data.sign(user_id, f"User {user_id}", settings.bot_token()))
@@ -116,10 +120,24 @@ def main() -> None:
 
     check("friend can be removed", call("DELETE", f"/api/friends/{FIRST_PERSON_ID}", SECOND_PERSON_ID)[0] == 204)
     check("ratings disappear after removal", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"] == [])
+    check("the old invite no longer works", call("POST", "/api/friends/accept", SECOND_PERSON_ID, {"code": profile["inviteCode"]})[0] == 404)
     check("drafts list is empty", call("GET", "/api/drafts", FIRST_PERSON_ID)[1] == [])
     check("owner deletes a session", call("DELETE", f"/api/evenings/{own[0]['id']}", FIRST_PERSON_ID)[0] == 204)
     check("a session without a score is accepted", call("POST", "/api/evenings", FIRST_PERSON_ID, {**session(tea, 5), "score": None})[0] == 201)
+    zoned = {**session(tea, 6), "drankAt": "2026-01-02T10:00:00+03:00"}
+    check("a time with a zone is accepted", call("POST", "/api/evenings", FIRST_PERSON_ID, zoned)[0] == 201)
+    check("the next page continues the list", call("GET", "/api/evenings?limit=1&offset=1", FIRST_PERSON_ID)[1][0]["drankAt"] == "2026-01-02T07:00:00+00:00")
     check("webhook without the secret is hidden", call("POST", "/bot/update", body={})[0] == 404)
+    if settings.webhook_secret():
+        check_group_chat()
+
+
+def check_group_chat() -> None:
+    """A photo sent to a group is ignored. The server answers before it would call Telegram."""
+    sender = SECOND_PERSON_ID + 1
+    update = {"message": {"chat": {"id": -100, "type": "group"}, "message_id": 1, "from": {"id": sender}, "photo": [{"file_id": "photo"}]}}
+    header = {"X-Telegram-Bot-Api-Secret-Token": settings.webhook_secret()}
+    check("a group chat is ignored", call("POST", "/bot/update", body=update, headers=header)[0] == 200 and call("GET", "/api/drafts", sender)[1] == [])
 # endregion Checks
 
 

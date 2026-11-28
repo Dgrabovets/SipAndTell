@@ -15,6 +15,37 @@ jobs:
           global-json-file: global.json
       - run: dotnet test SipAndTell.slnx --configuration Release
 
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sipandtell
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    # Throwaway values of this job, not secrets.
+    env:
+      Telegram__BotToken: '123456:local-development-token'
+      Telegram__WebhookSecret: ci-only
+      SIPANDTELL_WEBHOOK_SECRET: ci-only
+      Moderation__AdminIds: '100'
+      Database__MigrateOnStartup: 'true'
+      ConnectionStrings__Default: Host=127.0.0.1;Database=sipandtell;Username=postgres;Password=ci-only
+      ASPNETCORE_URLS: http://127.0.0.1:5199
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build SipAndTell.Server --configuration Release
+      - name: End-to-end check on PostgreSQL
+        run: |
+          dotnet run --project SipAndTell.Server --configuration Release --no-build --no-launch-profile > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5199/api/me && break; sleep 1; done
+          python3 tools/api_check.py || { cat server.log; exit 1; }
+
   web:
     runs-on: ubuntu-latest
     defaults:

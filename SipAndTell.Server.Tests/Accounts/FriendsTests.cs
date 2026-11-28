@@ -84,8 +84,46 @@ namespace SipAndTell.Server.Tests.Accounts
             var rating = Assert.Single(Assert.Single(await query.ListAsync(2, 10)).Friends);
             Assert.Equal(("Аня", 6), (rating.Name, rating.Score));
 
-            await new RemoveFriendCommandHandler(new FriendshipRepository(context)).Handle(new RemoveFriendCommand(1, 2), default);
+            await new RemoveFriendCommandHandler(new FriendshipRepository(context), new UserRepository(context)).Handle(new RemoveFriendCommand(1, 2), default);
             Assert.Empty(Assert.Single(await query.ListAsync(2, 10)).Friends);
+        }
+
+        /// <summary>
+        /// After removal the old invite link no longer works
+        /// </summary>
+        [Fact]
+        public async Task Remove_ReplacesInviteCodes()
+        {
+            var (context, inviter) = await WithInviterAsync();
+            var oldCode = inviter.InviteCode;
+            await Accept(context).Handle(new AcceptInviteCommand(2, "Макс", oldCode), default);
+
+            await new RemoveFriendCommandHandler(new FriendshipRepository(context), new UserRepository(context)).Handle(new RemoveFriendCommand(1, 2), default);
+
+            await Assert.ThrowsAsync<InviteNotFoundException>(() => Accept(context).Handle(new AcceptInviteCommand(2, "Макс", oldCode), default));
+            Assert.Empty(context.Friendships);
+        }
+
+        /// <summary>
+        /// An unrated session does not hide the friend's earlier score, the effects come from the latest session
+        /// </summary>
+        [Fact]
+        public async Task Ratings_KeepTheLastGivenScore()
+        {
+            var (context, inviter) = await WithInviterAsync();
+            var tea = new Tea("Сенча", TeaType.Green, null, CatalogStatus.Confirmed);
+            context.Teas.Add(tea);
+            var now = DateTimeOffset.UtcNow;
+            context.Evenings.AddRange(
+                Samples.MakeEvening(1, tea.Id, now.AddDays(-1), score: 8),
+                Samples.MakeEvening(1, tea.Id, now, score: null),
+                Samples.MakeEvening(2, tea.Id, now, score: 5));
+            await context.SaveChangesAsync();
+            await Accept(context).Handle(new AcceptInviteCommand(2, "Макс", inviter.InviteCode), default);
+
+            var rating = Assert.Single(Assert.Single(await new EveningQuery(context).ListAsync(2, 10)).Friends);
+
+            Assert.Equal(8, rating.Score);
         }
 
         #endregion Methods

@@ -48,6 +48,20 @@ namespace SipAndTell.Server.Tests.Evenings
 
             Assert.Equal(2, list.Count);
             Assert.True(list[0].DrankAt > list[1].DrankAt);
+            Assert.True(Assert.Single(await new EveningQuery(context).ListAsync(1, 2, offset: 2)).DrankAt < list[1].DrankAt);
+        }
+
+        /// <summary>
+        /// A time with a zone is stored as the same moment in UTC, PostgreSQL accepts nothing else
+        /// </summary>
+        [Fact]
+        public void Evening_KeepsTimeInUtc()
+        {
+            var drankAt = new DateTimeOffset(2026, 11, 28, 10, 0, 0, TimeSpan.FromHours(3));
+
+            var evening = Samples.MakeEvening(1, Guid.NewGuid(), drankAt);
+
+            Assert.Equal((TimeSpan.Zero, drankAt), (evening.DrankAt.Offset, evening.DrankAt));
         }
 
         #endregion Methods

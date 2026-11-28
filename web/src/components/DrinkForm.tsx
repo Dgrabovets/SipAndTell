@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { TYPE_FROM_SERVER, lower, request, serverMode, type DraftDto } from '../data/api'
-import { EFFECT_LABELS, TEA_COLOR, type Cup, type Daytime, type Place, type TeaType } from '../data/cups'
+import { EFFECT_LABELS, PLACE_LABELS, TEA_COLOR, TIME_LABELS, type Cup, type Daytime, type Place, type TeaType } from '../data/cups'
 import type { DrinkRequest } from '../data/drinkStore'
 import { AXES } from '../data/moods'
 import { cupStore } from '../data/store'
@@ -11,8 +11,8 @@ import { Icon } from './Icon'
 import { MoodBlock } from './mood/MoodBlock'
 
 const TEA_TYPES = Object.keys(TEA_COLOR) as TeaType[]
-const PLACES: [Place, string][] = [['home', 'Дома'], ['work', 'На работе'], ['friends', 'С друзьями'], ['road', 'В дороге']]
-const TIMES: [Daytime, string][] = [['morning', 'Утро'], ['day', 'День'], ['evening', 'Вечер']]
+const PLACES = Object.entries(PLACE_LABELS) as [Place, string][]
+const TIMES = Object.entries(TIME_LABELS) as [Daytime, string][]
 
 /** Four strength steps for moods and effects: none, a little, noticeable, strong. */
 const LEVELS = [0, 0.35, 0.65, 0.95]
@@ -69,6 +69,8 @@ const RECORD_MS = 2400
 /** Longest voice story: the recording stops by itself. */
 const MAX_RECORD_MS = 90_000
 const THINK_MS = 1300
+/** The server accepts files up to 15 MB, the margin is for the upload wrapper. */
+const MAX_FILE_BYTES = 14_900_000
 
 const CAPTURE: { id: Source; label: string; icon: string }[] = [
   { id: 'photo', label: 'Фото чая', icon: 'camera' },
@@ -128,10 +130,17 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const [error, setError] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const recorder = useRef<MediaRecorder>(undefined)
+  /** Waiting for the microphone: further taps are ignored. */
+  const starting = useRef(false)
+  const closed = useRef(false)
+  /** Fields changed by hand since the capture began: the AI answer leaves them alone. */
+  const touched = useRef(new Set<string>())
   const filled = ai.size > 0
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    closed.current = false
+    return () => {
+      closed.current = true
       clearTimeout(timer.current)
       // Closing the form must release the microphone.
       if (recorder.current?.state === 'recording') {
@@ -139,11 +148,11 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
         recorder.current.stream.getTracks().forEach((track) => track.stop())
         recorder.current.stop()
       }
-    },
-    [],
-  )
+    }
+  }, [])
 
   const edit = (patch: Partial<Draft>) => {
+    Object.keys(patch).forEach((key) => touched.current.add(key))
     setDraft((d) => ({ ...d, ...patch }))
     // A field corrected by hand no longer counts as filled by the AI.
     setAi((s) => {
@@ -159,6 +168,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       delete patch.name
       delete patch.type
     }
+    for (const key of touched.current) delete patch[key as keyof Draft]
     setDraft((d) => ({ ...d, ...patch }))
     setAi((s) => new Set([...s, ...(Object.keys(patch) as (keyof Draft)[])]))
   }
@@ -185,8 +195,16 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       .finally(() => setPhase('idle'))
   }
 
-  const pickFile = (from: Source, file: File | undefined) => {
+  const pickFile = (from: Source, input: HTMLInputElement) => {
+    const file = input.files?.[0]
+    // Cleared so the same file can be picked again after a failure.
+    input.value = ''
     if (!file) return
+    if (serverMode() && file.size > MAX_FILE_BYTES) {
+      setError('Файл больше 15 МБ. Выбери другой или сними видео короче.')
+      return
+    }
+    touched.current.clear()
     setPreview(from === 'photo' ? URL.createObjectURL(file) : null)
     analyse(from, file)
   }
@@ -198,8 +216,16 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       if (recorder.current?.state === 'recording') recorder.current.stop()
       return
     }
+    if (starting.current) return
+    starting.current = true
+    touched.current.clear()
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      // The form was closed while the permission question was open.
+      if (closed.current) {
+        stream.getTracks().forEach((track) => track.stop())
+        return
+      }
       const media = new MediaRecorder(stream)
       const chunks: Blob[] = []
       media.ondataavailable = (e) => chunks.push(e.data)
@@ -213,6 +239,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       setPhase('recording')
       timer.current = setTimeout(() => media.stop(), MAX_RECORD_MS)
     } catch {
+      if (closed.current) return
       recorder.current = undefined
       if (serverMode()) {
         setError('Нет доступа к микрофону.')
@@ -220,6 +247,8 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       }
       setPhase('recording')
       timer.current = setTimeout(() => analyse('voice'), RECORD_MS)
+    } finally {
+      starting.current = false
     }
   }
 
@@ -260,7 +289,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
           </motion.button>
         ) : (
           <motion.label key={c.id} className="cap-btn" whileTap={{ scale: 0.94 }}>
-            <input type="file" hidden accept={c.id === 'photo' ? 'image/*' : 'video/*'} capture={c.id === 'photo' ? 'environment' : undefined} disabled={phase !== 'idle'} onChange={(e) => pickFile(c.id, e.target.files?.[0])} />
+            <input type="file" hidden accept={c.id === 'photo' ? 'image/*' : 'video/*'} capture={c.id === 'photo' ? 'environment' : undefined} disabled={phase !== 'idle'} onChange={(e) => pickFile(c.id, e.target)} />
             <Icon name={c.icon} />
             <span>{c.label}</span>
           </motion.label>
@@ -364,7 +393,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
           {error}
         </p>
       )}
-      <motion.button className="save-btn" whileTap={{ scale: 0.97 }} disabled={!draft.name.trim() || !draft.type || saving} onClick={save}>
+      <motion.button className="save-btn" whileTap={{ scale: 0.97 }} disabled={!draft.name.trim() || !draft.type || saving || phase !== 'idle'} onClick={save}>
         {saving ? 'Сохраняю' : target ? 'Сохранить правку' : 'Сохранить'}
       </motion.button>
     </div>

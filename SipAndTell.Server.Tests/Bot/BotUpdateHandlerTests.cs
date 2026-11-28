@@ -1,4 +1,5 @@
-﻿using SipAndTell.Application.Bot.Models;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using SipAndTell.Application.Bot.Models;
 using SipAndTell.Application.Bot.Services;
 using SipAndTell.Infrastructure.Ai;
 using SipAndTell.Infrastructure.Drafts.Repositories;
@@ -15,7 +16,7 @@ namespace SipAndTell.Server.Tests.Bot
 
         private readonly SipAndTell.Infrastructure.SipAndTellContext _context = TestContext.Create();
 
-        private BotUpdateHandler Handler(SipAndTell.Application.Ai.Services.IAiDraftService ai, FakeBot bot) => new(ai, bot, new DraftRepository(_context), TimeProvider.System);
+        private BotUpdateHandler Handler(SipAndTell.Application.Ai.Services.IAiDraftService ai, FakeBot bot) => new(ai, bot, new DraftRepository(_context), TimeProvider.System, NullLogger<BotUpdateHandler>.Instance);
 
         /// <summary>
         /// The draft is stored for the sender, and nothing is stored when analysis fails

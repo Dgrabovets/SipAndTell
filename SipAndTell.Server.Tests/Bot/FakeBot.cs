@@ -10,6 +10,11 @@ namespace SipAndTell.Server.Tests.Bot
         #region Properties
 
         /// <summary>
+        /// Makes every sent text fail, as when Telegram is unavailable
+        /// </summary>
+        public bool FailSend { get; init; }
+
+        /// <summary>
         /// Sent texts
         /// </summary>
         public List<string> Sent { get; } = [];
@@ -35,7 +40,7 @@ namespace SipAndTell.Server.Tests.Bot
         public Task SendTextAsync(long chatId, string text, CancellationToken cancellationToken = default)
         {
             Sent.Add(text);
-            return Task.CompletedTask;
+            return FailSend ? Task.FromException(new HttpRequestException("Telegram is unavailable")) : Task.CompletedTask;
         }
 
         /// <inheritdoc />

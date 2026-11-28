@@ -28,7 +28,7 @@ namespace SipAndTell.Application.Accounts.Models.Entities
         {
             Id = id;
             FirstName = firstName ?? string.Empty;
-            InviteCode = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8));
+            InviteCode = NewInviteCode();
         }
 
         #endregion Constructor
@@ -62,6 +62,19 @@ namespace SipAndTell.Application.Accounts.Models.Entities
         {
             FirstName = firstName ?? string.Empty;
         }
+
+        /// <summary>
+        /// Replaces the invite code, so links sent before stop working
+        /// </summary>
+        public void RotateInviteCode()
+        {
+            InviteCode = NewInviteCode();
+        }
+
+        /// <summary>
+        /// A random code of 16 characters
+        /// </summary>
+        private static string NewInviteCode() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8));
 
         #endregion Methods
     }

@@ -38,6 +38,16 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   return (text ? JSON.parse(text) : undefined) as T
 }
 
+/** Reads a whole list: the server limits one answer to `size` items. */
+export async function requestAll<T>(path: string, size: number): Promise<T[]> {
+  const all: T[] = []
+  for (;;) {
+    const page = await request<T[]>('GET', `${path}?limit=${size}&offset=${all.length}`)
+    all.push(...page)
+    if (page.length < size) return all
+  }
+}
+
 export type ServerTeaType = 'Oolong' | 'Green' | 'Puer' | 'Black' | 'White'
 
 export const TYPE_FROM_SERVER: Record<ServerTeaType, TeaType> = { Oolong: 'Улун', Green: 'Зелёный', Puer: 'Пуэр', Black: 'Чёрный', White: 'Белый' }
@@ -103,7 +113,8 @@ export const upperFirst = (value: string) => value.charAt(0).toUpperCase() + val
 
 /** A tea session from the server in the shape the screens use. Friends with the same first name get a number. */
 export function toCup(dto: EveningDto): Cup {
-  const seen = new Map<string, number>()
+  // "Ты" is the user's own key in the effects, a friend with that name is numbered.
+  const seen = new Map<string, number>([['Ты', 1]])
   const friends = dto.friends.map((f) => {
     const count = (seen.get(f.name) ?? 0) + 1
     seen.set(f.name, count)

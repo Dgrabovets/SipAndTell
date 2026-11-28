@@ -40,11 +40,12 @@ namespace SipAndTell.Server.Controllers
         /// </summary>
         /// <param name="text">Part of the name</param>
         /// <param name="limit">Maximum number to return</param>
+        /// <param name="offset">How many to skip, for the next page</param>
         /// <param name="cancellationToken">Cancellation token</param>
         [HttpGet]
-        public async Task<IActionResult> Search([FromQuery] string? text, [FromQuery] int limit = 50, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> Search([FromQuery] string? text, [FromQuery] int limit = 50, [FromQuery] int offset = 0, CancellationToken cancellationToken = default)
         {
-            return Ok(await _query.SearchAsync(HttpContext.GetTelegramUser().Id, text, limit, cancellationToken));
+            return Ok(await _query.SearchAsync(HttpContext.GetTelegramUser().Id, text, limit, offset, cancellationToken));
         }
 
         #endregion Methods

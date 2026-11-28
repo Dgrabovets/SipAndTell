@@ -1,4 +1,5 @@
-﻿using SipAndTell.Application.Ai.Models;
+﻿using Microsoft.Extensions.Logging;
+using SipAndTell.Application.Ai.Models;
 using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Bot.Models;
 using SipAndTell.Application.Drafts.Models.Entities;
@@ -9,6 +10,7 @@ namespace SipAndTell.Application.Bot.Services
     /// <summary>
     /// Handles photos, videos and voice messages sent to the bot: AI analysis, a reply in the chat, removal of the sent message.
     /// The message is removed from the chat only after a successful analysis, so it can be sent again after a failure.
+    /// Failures are logged and not thrown: an error answer would make Telegram send the same update again.
     /// </summary>
     public class BotUpdateHandler
     {
@@ -18,6 +20,11 @@ namespace SipAndTell.Application.Bot.Services
         /// Answer to the /start command
         /// </summary>
         private const string Welcome = "Это чайный дневник. Пришли сюда фото чая или расскажи о нём голосом, я соберу черновик.";
+
+        /// <summary>
+        /// Answer when no draft was made. Telegram does not let bots download files over 20 MB.
+        /// </summary>
+        private const string Failure = "Не получилось разобрать, попробуй отправить ещё раз. Файлы больше 20 МБ бот не принимает.";
 
         #endregion Constants
 
@@ -43,6 +50,11 @@ namespace SipAndTell.Application.Bot.Services
         /// </summary>
         private readonly TimeProvider _time;
 
+        /// <summary>
+        /// Log of failures
+        /// </summary>
+        private readonly ILogger<BotUpdateHandler> _logger;
+
         #endregion Fields
 
         #region Constructor
@@ -54,12 +66,14 @@ namespace SipAndTell.Application.Bot.Services
         /// <param name="bot">Bot actions in Telegram</param>
         /// <param name="drafts">Draft repository</param>
         /// <param name="time">Time source</param>
-        public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot, IDraftRepository drafts, TimeProvider time)
+        /// <param name="logger">Log of failures</param>
+        public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot, IDraftRepository drafts, TimeProvider time, ILogger<BotUpdateHandler> logger)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
             _bot = bot ?? throw new ArgumentNullException(nameof(bot));
             _drafts = drafts ?? throw new ArgumentNullException(nameof(drafts));
             _time = time ?? throw new ArgumentNullException(nameof(time));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         #endregion Constructor
@@ -79,15 +93,16 @@ namespace SipAndTell.Application.Bot.Services
             {
                 if (update.Text?.StartsWith("/start", StringComparison.Ordinal) == true)
                 {
-                    await _bot.SendAppButtonAsync(update.ChatId, Welcome, cancellationToken);
+                    await TryAsync(() => _bot.SendAppButtonAsync(update.ChatId, Welcome, cancellationToken), cancellationToken);
                 }
 
                 return;
             }
 
+            // shortcut: the analysis runs inside the webhook request, move it to a queue that skips repeated updates when a real AI model is connected
+            DraftResult draft;
             try
             {
-                DraftResult draft;
                 if (photo is not null)
                 {
                     await using var stream = await _bot.DownloadAsync(photo, cancellationToken);
@@ -102,12 +117,31 @@ namespace SipAndTell.Application.Bot.Services
                 // The draft is saved before the original message is removed, so nothing is lost on a failure.
                 _drafts.Add(new Draft(update.UserId, draft, _time.GetUtcNow()));
                 await _drafts.UnitOfWork.SaveEntitiesAsync(cancellationToken);
-                await _bot.SendTextAsync(update.ChatId, Describe(draft), cancellationToken);
-                await _bot.DeleteMessageAsync(update.ChatId, update.MessageId, cancellationToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
             {
-                await _bot.SendTextAsync(update.ChatId, "Не получилось разобрать, попробуй отправить ещё раз.", cancellationToken);
+                _logger.LogError(ex, "A file sent to the bot did not become a draft");
+                await TryAsync(() => _bot.SendTextAsync(update.ChatId, Failure, cancellationToken), cancellationToken);
+                return;
+            }
+
+            // The draft is already saved: a failed reply or removal must not ask the person to send the file again.
+            await TryAsync(() => _bot.SendTextAsync(update.ChatId, Describe(draft), cancellationToken), cancellationToken);
+            await TryAsync(() => _bot.DeleteMessageAsync(update.ChatId, update.MessageId, cancellationToken), cancellationToken);
+        }
+
+        /// <summary>
+        /// Runs a Telegram action and only logs its failure
+        /// </summary>
+        private async Task TryAsync(Func<Task> action, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await action();
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "A Telegram call failed");
             }
         }
 

@@ -1,17 +1,14 @@
 import { motion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
 import { MoodBlock } from '../components/mood/MoodBlock'
-import { TEA_CHART, TEA_COLOR, type Cup, type Daytime, type Place, type TeaType } from '../data/cups'
+import { PLACE_LABELS, TEA_CHART, TEA_COLOR, TIME_LABELS, type Cup, type TeaType } from '../data/cups'
 import { dayKey } from '../data/days'
+import { mean, oneDecimal } from '../data/format'
 import { useCups } from '../data/store'
 
 const DAYS = 14
-const oneDecimal = (n: number) => n.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / (list.length || 1)
 const scoresOf = (list: Cup[]) => list.flatMap((c) => (c.score === null ? [] : [c.score]))
 
-const PLACES: Record<Place, string> = { home: 'Дома', work: 'На работе', friends: 'С друзьями', road: 'В дороге' }
-const TIMES: Record<Daytime, string> = { morning: 'Утро', day: 'День', evening: 'Вечер' }
 const SHARE_COLORS = ['#f2a33a', '#b78cf5', '#7ed957', '#ff5a8a']
 
 /** Share bar: segments by the number of sessions, labels with percentages below. */
@@ -61,12 +58,12 @@ export function StatsScreen() {
     return { type, count: list.length, avg: mean(scoresOf(list)) }
   })
 
-  const meanMood = cups[0].mood.map((_, i) => mean(cups.map((c) => c.mood[i])))
+  const meanMood = cups[0].mood.map((_, i) => mean(cups.map((c) => c.mood[i])) ?? 0)
   const count = <K extends string>(pick: (c: Cup) => K, labels: Record<K, string>) => (Object.keys(labels) as K[]).map((k) => ({ label: labels[k], count: cups.filter((c) => pick(c) === k).length })).filter((i) => i.count > 0)
 
   const withFriends = cups.filter((c) => c.friends.length > 0 && c.score !== null)
-  const mine = mean(scoresOf(withFriends))
-  const theirs = mean(withFriends.flatMap((c) => c.friends.map((f) => f.score)))
+  const mine = mean(scoresOf(withFriends)) ?? 0
+  const theirs = mean(withFriends.flatMap((c) => c.friends.map((f) => f.score))) ?? 0
   const diff = mine - theirs
 
   return (
@@ -98,7 +95,7 @@ export function StatsScreen() {
               {type} <small>{n}</small>
             </span>
             <span className="eff-track">
-              <motion.i style={{ '--c': TEA_CHART[type as TeaType] ?? TEA_COLOR[type as TeaType] } as CSSProperties} initial={{ width: 0 }} animate={{ width: `${avg * 10}%` }} transition={{ type: 'spring', stiffness: 120, damping: 16, delay: k * 0.06 }} />
+              <motion.i style={{ '--c': TEA_CHART[type as TeaType] ?? TEA_COLOR[type as TeaType] } as CSSProperties} initial={{ width: 0 }} animate={{ width: `${(avg ?? 0) * 10}%` }} transition={{ type: 'spring', stiffness: 120, damping: 16, delay: k * 0.06 }} />
             </span>
             <b>{oneDecimal(avg)}</b>
           </div>
@@ -114,9 +111,9 @@ export function StatsScreen() {
 
       <section className="stat-card">
         <h3 className="block-title">Когда</h3>
-        <Share items={count((c) => c.time, TIMES)} />
+        <Share items={count((c) => c.time, TIME_LABELS)} />
         <h3 className="block-title second">Где</h3>
-        <Share items={count((c) => c.place, PLACES)} />
+        <Share items={count((c) => c.place, PLACE_LABELS)} />
       </section>
 
       {withFriends.length > 0 && (

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import type { Cup, Daytime, Place } from '../data/cups'
+import { PLACE_LABELS, TIME_LABELS, type Cup } from '../data/cups'
 import { AboutTea } from './AboutTea'
 import { Actions } from './Actions'
 import { EffectTab } from './Effects'
@@ -9,8 +9,6 @@ import { Icon } from './Icon'
 import { MoodBlock } from './mood/MoodBlock'
 import { Smooth } from './Smooth'
 
-const PLACE: Record<Place, string> = { home: 'Дома', work: 'На работе', friends: 'С друзьями', road: 'В дороге' }
-const TIME: Record<Daytime, string> = { morning: 'Утро', day: 'День', evening: 'Вечер' }
 
 export interface CupActions {
   onAgain: () => void
@@ -30,8 +28,8 @@ function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
   const [full, setFull] = useState(false)
   const long = cup.review.length > REVIEW_PREVIEW
   const circumstances = [
-    { icon: cup.place, label: PLACE[cup.place] },
-    { icon: cup.time, label: TIME[cup.time] },
+    { icon: cup.place, label: PLACE_LABELS[cup.place] },
+    { icon: cup.time, label: TIME_LABELS[cup.time] },
   ]
 
   return (

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { webApp } from '../telegram'
-import { NO_ABOUT, TYPE_TO_SERVER, request, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
+import { NO_ABOUT, TYPE_TO_SERVER, request, requestAll, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
 import { CUPS as SEED, type Cup, type Daytime, type Place, type TeaType } from './cups'
 
 const KEY = 'sipandtell.cups.v2'
@@ -20,6 +20,8 @@ export interface CupFields {
 export interface State {
   cups: Cup[]
   status: 'loading' | 'ready' | 'error'
+  /** The last refresh failed: the data on the screen is from before. */
+  stale: boolean
   /** Only in server mode. */
   profile: ProfileDto | null
   friends: FriendDto[]
@@ -43,7 +45,7 @@ function loadLocal(): Cup[] {
 
 const byNewest = (a: Cup, b: Cup) => +b.date - +a.date || b.id.localeCompare(a.id, 'en', { numeric: true })
 
-const EMPTY: State = { cups: [], status: 'loading', profile: null, friends: [], drafts: [], catalog: [], pending: [] }
+const EMPTY: State = { cups: [], status: 'loading', stale: false, profile: null, friends: [], drafts: [], catalog: [], pending: [] }
 let state: State = serverMode() ? EMPTY : { ...EMPTY, status: 'ready', cups: loadLocal() }
 const listeners = new Set<() => void>()
 
@@ -62,21 +64,26 @@ function setLocal(cups: Cup[]) {
   set({ cups: sorted })
 }
 
+/** Number of the newest reload: an older answer that arrives late is dropped. */
+let latest = 0
+
 /** Reads everything the screens need from the server. */
 async function reload() {
+  const turn = ++latest
   try {
     // The profile goes first: it creates the user, which the other requests rely on.
     const profile = await request<ProfileDto>('GET', '/api/me')
     const [evenings, friends, drafts, catalog, pending] = await Promise.all([
-      request<EveningDto[]>('GET', '/api/evenings?limit=200'),
+      requestAll<EveningDto>('/api/evenings', 200),
       request<FriendDto[]>('GET', '/api/friends'),
       request<DraftDto[]>('GET', '/api/drafts'),
-      request<TeaDto[]>('GET', '/api/catalog?limit=100'),
+      requestAll<TeaDto>('/api/catalog', 100),
       profile.isAdmin ? request<TeaDto[]>('GET', '/api/moderation/teas') : Promise.resolve([]),
     ])
-    set({ status: 'ready', profile, cups: evenings.map(toCup).sort(byNewest), friends, drafts, catalog, pending })
+    if (turn === latest) set({ status: 'ready', stale: false, profile, cups: evenings.map(toCup).sort(byNewest), friends, drafts, catalog, pending })
   } catch {
-    set({ status: 'error' })
+    // Data already on the screen stays there: only the first load shows the error screen.
+    if (turn === latest) set(state.status === 'ready' ? { stale: true } : { status: 'error' })
   }
 }
 
@@ -149,6 +156,8 @@ export const cupStore = {
     set({ status: 'loading' })
     return reload()
   },
+  /** Reads the data again without hiding what is on the screen. */
+  refresh: reload,
 }
 
 const subscribe = (l: () => void) => {
@@ -156,5 +165,6 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l)
 }
 
-export const useAppState = () => useSyncExternalStore(subscribe, () => state)
+export const appState = () => state
+export const useAppState = () => useSyncExternalStore(subscribe, appState)
 export const useCups = () => useAppState().cups
