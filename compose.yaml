@@ -4,6 +4,10 @@ services:
   db:
     image: postgres:16
     restart: unless-stopped
+    logging: &logging
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       POSTGRES_DB: sipandtell
       POSTGRES_USER: sipandtell
@@ -21,6 +25,7 @@ services:
       args:
         VITE_BOT_USERNAME: ${SIPANDTELL_BOT_USERNAME:-}
     restart: unless-stopped
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
