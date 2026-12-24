@@ -29,7 +29,7 @@ services:
       Telegram__BotToken: ${SIPANDTELL_BOT_TOKEN:?set SIPANDTELL_BOT_TOKEN in .env}
       Telegram__WebhookSecret: ${SIPANDTELL_WEBHOOK_SECRET:-}
       Telegram__AppUrl: ${SIPANDTELL_PUBLIC_URL:-}
-      Moderation__AdminIds: ${SIPANDTELL_ADMIN_IDS:-}
+      Moderation__AdminIds: ${SIPANDTELL_ADMIN_IDS:?set SIPANDTELL_ADMIN_IDS in .env, without an administrator nobody can be invited}
       Database__MigrateOnStartup: "true"
     ports:
       - "127.0.0.1:8080:8080"

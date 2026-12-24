@@ -5,9 +5,8 @@ import { EFFECT_LABELS, PLACE_LABELS, TEA_COLOR, TIME_LABELS, type Cup, type Day
 import type { DrinkRequest } from '../data/drinkStore'
 import { AXES } from '../data/moods'
 import { photoSide, shrink, type PhotoChanges, type PhotoKind } from '../data/photos'
-import { cupStore } from '../data/store'
+import { cupStore, useAiSimulated } from '../data/store'
 import { chime, haptics } from '../feedback'
-import { useVariants } from '../variants/useVariants'
 import { Icon } from './Icon'
 import { MoodBlock } from './mood/MoodBlock'
 import { PhotoField } from './PhotoField'
@@ -81,10 +80,11 @@ const CAPTURE: { id: Source; label: string; icon: string }[] = [
 ]
 
 function AiMark({ on }: { on: boolean }) {
+  const simulated = useAiSimulated()
   return on ? (
-    <span className="ai-mark" title="Заполнил ИИ, можно поправить">
+    <span className="ai-mark" title={simulated ? 'Подставлен пример, замени на своё' : 'Заполнил ИИ, можно поправить'}>
       <Icon name="spark" />
-      ИИ
+      {simulated ? 'Пример' : 'ИИ'}
     </span>
   ) : null
 }
@@ -121,8 +121,7 @@ interface Props {
 
 /** The "I drank" form: a photo, a video or a story fill the fields, the person corrects them. */
 export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
-  const { variants } = useVariants()
-  const style = variants.capture
+  const simulated = useAiSimulated()
   const [draft, setDraft] = useState<Draft>(() => (target ? draftOf(target) : { ...EMPTY, ...seed, ...(botDraft && aiFields(botDraft)) }))
   const [ai, setAi] = useState<Set<keyof Draft>>(() => new Set(botDraft ? (Object.keys(aiFields(botDraft)) as (keyof Draft)[]) : []))
   const [phase, setPhase] = useState<'idle' | 'recording' | 'thinking'>('idle')
@@ -139,7 +138,6 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const closed = useRef(false)
   /** Fields changed by hand since the capture began: the AI answer leaves them alone. */
   const touched = useRef(new Set<string>())
-  const filled = ai.size > 0
 
   useEffect(() => {
     closed.current = false
@@ -290,7 +288,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   }
 
   const capture = (
-    <div className="cap" data-style={style} data-filled={filled} role="group" aria-label="Заполнить по фото, видео или рассказу">
+    <div className="cap" role="group" aria-label="Заполнить по фото, видео или рассказу">
       {CAPTURE.map((c) =>
         c.id === 'voice' ? (
           <motion.button key={c.id} className={phase === 'recording' ? 'cap-btn cap-voice rec' : 'cap-btn cap-voice'} whileTap={{ scale: 0.94 }} onClick={record} disabled={phase === 'thinking'}>
@@ -311,7 +309,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   return (
     <div className="drink-form">
       <h2 className="sheet-title">{target ? 'Правка чаепития' : 'Что ты пил?'}</h2>
-      {style !== 'dock' && capture}
+      {simulated && <p className="hint-line">ИИ ещё не подключён: фото, видео и голос подставят пример, а не твой чай.</p>}
 
       <AnimatePresence>
         {phase !== 'idle' && (
@@ -351,6 +349,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
             </button>
           ))}
         </div>
+        {draft.score !== null && <p className="hint-line">Нажми на оценку ещё раз, чтобы убрать.</p>}
       </section>
 
       <section className="field">
@@ -400,7 +399,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
         <textarea className="text-input" rows={3} placeholder="Своими словами" aria-label="Отзыв" maxLength={4000} value={draft.review} onChange={(e) => edit({ review: e.target.value })} />
       </section>
 
-      {style === 'dock' && capture}
+      {capture}
 
       {error && (
         <p className="form-error" role="alert">

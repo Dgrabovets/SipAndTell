@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using SipAndTell.Application.Ai.Models;
 using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Drafts.Commands;
 using SipAndTell.Application.Drafts.Exceptions;
@@ -32,6 +33,11 @@ namespace SipAndTell.Server.Controllers
         private readonly IAiDraftService _ai;
 
         /// <summary>
+        /// How many files a person may send
+        /// </summary>
+        private readonly IAiQuota _quota;
+
+        /// <summary>
         /// Command mediator
         /// </summary>
         private readonly IMediator _mediator;
@@ -49,11 +55,13 @@ namespace SipAndTell.Server.Controllers
         /// Creates the controller
         /// </summary>
         /// <param name="ai">Photo and story analysis</param>
+        /// <param name="quota">How many files a person may send</param>
         /// <param name="mediator">Command mediator</param>
         /// <param name="query">Draft reading</param>
-        public DraftsController(IAiDraftService ai, IMediator mediator, IDraftQuery query)
+        public DraftsController(IAiDraftService ai, IAiQuota quota, IMediator mediator, IDraftQuery query)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
+            _quota = quota ?? throw new ArgumentNullException(nameof(quota));
             _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _query = query ?? throw new ArgumentNullException(nameof(query));
         }
@@ -100,8 +108,7 @@ namespace SipAndTell.Server.Controllers
         [RequestSizeLimit(MaxFileBytes)]
         public async Task<IActionResult> Photo(IFormFile file, CancellationToken cancellationToken = default)
         {
-            await using var stream = file.OpenReadStream();
-            return Ok(await _ai.FromPhotoAsync(stream, cancellationToken));
+            return await AnalyseAsync(file, _ai.FromPhotoAsync, cancellationToken);
         }
 
         /// <summary>
@@ -113,8 +120,21 @@ namespace SipAndTell.Server.Controllers
         [RequestSizeLimit(MaxFileBytes)]
         public async Task<IActionResult> Voice(IFormFile file, CancellationToken cancellationToken = default)
         {
+            return await AnalyseAsync(file, _ai.FromVoiceAsync, cancellationToken);
+        }
+
+        /// <summary>
+        /// Analyses a file unless the person's quota is used up
+        /// </summary>
+        private async Task<IActionResult> AnalyseAsync(IFormFile file, Func<Stream, CancellationToken, Task<DraftResult>> analyse, CancellationToken cancellationToken)
+        {
+            if (!_quota.TryTake(HttpContext.GetTelegramUser().Id))
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests);
+            }
+
             await using var stream = file.OpenReadStream();
-            return Ok(await _ai.FromVoiceAsync(stream, cancellationToken));
+            return Ok(await analyse(stream, cancellationToken));
         }
 
         #endregion Methods

@@ -1,34 +1,11 @@
 import { motion } from 'motion/react'
 import type { CSSProperties } from 'react'
-import { TEA_COLOR, type Cup, type TeaType } from '../data/cups'
+import type { Cup } from '../data/cups'
 import { progressOf } from '../data/progress'
-import { useVariants } from '../variants/useVariants'
 
-const TYPES = Object.keys(TEA_COLOR) as TeaType[]
-
-/** Progress in two variants: a level by the number of different teas, or a collection of tea types. */
+/** Progress: a level by the number of different teas and the way to the next one. */
 export function ProgressCard({ cups }: { cups: Cup[] }) {
-  const { variants } = useVariants()
   const p = progressOf(cups)
-
-  if (variants.progress === 'types') {
-    return (
-      <section className="stat-card" aria-label="Прогресс">
-        <h3 className="block-title">Коллекция видов</h3>
-        <ul className="progress-types">
-          {TYPES.map((type) => (
-            <li key={type} className={p.types.has(type) ? 'chip tinted' : 'chip untried'} style={{ '--tint': TEA_COLOR[type] } as CSSProperties}>
-              {type}
-              {!p.types.has(type) && <span className="sr-only">, ещё не пробовал</span>}
-            </li>
-          ))}
-        </ul>
-        <p className="hint-line">
-          Видов: {p.types.size} из {TYPES.length}. Разных чаёв: {p.teas}.
-        </p>
-      </section>
-    )
-  }
 
   return (
     <section className="stat-card" aria-label="Прогресс">

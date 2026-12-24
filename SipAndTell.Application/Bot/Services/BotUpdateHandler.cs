@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using SipAndTell.Application.Accounts.Services;
 using SipAndTell.Application.Ai.Models;
 using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Bot.Models;
@@ -39,6 +40,16 @@ namespace SipAndTell.Application.Bot.Services
         private readonly IAiDraftService _ai;
 
         /// <summary>
+        /// Who is let in
+        /// </summary>
+        private readonly IAccessPolicy _access;
+
+        /// <summary>
+        /// How many files a person may send
+        /// </summary>
+        private readonly IAiQuota _quota;
+
+        /// <summary>
         /// Bot actions in Telegram
         /// </summary>
         private readonly IBotMessenger _bot;
@@ -71,14 +82,18 @@ namespace SipAndTell.Application.Bot.Services
         /// Creates the handler
         /// </summary>
         /// <param name="ai">Photo and story analysis</param>
+        /// <param name="access">Who is let in</param>
+        /// <param name="quota">How many files a person may send</param>
         /// <param name="bot">Bot actions in Telegram</param>
         /// <param name="drafts">Draft repository</param>
         /// <param name="photos">Photo repository</param>
         /// <param name="time">Time source</param>
         /// <param name="logger">Log of failures</param>
-        public BotUpdateHandler(IAiDraftService ai, IBotMessenger bot, IDraftRepository drafts, IPhotoRepository photos, TimeProvider time, ILogger<BotUpdateHandler> logger)
+        public BotUpdateHandler(IAiDraftService ai, IAccessPolicy access, IAiQuota quota, IBotMessenger bot, IDraftRepository drafts, IPhotoRepository photos, TimeProvider time, ILogger<BotUpdateHandler> logger)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
+            _access = access ?? throw new ArgumentNullException(nameof(access));
+            _quota = quota ?? throw new ArgumentNullException(nameof(quota));
             _bot = bot ?? throw new ArgumentNullException(nameof(bot));
             _drafts = drafts ?? throw new ArgumentNullException(nameof(drafts));
             _photos = photos ?? throw new ArgumentNullException(nameof(photos));
@@ -99,13 +114,28 @@ namespace SipAndTell.Application.Bot.Services
         {
             var photo = update.PhotoFileId;
             var sound = update.VoiceFileId ?? update.VideoFileId;
+            var start = update.Text?.StartsWith("/start", StringComparison.Ordinal) == true;
+            if (photo is null && sound is null && !start)
+            {
+                return;
+            }
+
+            // Checked before anything is downloaded: a stranger costs neither traffic nor AI money.
+            if (!await _access.IsAllowedAsync(update.UserId, cancellationToken))
+            {
+                await TryAsync(() => _bot.SendTextAsync(update.ChatId, "Это дневник для своих, вход по приглашению. Попроси у друга ссылку и открой дневник по ней.", cancellationToken), cancellationToken);
+                return;
+            }
+
             if (photo is null && sound is null)
             {
-                if (update.Text?.StartsWith("/start", StringComparison.Ordinal) == true)
-                {
-                    await TryAsync(() => _bot.SendAppButtonAsync(update.ChatId, Welcome, cancellationToken), cancellationToken);
-                }
+                await TryAsync(() => _bot.SendAppButtonAsync(update.ChatId, Welcome, cancellationToken), cancellationToken);
+                return;
+            }
 
+            if (!_quota.TryTake(update.UserId))
+            {
+                await TryAsync(() => _bot.SendTextAsync(update.ChatId, "Слишком много файлов за час. Подожди немного и отправь ещё раз.", cancellationToken), cancellationToken);
                 return;
             }
 
@@ -149,7 +179,7 @@ namespace SipAndTell.Application.Bot.Services
             }
 
             // The draft is already saved: a failed reply or removal must not ask the person to send the file again.
-            await TryAsync(() => _bot.SendTextAsync(update.ChatId, Describe(draft), cancellationToken), cancellationToken);
+            await TryAsync(() => _bot.SendTextAsync(update.ChatId, Describe(draft, _ai.IsSimulated), cancellationToken), cancellationToken);
             await TryAsync(() => _bot.DeleteMessageAsync(update.ChatId, update.MessageId, cancellationToken), cancellationToken);
         }
 
@@ -171,7 +201,7 @@ namespace SipAndTell.Application.Bot.Services
         /// <summary>
         /// Describes briefly what was recognised
         /// </summary>
-        private static string Describe(DraftResult draft)
+        private static string Describe(DraftResult draft, bool simulated)
         {
             var parts = new List<string>();
             if (draft.TeaName is not null)
@@ -187,6 +217,11 @@ namespace SipAndTell.Application.Bot.Services
             if (draft.Review is not null)
             {
                 parts.Add("отзыв записан");
+            }
+
+            if (simulated)
+            {
+                return "ИИ ещё не подключён, поэтому в черновике пример, а не разбор твоего файла: " + string.Join(", ", parts) + ". Открой приложение и впиши своё.";
             }
 
             return parts.Count == 0 ? "Ничего не распознал, открой приложение и заполни вручную." : "Распознал, " + string.Join(", ", parts) + ". Открой приложение, чтобы проверить и сохранить.";

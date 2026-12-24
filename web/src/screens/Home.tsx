@@ -72,7 +72,23 @@ export function Home() {
 
   return (
     <>
-      <Nav active={tab} onChange={setTab} />
+      {status !== 'closed' && status !== 'outside' && <Nav active={tab} onChange={setTab} />}
+
+      {status === 'closed' && (
+        <div className="empty">
+          <b>Дневник по приглашению</b>
+          Попроси у друга ссылку-приглашение и открой дневник по ней.
+          <button className="glass-btn retry" onClick={() => cupStore.retry()}>
+            Проверить ещё раз
+          </button>
+        </div>
+      )}
+      {status === 'outside' && (
+        <p className="empty">
+          <b>Открой дневник в Telegram</b>
+          Он запускается кнопкой в боте.
+        </p>
+      )}
 
       {status === 'loading' && (
         <ul className="list skeleton-list" aria-busy="true" aria-label="Загружаю дневник">

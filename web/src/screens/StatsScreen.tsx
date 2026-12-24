@@ -3,14 +3,19 @@ import { useState, type CSSProperties } from 'react'
 import { Bars } from '../components/Effects'
 import { MoodBlock } from '../components/mood/MoodBlock'
 import { ProgressCard } from '../components/ProgressCard'
+import { Seg } from '../components/Seg'
+import { AXES } from '../data/moods'
 import { PLACE_LABELS, TEA_CHART, TEA_COLOR, TIME_LABELS, type Cup, type TeaType } from '../data/cups'
-import { dayKey } from '../data/days'
 import { teaEffects } from '../data/effects'
 import { mean, oneDecimal } from '../data/format'
+import { PERIODS, columnsOf, countByType, within, type Period } from '../data/period'
 import { useCups } from '../data/store'
 import { sharedRatings } from '../data/teas'
 
-const DAYS = 14
+/** Room for the blocks of one column, and the usual block with the gap under it. */
+const STACK_PX = 60
+const BLOCK_PX = 12
+const GAP_PX = 3
 const scoresOf = (list: Cup[]) => list.flatMap((c) => (c.score === null ? [] : [c.score]))
 
 const SHARE_COLORS = ['#f2a33a', '#b78cf5', '#7ed957', '#ff5a8a']
@@ -37,12 +42,21 @@ function Share({ items }: { items: { label: string; count: number }[] }) {
   )
 }
 
-/** "Charts" screen: sessions by day, scores by type, mood map, time and place, comparison with friends. */
+/** Blocks of one column: a block per cup on a day chart, a part per tea type on the year chart. */
+function blocksOf(cups: Cup[], period: Period, fullest: number): { type: TeaType; height: number }[] {
+  if (period === 'all') return countByType(cups).map(([type, n]) => ({ type, height: Math.max(2, (n / fullest) * STACK_PX - GAP_PX) }))
+  // A very busy day gets thinner blocks instead of a column that leaves the card.
+  const height = Math.min(BLOCK_PX, Math.max(1, STACK_PX / cups.length - GAP_PX))
+  return cups.map((c) => ({ type: c.type, height }))
+}
+
+/** "Charts" screen for a chosen period: sessions by day, scores by type, mood map, time and place, comparison with friends. */
 export function StatsScreen() {
-  const cups = useCups()
+  const all = useCups()
+  const [period, setPeriod] = useState<Period>('fortnight')
   const [today] = useState(() => new Date())
 
-  if (cups.length === 0) {
+  if (all.length === 0) {
     return (
       <>
         <h1 className="title">Графики</h1>
@@ -54,15 +68,18 @@ export function StatsScreen() {
     )
   }
 
-  const days = Array.from({ length: DAYS }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - (DAYS - 1 - i)))
-  const byDay = days.map((d) => ({ d, cups: cups.filter((c) => dayKey(c.date) === dayKey(d)) }))
+  const cups = within(all, period, today)
+  const columns = columnsOf(cups, period, today)
+  const fullest = Math.max(1, ...columns.map((c) => c.cups.length))
 
   const types = [...new Set(cups.map((c) => c.type))].map((type) => {
     const list = cups.filter((c) => c.type === type)
     return { type, count: list.length, avg: mean(scoresOf(list)) }
   })
 
-  const meanMood = cups[0].mood.map((_, i) => mean(cups.map((c) => c.mood[i])) ?? 0)
+  // A session without mood marks says nothing about the mood.
+  const felt = cups.filter((c) => c.mood.some((v) => v > 0))
+  const meanMood = AXES.map((_, i) => mean(felt.map((c) => c.mood[i])) ?? 0)
   const count = <K extends string>(pick: (c: Cup) => K, labels: Record<K, string>) => (Object.keys(labels) as K[]).map((k) => ({ label: labels[k], count: cups.filter((c) => pick(c) === k).length })).filter((i) => i.count > 0)
 
   const ownEffects = teaEffects(cups).mine
@@ -72,24 +89,19 @@ export function StatsScreen() {
   const theirs = mean(shared.map((s) => s.friend.score)) ?? 0
   const diff = mine - theirs
 
-  return (
+  const blocks = (
     <>
-      <h1 className="title">Графики</h1>
-      <p className="subtitle">Твой чай в цифрах</p>
-
-      <ProgressCard cups={cups} />
-
       <section className="stat-card">
-        <h3 className="block-title">Чаепития за две недели</h3>
-        <div className="bars14">
-          {byDay.map(({ d, cups: list }, k) => (
-            <div key={dayKey(d)} className="week-col">
+        <h3 className="block-title">{PERIODS.find((p) => p.id === period)!.title}</h3>
+        <div className="bars14" key={period} style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}>
+          {columns.map((column, k) => (
+            <div key={column.key} className="week-col">
               <span className="week-stack">
-                {list.map((c, i) => (
-                  <motion.i key={c.id} style={{ background: TEA_CHART[c.type] }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.2 + k * 0.03 + i * 0.05, type: 'spring', stiffness: 300, damping: 20 }} />
+                {blocksOf(column.cups, period, fullest).map((block, i) => (
+                  <motion.i key={i} style={{ background: TEA_CHART[block.type], height: block.height }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.2 + k * 0.03 + i * 0.05, type: 'spring', stiffness: 300, damping: 20 }} />
                 ))}
               </span>
-              <small>{d.getDate()}</small>
+              <small>{column.label}</small>
             </div>
           ))}
         </div>
@@ -151,6 +163,26 @@ export function StatsScreen() {
           <p className="hint-line">{Math.abs(diff) < 0.3 ? 'Оцениваете почти одинаково.' : diff > 0 ? `Ты щедрее друзей на ${oneDecimal(diff)}.` : `Друзья щедрее тебя на ${oneDecimal(-diff)}.`}</p>
         </section>
       )}
+    </>
+  )
+
+  return (
+    <>
+      <h1 className="title">Графики</h1>
+      <p className="subtitle">Твой чай в цифрах</p>
+
+      <ProgressCard cups={all} />
+
+      <div className="period">
+        <Seg label="Период" options={PERIODS} value={period} onChange={setPeriod} />
+      </div>
+      {cups.length === 0 && (
+        <p className="empty">
+          <b>За это время чаепитий нет</b>
+          Выбери период подлиннее.
+        </p>
+      )}
+      {cups.length > 0 && blocks}
     </>
   )
 }

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { PLACE_LABELS, TIME_LABELS, type Cup } from '../data/cups'
 import { PHOTO_LABELS } from '../data/photos'
 import { cupStore } from '../data/store'
@@ -37,7 +37,7 @@ function MyCup({ cup, actions }: { cup: Cup; actions: CupActions }) {
 
   return (
     <div className="details">
-      <MoodBlock key={cup.id} mood={cup.mood} />
+      {cup.mood.some((v) => v > 0) && <MoodBlock key={cup.id} mood={cup.mood} />}
 
       <ul className="circ-row" aria-label="Обстоятельства">
         {circumstances.map((item) => (
@@ -98,10 +98,16 @@ export function CupDetails({ cup, actions }: { cup: Cup; actions: CupActions }) 
   const tabs = [MINE, EFFECT, ABOUT]
   const [[picked, dir], setTab] = useState([0, 1])
   const tab = Math.min(picked, tabs.length - 1)
-  const go = (next: number) => next !== tab && setTab([next, next > tab ? 1 : -1])
+  const top = useRef<HTMLDivElement>(null)
+  const go = (next: number) => {
+    if (next === tab) return
+    setTab([next, next > tab ? 1 : -1])
+    // A new tab is read from its beginning, not from where the previous one was scrolled to.
+    top.current?.closest('.sheet-body')?.scrollTo({ top: 0 })
+  }
 
   return (
-    <>
+    <div ref={top}>
       <TabBar tabs={tabs} tab={tab} onTab={go} />
       <Smooth>
         <AnimatePresence mode="wait" initial={false} custom={dir}>
@@ -131,6 +137,6 @@ export function CupDetails({ cup, actions }: { cup: Cup; actions: CupActions }) 
           </motion.div>
         </AnimatePresence>
       </Smooth>
-    </>
+    </div>
   )
 }

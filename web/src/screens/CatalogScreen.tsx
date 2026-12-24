@@ -119,7 +119,7 @@ export function CatalogScreen() {
               {picked.type}
               {picked.rating !== null && `, средняя оценка ${picked.rating.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`}
             </p>
-            <TeaEffect sessions={cups.filter((c) => c.name.toLowerCase() === picked.key)} />
+            <TeaEffect key={picked.key} name={picked.name} type={picked.type} />
             <AboutTea about={picked.about} type={picked.type} />
             <motion.button
               className="save-btn"

@@ -39,7 +39,7 @@
 - [x] Настоящая запись голоса (MediaRecorder), если недоступна, имитация.
 
 ### 3а. Правки по проверке
-- [ ] Выбор вариантов, которые остались в панели «Вид», делает владелец.
+- [x] Выбор вариантов, которые остались в панели «Вид», делает владелец.
 
 ### 4. Сервер
 - [x] Каркас решения: `SipAndTell.Server`, `SipAndTell.Server.Tests`, `SipAndTell.slnx`.
@@ -87,7 +87,8 @@ The owner asked to fix every review finding, run an audit and fix it, then apply
 - [x] Repository audit: 12 findings fixed (pull request 7).
 - [x] Photos of the packaging and the surroundings, in the app and from the bot (pull request 8).
 - [x] Tea effect in the catalog, charts and sharing; progress in two variants (pull request 9).
-- [ ] Owner: choose the new variants (photos, progress) and answer the questions in `docs/review.md`.
+- [x] Owner: choose the new variants (photos, progress).
+- [ ] Owner: answer the questions in `docs/review.md`.
 
 Ideas left for the owner, each needs a decision or a key first:
 
@@ -98,3 +99,19 @@ Ideas left for the owner, each needs a decision or a key first:
 - [ ] Own attributes per tea type: which attributes.
 - [ ] Bot notifications: about what.
 - [ ] README video, recorded together.
+
+## Stage 4 (24 December 2026): ready for the first circle
+
+The owner asked to bring the app to the point where only the design comparison and the release are left. Everything is local, in the branch `claude/first-circle-ready-a076c9`: no push, no pull request, no deployment.
+
+- [x] All screens walked at 375x812 and 360 wide, in the demo and with a server; the errors found are fixed.
+- [x] Loading, error, "no invite" and "outside Telegram" screens.
+- [x] Issue 11: a period for the charts. Issue 12: comparing two teas in the catalog. Issue 13: nothing left without a real AI model and a phone.
+- [x] Invite-only entry (решил сам: every member can invite) and limits (решил сам: 240 requests a minute, 30 files an hour per person).
+- [x] The simulated AI is named as such in the app and in the bot.
+- [x] The container is built and checked end to end with a throwaway database.
+- [x] `docs/design-review.html`: nine open decisions, variants A, B, C.
+- [x] Owner chose variant A in all nine questions (24 December 2026).
+- [ ] Owner: hosting, domain, bot name, token, then a check on a real phone. The list is in `docs/deploy.md`.
+- [x] The choice is applied, the losing variants and the panel "Вид" are removed.
+- [ ] Push, pull request, release: on the owner's word.

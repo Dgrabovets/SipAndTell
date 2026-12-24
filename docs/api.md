@@ -18,11 +18,20 @@ Everything secret comes from the environment and is not stored in the repository
 
 Every `/api` request carries `Authorization: tma <initData>`, where `initData` is the Mini App launch string (`webApp.initData`). The server checks the HMAC-SHA256 signature made from the bot token and the age (24 hours). Without a valid signature the answer is 401.
 
+The diary is invite-only. Administrators and people who are already in the database get in, everyone else gets 403 for every `/api` address except `POST /api/friends/accept`: a valid code creates the user.
+
+## Limits
+
+Both are counted per person, in memory, and answer 429:
+
+- 240 requests a minute to `/api`;
+- 30 files an hour sent for analysis, the app and the bot together. The bot answers in the chat and keeps the message.
+
 ## Profile and friends
 
-- `GET /api/me`: `id`, `firstName`, `inviteCode`, `isAdmin`. The first call creates the user.
+- `GET /api/me`: `id`, `firstName`, `inviteCode`, `isAdmin`, `aiSimulated` (true while the AI is a fake, the client then marks its answers as samples). The first call creates an administrator's user.
 - `GET /api/friends`: friends as `id` and `firstName`.
-- `POST /api/friends/accept` with `{ "code": "..." }`: both people become friends. Repeating changes nothing. An unknown code or one's own code: 404.
+- `POST /api/friends/accept` with `{ "code": "..." }`: both people become friends, a new person becomes a member. Repeating changes nothing. An unknown code or one's own code: 404.
 - `DELETE /api/friends/{id}`: ends the friendship from either side and replaces both invite codes, so links sent before stop working.
 
 ## Tea sessions
@@ -63,7 +72,7 @@ The uploaded file is analysed and not stored. The AI is a fake for now and alway
 
 - `POST /bot/update`: Telegram webhook. Without the secret: 404.
 
-The bot works in private chats only. It analyses a sent photo, voice message or video (the sound of a video is treated as voice), saves a draft (with the photo itself for a photo), answers in the chat and then deletes the sent message. If no draft was made the message stays, so it can be sent again. The webhook answers 200 even then, so Telegram does not repeat the update; the failure is in the log. Telegram lets bots download files up to 20 MB. Audio and video are never stored.
+The bot works in private chats only. It analyses a sent photo, voice message or video (the sound of a video is treated as voice), saves a draft (with the photo itself for a photo), answers in the chat and then deletes the sent message. A person without an invite gets a refusal, and nothing is downloaded. If no draft was made the message stays, so it can be sent again. The webhook answers 200 even then, so Telegram does not repeat the update; the failure is in the log. Telegram lets bots download files up to 20 MB. Audio and video are never stored.
 
 ## Run and check locally
 
@@ -80,5 +89,7 @@ dotnet run --project SipAndTell.Server --no-launch-profile
 ```bash
 python tools/api_check.py
 ```
+
+The check needs an empty or throwaway database and adds its own people and teas. With the same `Telegram__WebhookSecret` on the server and `SIPANDTELL_WEBHOOK_SECRET` for the script it also checks the bot. If Windows refuses port 55432, take another one in both places.
 
 New migration after a model change: `dotnet tool restore`, then `dotnet ef migrations add <Name> --project SipAndTell.Infrastructure --startup-project SipAndTell.Server --output-dir Migrations`.

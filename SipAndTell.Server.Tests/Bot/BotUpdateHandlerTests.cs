@@ -16,7 +16,7 @@ namespace SipAndTell.Server.Tests.Bot
 
         private readonly SipAndTell.Infrastructure.SipAndTellContext _context = TestContext.Create();
 
-        private BotUpdateHandler Handler(SipAndTell.Application.Ai.Services.IAiDraftService ai, FakeBot bot) => new(ai, bot, new DraftRepository(_context), new SipAndTell.Infrastructure.Photos.Repositories.PhotoRepository(_context), TimeProvider.System, NullLogger<BotUpdateHandler>.Instance);
+        private BotUpdateHandler Handler(SipAndTell.Application.Ai.Services.IAiDraftService ai, FakeBot bot, FakeAccess? access = null) => new(ai, access ?? new FakeAccess(), access ?? new FakeAccess(), bot, new DraftRepository(_context), new SipAndTell.Infrastructure.Photos.Repositories.PhotoRepository(_context), TimeProvider.System, NullLogger<BotUpdateHandler>.Instance);
 
         /// <summary>
         /// The draft is stored for the sender, and nothing is stored when analysis fails
@@ -114,6 +114,38 @@ namespace SipAndTell.Server.Tests.Bot
 
             Assert.Equal([10L], bot.Buttons);
             Assert.Empty(bot.Deleted);
+        }
+
+        /// <summary>
+        /// A stranger and a person over the quota get an explanation: nothing is stored, the message stays
+        /// </summary>
+        [Theory]
+        [InlineData(false, true, "по приглашению")]
+        [InlineData(true, false, "Слишком много")]
+        public async Task Handle_NotAllowed_ExplainsAndStoresNothing(bool allowed, bool hasQuota, string expected)
+        {
+            var bot = new FakeBot();
+            var access = new FakeAccess { Allowed = allowed, HasQuota = hasQuota };
+
+            await Handler(new FakeAiDraftService(), bot, access).HandleAsync(new BotUpdate(10, 5, 94, "photo-id", null, null));
+
+            Assert.Contains(expected, Assert.Single(bot.Sent));
+            Assert.Empty(bot.Deleted);
+            Assert.Empty(_context.Drafts);
+        }
+
+        /// <summary>
+        /// While the AI is a sample the bot says so and does not claim it recognised the file
+        /// </summary>
+        [Fact]
+        public async Task Handle_SimulatedAi_SaysTheDraftIsASample()
+        {
+            var bot = new FakeBot();
+
+            await Handler(new FakeAiDraftService(), bot).HandleAsync(new BotUpdate(10, 5, 95, "photo-id", null, null));
+
+            Assert.Contains("ИИ ещё не подключён", bot.Sent[0]);
+            Assert.DoesNotContain("Распознал", bot.Sent[0]);
         }
 
         #endregion Methods

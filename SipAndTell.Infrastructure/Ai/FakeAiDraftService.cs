@@ -10,6 +10,13 @@ namespace SipAndTell.Infrastructure.Ai
     /// </summary>
     public class FakeAiDraftService : IAiDraftService
     {
+        #region Properties
+
+        /// <inheritdoc />
+        public bool IsSimulated => true;
+
+        #endregion Properties
+
         #region Methods
 
         /// <inheritdoc />

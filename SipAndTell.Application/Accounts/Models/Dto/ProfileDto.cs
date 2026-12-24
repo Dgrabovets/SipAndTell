@@ -7,5 +7,6 @@
     /// <param name="FirstName">First name</param>
     /// <param name="InviteCode">Code of the personal invite link</param>
     /// <param name="IsAdmin">Whether the user may check new teas</param>
-    public record ProfileDto(long Id, string FirstName, string InviteCode, bool IsAdmin);
+    /// <param name="AiSimulated">Whether AI answers are samples because no real model is connected</param>
+    public record ProfileDto(long Id, string FirstName, string InviteCode, bool IsAdmin, bool AiSimulated);
 }

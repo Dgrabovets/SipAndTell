@@ -27,7 +27,12 @@ export class ApiError extends Error {
 }
 
 /** What to tell the person about a failed request. Telegram's launch data is accepted for 24 hours. */
-export const failureText = (error: unknown, fallback: string) => (error instanceof ApiError && error.status === 401 ? 'Вход устарел. Открой дневник заново из бота.' : fallback)
+export function failureText(error: unknown, fallback: string): string {
+  const status = error instanceof ApiError ? error.status : 0
+  if (status === 401) return 'Вход устарел. Открой дневник заново из бота.'
+  if (status === 429) return 'Слишком много запросов подряд. Подожди немного и попробуй ещё раз.'
+  return fallback
+}
 
 /** One request to the API with the Telegram signature. A body that is FormData is sent as a file upload. */
 async function send(method: string, path: string, body?: unknown): Promise<Response> {
@@ -94,6 +99,8 @@ export interface ProfileDto {
   firstName: string
   inviteCode: string
   isAdmin: boolean
+  /** No real AI model is connected: its answers are samples and are shown as samples. */
+  aiSimulated: boolean
 }
 
 export interface FriendDto {
