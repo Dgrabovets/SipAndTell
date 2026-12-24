@@ -9,7 +9,7 @@ export const LEVELS = [
   { from: 50, name: 'Мастер чаепитий' },
 ]
 
-/** What the person has tried: different teas, tea types, the level and the way to the next one. */
+/** What the person has tried: different teas, the level and the way to the next one. */
 export function progressOf(cups: Cup[]) {
   const teas = new Set(cups.map((c) => c.name.toLowerCase())).size
   const index = LEVELS.filter((level) => level.from <= teas).length - 1
@@ -17,7 +17,6 @@ export function progressOf(cups: Cup[]) {
   const next = LEVELS[index + 1]
   return {
     teas,
-    types: new Set(cups.map((c) => c.type)),
     level: level.name,
     next: next ? { name: next.name, left: next.from - teas } : null,
     /** Part of the way to the next level, from 0 to 1. */
