@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 import init_data
 import settings
@@ -18,9 +19,21 @@ FIRST_PERSON_ID = int(time.time())
 SECOND_PERSON_ID = FIRST_PERSON_ID + 1
 # A person without an invite.
 STRANGER_ID = FIRST_PERSON_ID + 2
+# Accepts one invite several times at once.
+THIRD_PERSON_ID = FIRST_PERSON_ID + 3
 MEMBER_PATHS = ("/api/me", "/api/evenings", "/api/catalog", "/api/drafts")
 # More analyses than one person may ask for in an hour.
 TOO_MANY_FILES = 40
+# Two values in one string: the server's JSON reader joins them into a value without a name.
+MIXED_TEA_TYPE = "Black, White"
+MIXED_TIME = "Day, Evening"
+# Announces a body larger than any JSON the app sends: the server must refuse it by this header, without waiting for the rest.
+HUGE_BODY_HEADER = {"Content-Length": "2000000"}
+# Just under the server's limits for a photo and for a file to analyse.
+LARGE_PHOTO_BYTES = 4_900_000
+LARGE_FILE_BYTES = 14_900_000
+# Simultaneous identical requests.
+PARALLEL_REQUESTS = 6
 # Seconds to wait for one answer.
 TIMEOUT_SECONDS = 20
 
@@ -161,6 +174,8 @@ def main() -> None:
     check("a number instead of a place is rejected", call("POST", "/api/evenings", FIRST_PERSON_ID, {**session(tea, 5), "place": 99})[0] == 400)
     check("a too long tea name is rejected", call("POST", "/api/evenings", FIRST_PERSON_ID, session("x" * 201, 5))[0] == 400)
 
+    check_bad_values(tea)
+
     own = call("GET", "/api/evenings", FIRST_PERSON_ID)[1]
     check("first person sees one own session", len(own) == 1 and own[0]["teaName"] == tea and own[0]["score"] == 7)
     check("second person sees nothing", call("GET", "/api/evenings", SECOND_PERSON_ID)[1] == [])
@@ -193,6 +208,8 @@ def main() -> None:
     check("owner adds a photo", photo("PUT", own[0]["id"], FIRST_PERSON_ID, jpeg) == 204)
     check("the session lists the photo", call("GET", "/api/evenings", FIRST_PERSON_ID)[1][0]["photos"] == ["Package"])
     check("the photo is private", photo("GET", own[0]["id"], SECOND_PERSON_ID) == 404 and photo("GET", own[0]["id"], FIRST_PERSON_ID) == 200)
+    check("a large photo is accepted", photo("PUT", own[0]["id"], FIRST_PERSON_ID, jpeg + b"0" * LARGE_PHOTO_BYTES) == 204)
+    check("a large file is analysed", send_file("POST", "/api/drafts/photo", FIRST_PERSON_ID, jpeg + b"0" * LARGE_FILE_BYTES) == 200)
     check("owner deletes a session", call("DELETE", f"/api/evenings/{own[0]['id']}", FIRST_PERSON_ID)[0] == 204)
     check("the photo goes with the session", photo("GET", own[0]["id"], FIRST_PERSON_ID) == 404)
     check("a session without a score is accepted", call("POST", "/api/evenings", FIRST_PERSON_ID, {**session(tea, 5), "score": None})[0] == 201)
@@ -209,7 +226,7 @@ def main() -> None:
 
 
 def check_invites() -> None:
-    """A stranger is not let in, the administrator's invite lets both ordinary people in"""
+    """A stranger is not let in, the administrator's invite lets people in, also when it is sent several times at once"""
     check("a stranger is not let in", all(call("GET", path, STRANGER_ID)[0] == 403 for path in MEMBER_PATHS))
     check("a wrong invite is rejected", call("POST", "/api/friends/accept", STRANGER_ID, {"code": "wrong"})[0] == 404)
     check("a wrong invite does not let in", call("GET", "/api/me", STRANGER_ID)[0] == 403)
@@ -217,6 +234,38 @@ def check_invites() -> None:
     invite = {"code": call("GET", "/api/me", ADMIN_ID)[1]["inviteCode"]}
     for person in (FIRST_PERSON_ID, SECOND_PERSON_ID):
         check("the administrator's invite lets a person in", call("POST", "/api/friends/accept", person, invite)[0] == 200)
+
+    with ThreadPoolExecutor(PARALLEL_REQUESTS) as pool:
+        statuses = set(pool.map(lambda _: call("POST", "/api/friends/accept", THIRD_PERSON_ID, invite)[0], range(PARALLEL_REQUESTS)))
+
+    check("simultaneous invites give no server error", 200 in statuses and statuses <= {200, 409})
+
+
+def check_bad_values(tea: str) -> None:
+    """Hand-made requests are refused and break no list
+
+    Args:
+        tea: Name of the tea the first person already has
+    """
+    def add(changes: dict) -> int:
+        """Tries to add a session with wrong values
+
+        Args:
+            changes: Fields to replace
+
+        Returns:
+            Status code
+        """
+        return call("POST", "/api/evenings", FIRST_PERSON_ID, {**session(tea, 5), **changes})[0]
+
+    check("a mixed tea type is rejected", add({"newTeaName": f"{tea} mixed", "newTeaType": MIXED_TEA_TYPE}) == 400)
+    check("a mixed time of day is rejected", add({"time": MIXED_TIME}) == 400)
+    check("a zero character in a review is rejected", add({"review": "\0"}) == 400)
+    check("a zero character in a search is rejected", call("GET", "/api/catalog?text=%00", FIRST_PERSON_ID)[0] == 400)
+    check("a zero character in an invite is rejected", call("POST", "/api/friends/accept", STRANGER_ID, {"code": "\0"})[0] == 400)
+    check("a huge body is refused", call("POST", "/api/evenings", FIRST_PERSON_ID, {}, HUGE_BODY_HEADER)[0] == 413)
+    check("a huge webhook body is refused", call("POST", "/bot/update", body={}, headers=HUGE_BODY_HEADER)[0] == 413)
+    check("the moderation list still opens", call("GET", "/api/moderation/teas", ADMIN_ID)[0] == 200)
 
 
 def check_group_chat() -> None:

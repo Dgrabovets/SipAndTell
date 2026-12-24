@@ -27,6 +27,10 @@ Both are counted per person, in memory, and answer 429:
 - 240 requests a minute to `/api`;
 - 30 files an hour sent for analysis, the app and the bot together. The bot answers in the chat and keeps the message.
 
+A request body is at most 1 MB, file uploads have their own limits. A larger one gets 413.
+
+Two changes of the same thing at once: one wins, the other gets 409. Text with a zero character gets 400.
+
 ## Profile and friends
 
 - `GET /api/me`: `id`, `firstName`, `inviteCode`, `isAdmin`, `aiSimulated` (true while the AI is a fake, the client then marks its answers as samples). The first call creates an administrator's user.

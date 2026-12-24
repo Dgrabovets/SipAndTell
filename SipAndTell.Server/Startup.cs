@@ -1,5 +1,6 @@
 ﻿using System.Threading.RateLimiting;
 using MediatR;
+using Npgsql;
 using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Auth.Services;
 using SipAndTell.Application.Bot.Services;
@@ -33,6 +34,11 @@ namespace SipAndTell.Server
         /// </summary>
         private const int API_WINDOW_SEGMENTS = 6;
 
+        /// <summary>
+        /// Largest request body. File uploads set their own limit, everything else is small JSON, and the webhook reads the body before its secret is checked.
+        /// </summary>
+        private const long MAX_BODY_BYTES = 1_000_000;
+
         #endregion Constants
 
         #region Fields
@@ -65,6 +71,7 @@ namespace SipAndTell.Server
         /// <param name="services">Service container</param>
         public void ConfigureServices(IServiceCollection services)
         {
+            services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options => options.Limits.MaxRequestBodySize = MAX_BODY_BYTES);
             services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(allowIntegerValues: false)));
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateEveningCommandHandler).Assembly));
             services.AddInfrastructure(_configuration);
@@ -103,6 +110,12 @@ namespace SipAndTell.Server
                 scope.ServiceProvider.GetRequiredService<SipAndTellContext>().Database.Migrate();
             }
 
+            app.UseExceptionHandler(new ExceptionHandlerOptions { StatusCodeSelector = StatusOf, ExceptionHandler = _ => Task.CompletedTask });
+            app.Use((context, next) =>
+            {
+                context.Response.Headers.XContentTypeOptions = "nosniff";
+                return next(context);
+            });
             app.UseDefaultFiles();
             // The page names the asset files of its build, so a phone must ask whether the page changed.
             var files = new StaticFileOptions
@@ -121,6 +134,27 @@ namespace SipAndTell.Server
             app.UseMiddleware<InviteOnlyMiddleware>();
             app.MapControllers();
             app.MapFallbackToFile("index.html", files);
+        }
+
+        /// <summary>
+        /// Chooses the answer to an error no controller handled: bad text and simultaneous changes are not server failures
+        /// </summary>
+        /// <param name="exception">Error</param>
+        /// <returns>HTTP status</returns>
+        private static int StatusOf(Exception exception)
+        {
+            return exception switch
+            {
+                BadHttpRequestException bad => bad.StatusCode,
+                DbUpdateConcurrencyException => StatusCodes.Status409Conflict,
+                _ => (exception as PostgresException ?? exception.InnerException as PostgresException)?.SqlState switch
+                {
+                    PostgresErrorCodes.UniqueViolation => StatusCodes.Status409Conflict,
+                    // Text with a zero character, PostgreSQL cannot store it.
+                    PostgresErrorCodes.CharacterNotInRepertoire => StatusCodes.Status400BadRequest,
+                    _ => StatusCodes.Status500InternalServerError
+                }
+            };
         }
 
         #endregion Methods
