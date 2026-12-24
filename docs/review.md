@@ -8,6 +8,29 @@ The design questions are closed: on 24 December 2026 the owner chose variant A i
 
 Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window about 375x812. With a local server: [api.md](api.md). In Telegram: [deploy.md](deploy.md).
 
+## Security review, 24 December 2026
+
+Read: the whole server, the client's data layer and main screens, the container, CI, dependencies and the git history. Suspicions were tried on a running server with a throwaway PostgreSQL.
+
+Fixed:
+
+- High: any member could save a tea of the type `"Black, White"`. The value has no name, so the administrator's moderation list, and with it their whole app, answered 500. After an approval it would have been everyone's catalog. The time of day had the same hole, but it could break only the sender's own diary.
+- Medium: the webhook read a body of up to 28 MB before checking its secret, so a stranger could load the server. Now a body is at most 1 MB, uploads keep their own limits.
+- Low: a zero character in a text and two identical requests at once gave 500, now 400 and 409.
+- Low: every SQL query was logged and container logs grew without a limit. Now only problems are logged, 30 MB per container.
+- Low: `X-Content-Type-Options: nosniff` on every answer, `.env*` files of any folder stay out of the image build.
+
+Found in order: the Telegram signature check, foreign sessions, drafts and photos, invite codes, moderation rights, no raw HTML in the client, no known vulnerable packages, no secrets in the history.
+
+Still open, most important first:
+
+1. Nobody can take access away from a member. Invite links have no end date and any member can invite, so one forwarded link cannot be undone.
+2. No automatic backup.
+3. Closing the "I drank" form by accident loses what was written. When the answer to a save is lost, a second save makes a duplicate.
+4. A person cannot delete their account and data.
+5. MediatR 14 needs a licence key in production. The vendor's site offers a free one for individuals, renewed yearly. Without it the app works and writes a warning.
+6. There is no Content-Security-Policy: it has to be tried in real Telegram first.
+
 ## New in the fourth stage
 
 - Check: a person without an invite sees "Дневник по приглашению", in the bot too.
