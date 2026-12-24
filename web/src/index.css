@@ -161,6 +161,8 @@ button:focus-visible {
 }
 
 .sheet-body {
+  /* room for card shadows is wider than the sheet, it must not scroll sideways */
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 0 16px calc(24px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
