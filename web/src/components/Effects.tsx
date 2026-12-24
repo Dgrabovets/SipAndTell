@@ -1,8 +1,10 @@
 import { motion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
-import { EFFECT_LABELS, SAME_TYPE, TEA_CHART, type Cup } from '../data/cups'
-import { averageEffects, teaEffects } from '../data/effects'
+import { EFFECT_LABELS, SAME_TYPE, TEA_CHART, type Cup, type TeaType } from '../data/cups'
+import { averageEffects, otherTeas, teaEffects, type TeaSide } from '../data/effects'
 import { useCups } from '../data/store'
+import { byTea } from '../data/teas'
+import { Seg } from './Seg'
 
 /** One series on the chart: whose values, in which colour and with which label. */
 interface Series {
@@ -48,45 +50,37 @@ export function Bars({ series }: { series: Series[] }) {
   )
 }
 
-/** "Effect" tab. Two modes: your rating next to the friends' average, and your rating compared with another tea.
- *   */
-export function EffectTab({ cup }: { cup: Cup }) {
+interface ComparisonProps {
+  /** The user's side of the "with another tea" mode, null when they marked nothing. */
+  own: { name: string; type: TeaType; values: number[] } | null
+  both: Series[]
+  caption: string
+  others: TeaSide[]
+}
+
+/** Two modes: the user next to the friends' average, and the user's effect compared with another tea. */
+function Comparison({ own, both, caption, others }: ComparisonProps) {
   const [asked, setMode] = useState<Mode>('both')
-  const others = useCups().filter((c) => c.id !== cup.id)
-  const [pickedId, setPickedId] = useState<string | null>(null)
-  // There is no other session when this is the only one.
-  const other: Cup | undefined = others.find((c) => c.id === pickedId) ?? others[0]
-  const friendNames = Object.keys(cup.effects).filter((n) => n !== 'Ты')
-  const mode: Mode = asked === 'versus' && other ? 'versus' : 'both'
-  const mine = cup.effects['Ты']
-  const hasFriends = friendNames.length > 0
-
-  const series: Series[] =
-    mode === 'both'
-      ? [{ name: 'Ты', color: YOU_BAR, values: mine }, ...(hasFriends ? [{ name: 'Друзья', color: FRIENDS_BAR, values: averageEffects(friendNames.map((n) => cup.effects[n])) }] : [])]
-      : [
-          { name: cup.name, color: TEA_CHART[cup.type], values: mine },
-          { name: other!.name, color: cup.type === other!.type ? SAME_TYPE : TEA_CHART[other!.type], values: other!.effects['Ты'] },
-        ]
-
-  const caption = mode === 'both' ? (hasFriends ? `Друзья, которых посчитали: ${friendNames.join(', ')}.` : 'Друзья пока не отметили, как подействовал этот чай.') : 'Твои ощущения от двух чаёв рядом.'
+  const [picked, setPicked] = useState<string | null>(null)
+  // There is nothing to compare with while the user marked only this tea.
+  const other = own ? (others.find((t) => t.key === picked) ?? others[0]) : undefined
+  const versus = asked === 'versus' && own && other
+  const series: Series[] = versus
+    ? [
+        { name: own.name, color: TEA_CHART[own.type], values: own.values },
+        { name: other.name, color: own.type === other.type ? SAME_TYPE : TEA_CHART[other.type], values: other.values },
+      ]
+    : both
 
   return (
-    <div className="details effect-tab">
-      <div className="seg" role="tablist" aria-label="Что показать">
-        {MODES.filter((m) => m.id === 'both' || other).map((m) => (
-          <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)}>
-            {mode === m.id && <motion.span className="seg-mark" layoutId="seg-mark" transition={{ type: 'spring', stiffness: 460, damping: 34 }} />}
-            <span>{m.label}</span>
-          </button>
-        ))}
-      </div>
+    <>
+      <Seg label="Что показать" options={MODES.filter((m) => m.id === 'both' || other)} value={versus ? 'versus' : 'both'} onChange={setMode} />
 
-      {mode === 'versus' && other && (
+      {versus && (
         <div className="versus-pick" role="group" aria-label="С каким чаем сравнить">
-          {others.map((c) => (
-            <button key={c.id} aria-pressed={c.id === other.id} onClick={() => setPickedId(c.id)}>
-              {c.name}
+          {others.map((t) => (
+            <button key={t.key} aria-pressed={t.key === other.key} onClick={() => setPicked(t.key)}>
+              {t.name}
             </button>
           ))}
         </div>
@@ -100,28 +94,40 @@ export function EffectTab({ cup }: { cup: Cup }) {
         ))}
       </p>
       <Bars series={series} />
-      <p className="mood-caption">{caption}</p>
+      <p className="mood-caption">{versus ? 'Твои ощущения от двух чаёв рядом.' : caption}</p>
+    </>
+  )
+}
+
+const youBar = (values: number[]): Series => ({ name: 'Ты', color: YOU_BAR, values })
+const friendsBar = (values: number[]): Series => ({ name: 'Друзья', color: FRIENDS_BAR, values })
+
+/** "Effect" tab of one session. */
+export function EffectTab({ cup }: { cup: Cup }) {
+  const cups = useCups()
+  const mine = cup.effects['Ты']
+  const friendNames = Object.keys(cup.effects).filter((n) => n !== 'Ты')
+  const both = friendNames.length ? [youBar(mine), friendsBar(averageEffects(friendNames.map((n) => cup.effects[n])))] : [youBar(mine)]
+  const caption = friendNames.length ? `Друзья, которых посчитали: ${friendNames.join(', ')}.` : 'Друзья пока не отметили, как подействовал этот чай.'
+
+  return (
+    <div className="details effect-tab">
+      <Comparison own={{ name: cup.name, type: cup.type, values: mine }} both={both} caption={caption} others={otherTeas(cups, cup.name)} />
     </div>
   )
 }
 
 /** How one tea works on the user and on the friends, over every session of it. Nothing marked: nothing is shown. */
-export function TeaEffect({ sessions }: { sessions: Cup[] }) {
-  const { mine, friends } = teaEffects(sessions)
-  const series: Series[] = [...(mine ? [{ name: 'Ты', color: YOU_BAR, values: mine }] : []), ...(friends ? [{ name: 'Друзья', color: FRIENDS_BAR, values: friends }] : [])]
-  if (series.length === 0) return null
+export function TeaEffect({ name, type }: { name: string; type: TeaType }) {
+  const cups = useCups()
+  const { mine, friends } = teaEffects(byTea(cups).get(name.toLowerCase()) ?? [])
+  const both = [...(mine ? [youBar(mine)] : []), ...(friends ? [friendsBar(friends)] : [])]
+  if (both.length === 0) return null
 
   return (
     <section className="details effect-tab" aria-label="Эффект чая">
       <h3 className="block-title">Как действует этот чай</h3>
-      <p className="versus-names">
-        {series.map((s) => (
-          <span key={s.name} style={{ '--c': s.color } as CSSProperties}>
-            {s.name}
-          </span>
-        ))}
-      </p>
-      <Bars series={series} />
+      <Comparison own={mine && { name, type, values: mine }} both={both} caption="Среднее по всем чаепитиям с этим чаем." others={otherTeas(cups, name)} />
     </section>
   )
 }

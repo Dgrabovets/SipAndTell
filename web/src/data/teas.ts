@@ -28,15 +28,19 @@ export interface SharedRating {
   friend: Cup['friends'][number]
 }
 
-/** Teas rated by both, once per tea and friend. `cups` are newest first, so is the result. */
-export function sharedRatings(cups: Cup[]): SharedRating[] {
+/** Sessions by tea, the key is the name in lower case. The order of `cups` is kept. */
+export function byTea(cups: Cup[]): Map<string, Cup[]> {
   const teas = new Map<string, Cup[]>()
   for (const cup of cups) {
     const key = cup.name.toLowerCase()
     teas.set(key, [...(teas.get(key) ?? []), cup])
   }
+  return teas
+}
 
-  return [...teas.values()].flatMap((sessions) => {
+/** Teas rated by both, once per tea and friend. `cups` are newest first, so is the result. */
+export function sharedRatings(cups: Cup[]): SharedRating[] {
+  return [...byTea(cups).values()].flatMap((sessions) => {
     const cup = sessions.find((c) => c.score !== null)
     return cup ? friendsOf(sessions).map((friend) => ({ cup, mine: cup.score!, friend })) : []
   })

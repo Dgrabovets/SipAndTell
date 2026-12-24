@@ -1,5 +1,6 @@
-import { EFFECT_LABELS, type Cup } from './cups'
+import { EFFECT_LABELS, type Cup, type TeaType } from './cups'
 import { mean } from './format'
+import { byTea } from './teas'
 
 /** An effect marked from this strength up is worth naming in words. */
 const NOTICEABLE = 0.5
@@ -18,6 +19,21 @@ export function teaEffects(sessions: Cup[]) {
   const friends = Object.values(latest).filter(marked)
   return { mine: mine.length ? averageEffects(mine) : null, friends: friends.length ? averageEffects(friends) : null }
 }
+
+/** The user's effect of one tea, averaged over its sessions. */
+export interface TeaSide {
+  key: string
+  name: string
+  type: TeaType
+  values: number[]
+}
+
+/** Teas to compare `name` with: every other tea the user marked an effect for, once each. */
+export const otherTeas = (cups: Cup[], name: string): TeaSide[] =>
+  [...byTea(cups)].flatMap(([key, sessions]) => {
+    const { mine } = teaEffects(sessions)
+    return mine && key !== name.toLowerCase() ? [{ key, name: sessions[0].name, type: sessions[0].type, values: mine }] : []
+  })
 
 /** Text for sharing one session: the tea, the score, the noticeable effects from the strongest, the review. */
 export function shareText(cup: Cup): string {
