@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import init_data
@@ -19,7 +20,7 @@ FIRST_PERSON_ID = int(time.time())
 SECOND_PERSON_ID = FIRST_PERSON_ID + 1
 # A person without an invite.
 STRANGER_ID = FIRST_PERSON_ID + 2
-# Accepts one invite several times at once.
+# Accepts one invite several times at once, and saves one session twice.
 THIRD_PERSON_ID = FIRST_PERSON_ID + 3
 MEMBER_PATHS = ("/api/me", "/api/evenings", "/api/catalog", "/api/drafts")
 # More analyses than one person may ask for in an hour.
@@ -183,6 +184,7 @@ def main() -> None:
     check("foreign pending tea is hidden", call("GET", f"/api/catalog?text={FIRST_PERSON_ID}", SECOND_PERSON_ID)[1] == [])
 
     call("POST", "/api/evenings", SECOND_PERSON_ID, session(tea, 9))
+    check_repeated_save(tea)
     check("ratings are private before friendship", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"] == [])
     check("invite is accepted", call("POST", "/api/friends/accept", SECOND_PERSON_ID, {"code": profile["inviteCode"]})[0] == 200)
     check("friend rating appears", call("GET", "/api/evenings", SECOND_PERSON_ID)[1][0]["friends"][0]["score"] == 7)
@@ -239,6 +241,21 @@ def check_invites() -> None:
         statuses = set(pool.map(lambda _: call("POST", "/api/friends/accept", THIRD_PERSON_ID, invite)[0], range(PARALLEL_REQUESTS)))
 
     check("simultaneous invites give no server error", 200 in statuses and statuses <= {200, 409})
+
+
+def check_repeated_save(tea: str) -> None:
+    """The same session sent twice is saved once, and its identifier does not open it to another person
+
+    Args:
+        tea: Start of the name of a new tea
+    """
+    body = {**session(f"{tea} again", 5), "id": str(uuid.uuid4())}
+    statuses = [call("POST", "/api/evenings", THIRD_PERSON_ID, {**body, "score": score})[0] for score in (5, 6)]
+    saved = call("GET", "/api/evenings", THIRD_PERSON_ID)[1]
+
+    check("a repeated save makes one session", statuses == [201, 201] and [(item["id"], item["score"]) for item in saved] == [(body["id"], 6)])
+    check("a foreign identifier is refused", call("POST", "/api/evenings", SECOND_PERSON_ID, body)[0] == 409)
+    check("the foreign session is untouched", call("GET", "/api/evenings", THIRD_PERSON_ID)[1] == saved)
 
 
 def check_bad_values(tea: str) -> None:

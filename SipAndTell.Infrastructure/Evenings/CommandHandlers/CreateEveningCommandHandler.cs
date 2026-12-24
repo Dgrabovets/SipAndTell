@@ -66,8 +66,19 @@ namespace SipAndTell.Infrastructure.Evenings.CommandHandlers
         public async Task<Guid> Handle(CreateEveningCommand request, CancellationToken cancellationToken)
         {
             var tea = await FindOrCreateTeaAsync(request, cancellationToken);
-            var evening = new Evening(request.OwnerId, tea.Id, request.Score, request.Place, request.Time, request.Mood, request.Effects, request.Review, request.DrankAt);
-            _eveningRepository.Add(evening);
+            // The answer to the first save was lost and the person pressed the button again, maybe after an edit.
+            var evening = request.Id is { } id ? await _eveningRepository.GetOwnedAsync(id, request.OwnerId, cancellationToken) : null;
+            if (evening is null)
+            {
+                evening = new Evening(request.OwnerId, tea.Id, request.Score, request.Place, request.Time, request.Mood, request.Effects, request.Review, request.DrankAt, request.Id);
+                _eveningRepository.Add(evening);
+            }
+            else
+            {
+                evening.MoveTo(tea.Id);
+                evening.Update(request.Score, request.Place, request.Time, request.Mood, request.Effects, request.Review);
+            }
+
             await UseDraftAsync(request, evening.Id, cancellationToken);
             await _eveningRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
             return evening.Id;

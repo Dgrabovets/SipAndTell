@@ -81,7 +81,8 @@ namespace SipAndTell.Server.Controllers
                     request.Effects,
                     request.Review ?? string.Empty,
                     request.DrankAt ?? DateTimeOffset.UtcNow,
-                    request.DraftId);
+                    request.DraftId,
+                    request.Id);
                 var id = await _mediator.Send(command, cancellationToken);
                 return CreatedAtAction(nameof(List), null, new { id });
             }
