@@ -8,6 +8,13 @@ namespace SipAndTell.Server.Tests.Bot
     /// </summary>
     internal sealed class BrokenAi : IAiDraftService
     {
+        #region Properties
+
+        /// <inheritdoc />
+        public bool IsSimulated => false;
+
+        #endregion Properties
+
         #region Methods
 
         /// <inheritdoc />

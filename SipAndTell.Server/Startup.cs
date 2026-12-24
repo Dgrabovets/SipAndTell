@@ -1,10 +1,13 @@
-﻿using MediatR;
+﻿using System.Threading.RateLimiting;
+using MediatR;
+using SipAndTell.Application.Ai.Services;
 using SipAndTell.Application.Auth.Services;
 using SipAndTell.Application.Bot.Services;
 using Microsoft.EntityFrameworkCore;
 using SipAndTell.Infrastructure;
 using SipAndTell.Infrastructure.Evenings.CommandHandlers;
 using SipAndTell.Server.Auth;
+using SipAndTell.Server.Limits;
 
 namespace SipAndTell.Server
 {
@@ -19,6 +22,16 @@ namespace SipAndTell.Server
         /// How long the Mini App launch data counts as fresh
         /// </summary>
         private static readonly TimeSpan InitDataMaxAge = TimeSpan.FromHours(24);
+
+        /// <summary>
+        /// Requests one person may send in a minute. Every change in the diary is followed by about six reads.
+        /// </summary>
+        private const int API_REQUESTS_PER_MINUTE = 240;
+
+        /// <summary>
+        /// Parts of the minute, the permits return part by part
+        /// </summary>
+        private const int API_WINDOW_SEGMENTS = 6;
 
         #endregion Constants
 
@@ -61,10 +74,24 @@ namespace SipAndTell.Server
                 InitDataMaxAge,
                 sp.GetRequiredService<TimeProvider>()));
             services.AddScoped<BotUpdateHandler>();
+            services.AddSingleton<IAiQuota, AiQuota>();
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                // By person and not by address: behind the reverse proxy everyone has the same address.
+                options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, long>(context => context.Request.Path.StartsWithSegments("/api")
+                    ? RateLimitPartition.GetSlidingWindowLimiter(context.GetTelegramUser().Id, _ => new SlidingWindowRateLimiterOptions
+                    {
+                        PermitLimit = API_REQUESTS_PER_MINUTE,
+                        Window = TimeSpan.FromMinutes(1),
+                        SegmentsPerWindow = API_WINDOW_SEGMENTS
+                    })
+                    : RateLimitPartition.GetNoLimiter(0L));
+            });
         }
 
         /// <summary>
-        /// Configures the request pipeline: the client from wwwroot, the Telegram check for /api, controllers
+        /// Configures the request pipeline: the client from wwwroot, the Telegram check, the limits and the invite check for /api, controllers
         /// </summary>
         /// <param name="app">Application</param>
         public void Configure(WebApplication app)
@@ -90,6 +117,8 @@ namespace SipAndTell.Server
             };
             app.UseStaticFiles(files);
             app.UseMiddleware<TelegramAuthMiddleware>();
+            app.UseRateLimiter();
+            app.UseMiddleware<InviteOnlyMiddleware>();
             app.MapControllers();
             app.MapFallbackToFile("index.html", files);
         }

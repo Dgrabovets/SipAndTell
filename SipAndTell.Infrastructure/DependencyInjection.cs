@@ -57,6 +57,7 @@ namespace SipAndTell.Infrastructure
             services.AddScoped<IPhotoRepository, PhotoRepository>();
             services.AddScoped<IPhotoQuery, PhotoQuery>();
             services.AddSingleton<IAdminPolicy, ConfigurationAdminPolicy>();
+            services.AddScoped<IAccessPolicy, InviteAccessPolicy>();
             services.AddScoped<IAiDraftService, FakeAiDraftService>();
             services.AddScoped<IAiTeaInfoService, FakeAiTeaInfoService>();
             services.AddHttpClient<IBotMessenger, TelegramBotMessenger>((http, _) => new TelegramBotMessenger(

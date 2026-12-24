@@ -8,6 +8,11 @@ namespace SipAndTell.Application.Ai.Services
     public interface IAiDraftService
     {
         /// <summary>
+        /// Whether the answers are samples and not an analysis. The app and the bot say so to the person.
+        /// </summary>
+        bool IsSimulated { get; }
+
+        /// <summary>
         /// Analyses a photo of tea: the package gives the name and type, a photo of the brew only allows a guess at the type
         /// </summary>
         /// <param name="photo">Photo content</param>

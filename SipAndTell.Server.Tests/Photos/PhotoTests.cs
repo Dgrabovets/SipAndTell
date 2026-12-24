@@ -36,7 +36,7 @@ namespace SipAndTell.Server.Tests.Photos
         public async Task BotPhoto_FollowsTheDraftIntoTheSessionAndIsDeletedWithIt()
         {
             await using var context = TestContext.Create();
-            var bot = new BotUpdateHandler(new FakeAiDraftService(), new FakeBot(), new DraftRepository(context), new PhotoRepository(context),
+            var bot = new BotUpdateHandler(new FakeAiDraftService(), new FakeAccess(), new FakeAccess(), new FakeBot(), new DraftRepository(context), new PhotoRepository(context),
                 TimeProvider.System, NullLogger<BotUpdateHandler>.Instance);
             await bot.HandleAsync(new BotUpdate(10, 5, 1, "photo-id", null, null));
             var draft = Assert.Single(context.Drafts);
