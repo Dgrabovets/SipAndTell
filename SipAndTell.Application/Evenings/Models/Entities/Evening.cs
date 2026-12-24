@@ -138,6 +138,16 @@ namespace SipAndTell.Application.Evenings.Models.Entities
                 throw new ArgumentOutOfRangeException(nameof(score), "Score must be from 1 to 10");
             }
 
+            if (!Enum.IsDefined(place))
+            {
+                throw new ArgumentOutOfRangeException(nameof(place), "Unknown place");
+            }
+
+            if (!Enum.IsDefined(time))
+            {
+                throw new ArgumentOutOfRangeException(nameof(time), "Unknown time of day");
+            }
+
             var checkedMood = CheckAxes(mood, MoodAxes, nameof(mood));
             var checkedEffects = CheckAxes(effects, EffectAxes, nameof(effects));
             var text = (review ?? string.Empty).Trim();

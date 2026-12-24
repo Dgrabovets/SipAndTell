@@ -62,6 +62,20 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
+        /// A place or a time of day without a name is rejected, on creation and on an edit
+        /// </summary>
+        [Theory]
+        [InlineData((Place)99, Daytime.Day)]
+        [InlineData(Place.Home, (Daytime)3)]
+        public void Update_UnknownPlaceOrTime_Throws(Place place, Daytime time)
+        {
+            var evening = Make();
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => evening.Update(8, place, time, Samples.Mood(), Samples.Effects(), "ок"));
+            Assert.Equal((Place.Home, Daytime.Day), (evening.Place, evening.Time));
+        }
+
+        /// <summary>
         /// A review that is too long is rejected
         /// </summary>
         [Fact]
