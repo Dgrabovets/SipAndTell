@@ -39,7 +39,7 @@
 - [x] Настоящая запись голоса (MediaRecorder), если недоступна, имитация.
 
 ### 3а. Правки по проверке
-- [ ] Выбор вариантов, которые остались в панели «Вид», делает владелец.
+- [x] Выбор вариантов, которые остались в панели «Вид», делает владелец.
 
 ### 4. Сервер
 - [x] Каркас решения: `SipAndTell.Server`, `SipAndTell.Server.Tests`, `SipAndTell.slnx`.
@@ -87,7 +87,8 @@ The owner asked to fix every review finding, run an audit and fix it, then apply
 - [x] Repository audit: 12 findings fixed (pull request 7).
 - [x] Photos of the packaging and the surroundings, in the app and from the bot (pull request 8).
 - [x] Tea effect in the catalog, charts and sharing; progress in two variants (pull request 9).
-- [ ] Owner: choose the new variants (photos, progress) and answer the questions in `docs/review.md`.
+- [x] Owner: choose the new variants (photos, progress).
+- [ ] Owner: answer the questions in `docs/review.md`.
 
 Ideas left for the owner, each needs a decision or a key first:
 
@@ -110,6 +111,7 @@ The owner asked to bring the app to the point where only the design comparison a
 - [x] The simulated AI is named as such in the app and in the bot.
 - [x] The container is built and checked end to end with a throwaway database.
 - [x] `docs/design-review.html`: nine open decisions, variants A, B, C.
-- [ ] Owner: choose the letters.
+- [x] Owner chose variant A in all nine questions (24 December 2026).
 - [ ] Owner: hosting, domain, bot name, token, then a check on a real phone. The list is in `docs/deploy.md`.
-- [ ] After the choice: apply the letters, remove the losing variants and the panel "Вид", push, pull request, release.
+- [x] The choice is applied, the losing variants and the panel "Вид" are removed.
+- [ ] Push, pull request, release: on the owner's word.

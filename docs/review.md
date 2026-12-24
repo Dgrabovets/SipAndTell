@@ -1,6 +1,6 @@
 # Review list, 24 December 2026
 
-Start with [design-review.html](design-review.html): every open design question with variants A, B, C. Send back the letters.
+The design questions are closed: on 24 December 2026 the owner chose variant A in all nine questions of [design-review.html](design-review.html). What is left below is behaviour, hosting and checks.
 
 **Check** means: open it and confirm it behaves as described. **Decide** means: your choice is needed.
 
@@ -13,7 +13,7 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 - Check: a person without an invite sees "Дневник по приглашению", in the bot too.
 - Check: charts for two weeks, a month and all time; the effect of two teas in the catalog.
 - Check: the form and the bot say that the AI is not connected.
-- Decided by Claude («решил сам»), easy to change: invite-only entry, every member can invite; 240 requests a minute and 30 files an hour per person; the bottom dock is the default; outside Telegram the built app does not open the demo.
+- Decided by Claude («решил сам»), easy to change: invite-only entry, every member can invite; 240 requests a minute and 30 files an hour per person; outside Telegram the built app does not open the demo.
 - Decide: should a removed friend also lose access to the diary? Today they stay a member. Recommendation: leave it for the first friends.
 
 ## New in the third stage
@@ -22,8 +22,7 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 - Check: the bot keeps a sent photo, and it appears in the draft and then in the session.
 - Check: a tea in the catalog shows its effect; the effect card in charts; the shared text.
 - Check: Telegram's Back button with the delete question open closes only the question.
-- Decide: photo layout, question 2 of the comparison. Recommendation: two side by side.
-- Decide: progress variant, question 3, and the level names. Recommendation: levels.
+- Decide: the level names. Is "Первые заварки, Любопытный, Знаток, Хранитель чайника, Мастер чаепитий" good?
 - Decide: should friends see your photos? Today they do not. Recommendation: keep them private until someone asks.
 - Decide: removing a friend now replaces both invite links, so links sent earlier stop working. Keep it?
 - Decide: "Общих чаёв" on the friends screen counts teas, not sessions. Keep it?
@@ -46,8 +45,6 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 ### 3. "I drank" form
 
 - Check: photo and video open the camera; voice records on a real phone (tap, talk, tap); fields marked "Пример" ("ИИ" with a real model); saving without a score; the tea cannot be changed while editing.
-- Decide: the capture button layout, question 1. Recommendation: bottom dock.
-- Decide: how to clear a score, question 4. Recommendation: the second tap and a hint about it.
 
 ### 4. Friends
 
@@ -57,17 +54,16 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 ### 5. Catalog and moderation
 
 - Check: search and type filter; the tea sheet; "drink this tea".
-- Decide: the "to be checked" block for administrators, question 5. Recommendation: as it is.
 - Decide: approving a tea that already exists merges the two. A rejected tea stays visible to its author. Keep both?
 
 ### 6. Charts
 
 - Check: sessions by day or by month, scores by type, mood map, time and place, you and friends.
-- Decide: the period switch and the tab name, questions 8 and 9. Recommendation: as they are. Are these the right blocks?
+- Decide: are these the right blocks?
 
 ### 7. Bot drafts
 
-- Decide: how the drafts look on top of the diary, question 6. Recommendation: dashed cards.
+- Check: dashed cards on top of the diary, tap to open, cross to remove.
 
 ### 8. Phone behaviour
 
@@ -83,7 +79,7 @@ Demo, no server: `npm --prefix web ci`, then `npm --prefix web run dev`, window 
 ### 10. Access and privacy
 
 - Checked by tests: foreign sessions and drafts are never returned; ratings need friendship; moderation needs admin rights; launch data older than 24 hours is rejected.
-- Done as recommended: invite-only entry and limits per person. The screen for strangers is question 7.
+- Done as recommended: invite-only entry and limits per person.
 
 ### 11. AI
 

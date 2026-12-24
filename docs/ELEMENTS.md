@@ -1,6 +1,6 @@
 # Элементы интерфейса главной
 
-Каждый элемент обсуждается отдельно: у него есть несколько вариантов, они переключаются в панели «Вид» в правом верхнем углу (видна только при `npm run dev`). Выбор запоминается в браузере. Когда владелец выбирает вариант, остальные удаляются.
+Каждый элемент обсуждается отдельно, на несколько вариантов. Когда владелец выбирает вариант, остальные удаляются. Последнее сравнение: [design-review.html](design-review.html), 24 декабря 2026 владелец выбрал в нём все варианты A. Открытых вариантов нет, панель «Вид» убрана.
 
 ## Решено
 
@@ -30,12 +30,15 @@
 | Шрифт подписей | Manrope в навигации, сводке и вкладках, остальное Jost |
 | Детали: эффект чая | вкладка «Эффект», полоски с пружиной, числа справа у каждой полоски с одной десятой, между эффектами тонкая линия, у сравнения чаёв яркие цвета типов (одинаковые типы: второй бирюзовый), ты янтарный, друзья сиреневые, два режима: «Ты и друзья» (твоя оценка и среднее по друзьям) и «С другим чаем»; семь осей, названия как в дневнике: взбодрил, успокоил, согрел, собрал мысли, разморило, поднял настроение, взвинтил |
 | Навигация | по центру сверху: Дневник, Друзья, Каталог, активный раздел отмечен точкой |
-
-## Выбираем (панель «Вид»)
-
-| Группа | Варианты |
-|---|---|
-| Форма «Выпил»: кнопки съёмки | три плитки сверху; панель внизу, видна при прокрутке; большой микрофон, остальное мелко |
+| Форма «Выпил»: кнопки съёмки | панель внизу, видна при прокрутке |
+| Форма «Выпил»: оценка | второе нажатие убирает её, под рядом подсказка об этом |
+| Детали: фото | упаковка и обстановка рядом |
+| Графики: прогресс | уровень по числу разных чаёв |
+| Графики: период | переключатель: две недели, месяц, всё время |
+| Имя раздела | «Графики» |
+| Каталог: новые чаи на проверке | кнопки словами «Принять» и «Отклонить» |
+| Дневник: черновики из бота | пунктирные карточки |
+| Вход без приглашения | короткий текст и кнопка «Проверить ещё раз» |
 
 ## Сделано в отсутствие владельца (проверить утром)
 
@@ -46,7 +49,6 @@
 | Пустое состояние дневника, друзей, каталога, графиков | очистить данные браузера и зайти |
 | Вибрация Telegram, звук сохранения (выключатель в шапке), кнопка «Назад» Telegram | вибрацию и «Назад» видно только в Telegram |
 | Настоящая запись голоса | кнопка «Голосом» просит микрофон, при отказе идёт имитация |
-| Кнопки съёмки формы: три вида | панель «Вид», выбрать вид |
 
 ## Added in stage 2 (to be reviewed)
 
@@ -68,16 +70,14 @@
 | Element | What it does |
 |---|---|
 | Photos in the form | two places, "Упаковка" and "Обстановка", add or remove; the photo used for analysis fills the first |
-| Photos in details | panel "Вид": two side by side, or full width one under another |
+| Photos in details | two side by side |
 | Effect of a tea | in the catalog sheet: you and friends, the same bars as in the details |
 | Effect in charts | your average over all sessions |
-| Progress | panel "Вид": level by different teas, or a collection of tea types |
+| Progress | a level by the number of different teas |
 | Refresh line | when a refresh or a photo upload fails, the data stays and a line explains |
 | Error lines | removing a draft or a friend now says when it failed |
 
 ## Added in stage 4 (to be reviewed)
-
-All open variants are side by side in [design-review.html](design-review.html).
 
 | Element | What it does |
 |---|---|
@@ -86,4 +86,4 @@ All open variants are side by side in [design-review.html](design-review.html).
 | Sample mark | fields filled by the simulated AI say "Пример", the form and the tea reference say that the AI is not connected |
 | Two teas in the catalog | the effect block of a tea has the same two modes as the details |
 | Period in charts | two weeks, a month, all time; progress always counts everything |
-| Capture buttons | the bottom dock is the default, as recommended |
+| Score hint | appears under a chosen score: a second tap clears it |
