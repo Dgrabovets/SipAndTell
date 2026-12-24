@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { DEFAULT_VARIANTS, VARIANT_GROUPS, type VariantKey, type Variants } from './config'
 import { VariantsContext } from './context'
 
-const STORAGE_KEY = 'sipandtell.variants.v2'
+const STORAGE_KEY = 'sipandtell.variants.v3'
 
 /** Takes from storage only what the config still has: removed variants must not break the screen. */
 function load(): Variants {

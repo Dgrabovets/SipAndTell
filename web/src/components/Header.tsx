@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { TEA_COLOR, type Cup } from '../data/cups'
 import { useCups } from '../data/store'
 import { WEEKDAYS, dayKey, weekdayOf } from '../data/days'
-import { mean, shortDecimal } from '../data/format'
+import { mean, plural, shortDecimal } from '../data/format'
 
 const WEEK_DAYS = 7
 
@@ -45,7 +45,7 @@ function Week({ s }: { s: Stats }) {
         ))}
       </div>
       <p>
-        <b>{s.count}</b> чаепитий · средняя <b>{shortDecimal(s.average)}</b> · любимый <b>{s.favourite}</b>
+        <b>{s.count}</b> {plural(s.count, 'чаепитие', 'чаепития', 'чаепитий')} · средняя <b>{shortDecimal(s.average)}</b> · любимый <b>{s.favourite}</b>
       </p>
     </motion.div>
   )
