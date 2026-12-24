@@ -62,7 +62,6 @@
 
 - A real AI model: photo and voice analysis and the tea reference are simulated.
 - Hosting, the bot, a check inside Telegram on a real phone, the README video.
-- An allow list and rate limits for the bot and the API.
 
 ## Added in stage 3 (to be reviewed)
 
@@ -75,3 +74,16 @@
 | Progress | panel "Вид": level by different teas, or a collection of tea types |
 | Refresh line | when a refresh or a photo upload fails, the data stays and a line explains |
 | Error lines | removing a draft or a friend now says when it failed |
+
+## Added in stage 4 (to be reviewed)
+
+All open variants are side by side in [design-review.html](design-review.html).
+
+| Element | What it does |
+|---|---|
+| No invite | "Дневник по приглашению" with "check again"; the navigation is hidden |
+| Opened outside Telegram | "Открой дневник в Telegram" instead of the demo |
+| Sample mark | fields filled by the simulated AI say "Пример", the form and the tea reference say that the AI is not connected |
+| Two teas in the catalog | the effect block of a tea has the same two modes as the details |
+| Period in charts | two weeks, a month, all time; progress always counts everything |
+| Capture buttons | the bottom dock is the default, as recommended |

@@ -98,3 +98,18 @@ Ideas left for the owner, each needs a decision or a key first:
 - [ ] Own attributes per tea type: which attributes.
 - [ ] Bot notifications: about what.
 - [ ] README video, recorded together.
+
+## Stage 4 (24 December 2026): ready for the first circle
+
+The owner asked to bring the app to the point where only the design comparison and the release are left. Everything is local, in the branch `claude/first-circle-ready-a076c9`: no push, no pull request, no deployment.
+
+- [x] All screens walked at 375x812 and 360 wide, in the demo and with a server; the errors found are fixed.
+- [x] Loading, error, "no invite" and "outside Telegram" screens.
+- [x] Issue 11: a period for the charts. Issue 12: comparing two teas in the catalog. Issue 13: nothing left without a real AI model and a phone.
+- [x] Invite-only entry (решил сам: every member can invite) and limits (решил сам: 240 requests a minute, 30 files an hour per person).
+- [x] The simulated AI is named as such in the app and in the bot.
+- [x] The container is built and checked end to end with a throwaway database.
+- [x] `docs/design-review.html`: nine open decisions, variants A, B, C.
+- [ ] Owner: choose the letters.
+- [ ] Owner: hosting, domain, bot name, token, then a check on a real phone. The list is in `docs/deploy.md`.
+- [ ] After the choice: apply the letters, remove the losing variants and the panel "Вид", push, pull request, release.
