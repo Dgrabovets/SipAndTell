@@ -39,7 +39,7 @@ Fill in `.env`:
 |---|---|
 | `SIPANDTELL_BOT_TOKEN` | token from BotFather |
 | `SIPANDTELL_WEBHOOK_SECRET` | any long random string |
-| `SIPANDTELL_DB_PASSWORD` | database password |
+| `SIPANDTELL_DB_PASSWORD` | database password, letters and digits only: it is put into a connection string |
 | `SIPANDTELL_ADMIN_IDS` | your Telegram id, required (you can see it with @userinfobot); several are separated by commas |
 | `SIPANDTELL_BOT_USERNAME` | bot user name without `@` |
 | `SIPANDTELL_PUBLIC_URL` | `https://your.domain` |

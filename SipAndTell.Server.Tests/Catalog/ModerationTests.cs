@@ -23,6 +23,15 @@ namespace SipAndTell.Server.Tests.Catalog
         private static ConfigurationAdminPolicy Admins() => new(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Moderation:AdminIds"] = "100, 200" }).Build());
 
         /// <summary>
+        /// A tea type without a name is rejected, otherwise the lists with this tea could not be sent
+        /// </summary>
+        [Fact]
+        public void Create_UnknownType_Throws()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new Tea("Новый", TeaType.Black | TeaType.White, 1, CatalogStatus.Pending));
+        }
+
+        /// <summary>
         /// A person who is not an administrator cannot decide
         /// </summary>
         [Fact]

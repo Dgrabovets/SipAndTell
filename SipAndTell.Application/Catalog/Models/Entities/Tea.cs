@@ -47,6 +47,12 @@ namespace SipAndTell.Application.Catalog.Models.Entities
                 throw new ArgumentException("Tea name is too long", nameof(name));
             }
 
+            // The JSON converter accepts "Black, White" as a combined value that has no name and cannot be sent back.
+            if (!Enum.IsDefined(type))
+            {
+                throw new ArgumentOutOfRangeException(nameof(type), "Unknown tea type");
+            }
+
             Id = Guid.NewGuid();
             Name = name.Trim();
             NormalizedName = Normalize(name);
