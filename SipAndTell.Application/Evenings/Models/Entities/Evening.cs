@@ -51,9 +51,10 @@ namespace SipAndTell.Application.Evenings.Models.Entities
         /// <param name="effects">Strength of the seven tea effects, each from 0 to 1</param>
         /// <param name="review">Own review</param>
         /// <param name="drankAt">When the tea was drunk</param>
-        public Evening(long ownerId, Guid teaId, int? score, Place place, Daytime time, IReadOnlyList<double> mood, IReadOnlyList<double> effects, string review, DateTimeOffset drankAt)
+        /// <param name="id">Identifier, a new one by default</param>
+        public Evening(long ownerId, Guid teaId, int? score, Place place, Daytime time, IReadOnlyList<double> mood, IReadOnlyList<double> effects, string review, DateTimeOffset drankAt, Guid? id = null)
         {
-            Id = Guid.NewGuid();
+            Id = id ?? Guid.NewGuid();
             OwnerId = ownerId;
             TeaId = teaId;
             // PostgreSQL accepts only UTC for this column type.

@@ -26,6 +26,8 @@ export const drinkStore = {
   open: (seed?: DrinkRequest['seed']) => set({ open: true, id: ++seq, seed }),
   edit: (cup: Cup) => set({ open: true, id: ++seq, edit: cup }),
   fromDraft: (draft: DraftDto) => set({ open: true, id: ++seq, draft }),
+  /** The same request with a new form. */
+  restart: () => set({ ...state, id: ++seq }),
   close: () => set({ ...state, open: false }),
 }
 

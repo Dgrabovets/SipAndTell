@@ -19,5 +19,6 @@ namespace SipAndTell.Application.Evenings.Commands
     /// <param name="Review">Review</param>
     /// <param name="DrankAt">When the tea was drunk</param>
     /// <param name="DraftId">Bot draft the session was made from: it is removed and its photo moves to the session</param>
-    public record CreateEveningCommand(long OwnerId, Guid? TeaId, string? NewTeaName, TeaType? NewTeaType, int? Score, Place Place, Daytime Time, IReadOnlyList<double> Mood, IReadOnlyList<double> Effects, string Review, DateTimeOffset DrankAt, Guid? DraftId = null) : IRequest<Guid>;
+    /// <param name="Id">Identifier chosen by the client. The same one again updates the session, so a repeated save makes no second one.</param>
+    public record CreateEveningCommand(long OwnerId, Guid? TeaId, string? NewTeaName, TeaType? NewTeaType, int? Score, Place Place, Daytime Time, IReadOnlyList<double> Mood, IReadOnlyList<double> Effects, string Review, DateTimeOffset DrankAt, Guid? DraftId = null, Guid? Id = null) : IRequest<Guid>;
 }

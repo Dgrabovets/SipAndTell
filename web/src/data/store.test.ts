@@ -7,9 +7,11 @@ const evening = (n: number) => ({ id: `e${n}`, teaName: 'Сенча', teaType: '
 let offline = false
 let uploadFails = false
 const calls: string[] = []
+let posted: { id?: string } = {}
 vi.stubGlobal('fetch', async (path: string, options?: RequestInit) => {
   calls.push(path)
   if (offline || (uploadFails && options?.method === 'PUT')) throw new TypeError('offline')
+  if (options?.method === 'POST') posted = JSON.parse(options.body as string)
   if (options?.method === 'POST') return new Response(JSON.stringify({ id: 'new' }))
   const url = new URL(path, 'http://test')
   const offset = Number(url.searchParams.get('offset') ?? 0)
@@ -37,7 +39,8 @@ describe('cupStore in server mode', () => {
     offline = false
     uploadFails = true
     const fields = { name: 'Сенча', type: 'Зелёный' as const, score: null, mood: [], effects: [], place: 'home' as const, time: 'day' as const, review: '' }
-    await expect(cupStore.add(fields, { photos: { scene: new Blob(['jpeg']) } })).resolves.toBeUndefined()
+    await expect(cupStore.add(fields, { id: 'form', photos: { scene: new Blob(['jpeg']) } })).resolves.toBeUndefined()
+    expect(posted.id).toBe('form')
     expect(calls).toContain('/api/evenings/new/photos/scene')
     expect(appState().stale).toContain('Фото не сохранилось')
   })

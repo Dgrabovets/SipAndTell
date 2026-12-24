@@ -162,6 +162,8 @@ async function reloadAfter(photosSaved: boolean) {
 
 /** What else is known about a new session. */
 export interface NewCup {
+  /** Made once per form: the server saves a repeated request into the same session. */
+  id?: string
   /** For a session saved later than it happened, the server takes the current time otherwise. */
   drankAt?: string
   /** The bot draft the session comes from: the server removes it and keeps its photo. */
@@ -172,9 +174,9 @@ export interface NewCup {
 /** The user's tea sessions and everything around them. With a server every change goes there first and the data is read again.
  *  Actions reject when the server refuses, so the caller can keep the form open. */
 export const cupStore = {
-  async add(fields: CupFields, { drankAt, draftId, photos = {} }: NewCup = {}) {
+  async add(fields: CupFields, { id: formId, drankAt, draftId, photos = {} }: NewCup = {}) {
     if (serverMode()) {
-      const { id } = await request<{ id: string }>('POST', '/api/evenings', { ...body(fields), newTeaName: fields.name, newTeaType: TYPE_TO_SERVER[fields.type], drankAt, draftId })
+      const { id } = await request<{ id: string }>('POST', '/api/evenings', { ...body(fields), id: formId, newTeaName: fields.name, newTeaType: TYPE_TO_SERVER[fields.type], drankAt, draftId })
       return reloadAfter(await savePhotos(id, photos))
     }
     const known = state.cups.find((c) => c.name.toLowerCase() === fields.name.toLowerCase())

@@ -75,6 +75,23 @@ namespace SipAndTell.Server.Tests.Evenings
         }
 
         /// <summary>
+        /// A repeated save with the same identifier keeps one session and takes the newer text and tea
+        /// </summary>
+        [Fact]
+        public async Task Handle_SameIdentifierAgain_UpdatesTheSession()
+        {
+            await using var context = TestContext.Create();
+            var first = Command(1, name: "Сенча", type: TeaType.Green) with { Id = Guid.NewGuid() };
+            await Handler(context).Handle(first, default);
+
+            var id = await Handler(context).Handle(first with { NewTeaName = "Гёкуро", Review = "Дописал" }, default);
+
+            var evening = await context.Evenings.SingleAsync();
+            Assert.Equal((first.Id, "Дописал"), (id, evening.Review));
+            Assert.Equal("Гёкуро", (await context.Teas.SingleAsync(t => t.Id == evening.TeaId)).Name);
+        }
+
+        /// <summary>
         /// A command without a tea is rejected
         /// </summary>
         [Fact]
