@@ -5,7 +5,7 @@ import { EFFECT_LABELS, PLACE_LABELS, TEA_COLOR, TIME_LABELS, type Cup, type Day
 import type { DrinkRequest } from '../data/drinkStore'
 import { AXES } from '../data/moods'
 import { photoSide, shrink, type PhotoChanges, type PhotoKind } from '../data/photos'
-import { cupStore } from '../data/store'
+import { cupStore, useAiSimulated } from '../data/store'
 import { chime, haptics } from '../feedback'
 import { useVariants } from '../variants/useVariants'
 import { Icon } from './Icon'
@@ -81,10 +81,11 @@ const CAPTURE: { id: Source; label: string; icon: string }[] = [
 ]
 
 function AiMark({ on }: { on: boolean }) {
+  const simulated = useAiSimulated()
   return on ? (
-    <span className="ai-mark" title="Заполнил ИИ, можно поправить">
+    <span className="ai-mark" title={simulated ? 'Подставлен пример, замени на своё' : 'Заполнил ИИ, можно поправить'}>
       <Icon name="spark" />
-      ИИ
+      {simulated ? 'Пример' : 'ИИ'}
     </span>
   ) : null
 }
@@ -123,6 +124,7 @@ interface Props {
 export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const { variants } = useVariants()
   const style = variants.capture
+  const simulated = useAiSimulated()
   const [draft, setDraft] = useState<Draft>(() => (target ? draftOf(target) : { ...EMPTY, ...seed, ...(botDraft && aiFields(botDraft)) }))
   const [ai, setAi] = useState<Set<keyof Draft>>(() => new Set(botDraft ? (Object.keys(aiFields(botDraft)) as (keyof Draft)[]) : []))
   const [phase, setPhase] = useState<'idle' | 'recording' | 'thinking'>('idle')
@@ -312,6 +314,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     <div className="drink-form">
       <h2 className="sheet-title">{target ? 'Правка чаепития' : 'Что ты пил?'}</h2>
       {style !== 'dock' && capture}
+      {simulated && <p className="hint-line">ИИ ещё не подключён: фото, видео и голос подставят пример, а не твой чай.</p>}
 
       <AnimatePresence>
         {phase !== 'idle' && (

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { webApp } from '../telegram'
-import { NO_ABOUT, TYPE_TO_SERVER, failureText, request, requestAll, requestBlob, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
+import { ApiError, NO_ABOUT, TYPE_TO_SERVER, failureText, request, requestAll, requestBlob, serverMode, toCup, upperFirst, type DraftDto, type EveningDto, type FriendDto, type ProfileDto, type TeaDto } from './api'
 import { CUPS as SEED, type Cup, type Daytime, type Place, type TeaType } from './cups'
 import { PHOTO_KINDS, dataUrlOf, type PhotoChanges, type PhotoKind } from './photos'
 
@@ -20,7 +20,8 @@ export interface CupFields {
 
 export interface State {
   cups: Cup[]
-  status: 'loading' | 'ready' | 'error'
+  /** `closed`: the person has no invite. `outside`: the published app was opened without Telegram. */
+  status: 'loading' | 'ready' | 'error' | 'closed' | 'outside'
   /** Why the last refresh failed, empty when it did not: the data on the screen is from before. */
   stale: string
   /** Only in server mode. */
@@ -47,7 +48,14 @@ function loadLocal(): Cup[] {
 const byNewest = (a: Cup, b: Cup) => +b.date - +a.date || b.id.localeCompare(a.id, 'en', { numeric: true })
 
 const EMPTY: State = { cups: [], status: 'loading', stale: '', profile: null, friends: [], drafts: [], catalog: [], pending: [] }
-let state: State = serverMode() ? EMPTY : { ...EMPTY, status: 'ready', cups: loadLocal() }
+
+/** The demo on browser storage is for development. In the published app it would look like a real diary and lose the entries. */
+function initial(): State {
+  if (serverMode()) return EMPTY
+  return import.meta.env.DEV ? { ...EMPTY, status: 'ready', cups: loadLocal() } : { ...EMPTY, status: 'outside' }
+}
+
+let state: State = initial()
 const listeners = new Set<() => void>()
 
 function set(patch: Partial<State>) {
@@ -83,17 +91,18 @@ async function reload() {
     ])
     if (turn === latest) set({ status: 'ready', stale: '', profile, cups: evenings.map(toCup).sort(byNewest), friends, drafts, catalog, pending })
   } catch (error) {
+    if (turn !== latest) return
+    if (error instanceof ApiError && error.status === 403) return set({ status: 'closed' })
     // Data already on the screen stays there: only the first load shows the error screen.
-    if (turn === latest) set(state.status === 'ready' ? { stale: failureText(error, 'Не удалось обновить данные.') } : { status: 'error' })
+    set(state.status === 'ready' ? { stale: failureText(error, 'Не удалось обновить данные.') } : { status: 'error' })
   }
 }
 
-/** Accepts the invite the app was opened with, then loads the data. */
+/** Accepts the invite the app was opened with, then loads the data. The invite goes first: without it a new person is not let in. */
 async function start() {
   const code = webApp.initDataUnsafe?.start_param
   if (code) {
     try {
-      await request('GET', '/api/me')
       await request('POST', '/api/friends/accept', { code })
     } catch {
       /* an old or own invite is ignored */
@@ -215,7 +224,7 @@ export const cupStore = {
   },
   retry() {
     set({ status: 'loading' })
-    return reload()
+    return start()
   },
   /** Reads the data again without hiding what is on the screen. The demo has nothing to read, the notice just goes. */
   refresh: async () => (serverMode() ? reload() : set({ stale: '' })),
@@ -229,3 +238,5 @@ const subscribe = (l: () => void) => {
 export const appState = () => state
 export const useAppState = () => useSyncExternalStore(subscribe, appState)
 export const useCups = () => useAppState().cups
+/** Whether AI answers are samples. The demo has no profile and no AI either. */
+export const useAiSimulated = () => useAppState().profile?.aiSimulated ?? true

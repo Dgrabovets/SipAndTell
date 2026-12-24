@@ -1,13 +1,15 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { serverMode } from '../data/api'
 import { TEA_COLOR, type TeaAbout, type TeaType } from '../data/cups'
+import { useAiSimulated } from '../data/store'
 import { Icon } from './Icon'
 
 const THINKING_MS = 700
 
-/** "About the tea" tab: the AI reference about the tea, preceded by a short loading placeholder. */
+/** "About the tea" tab: the AI reference about the tea. The demo shows a short loading placeholder first. */
 export function AboutTea({ about, type }: { about: TeaAbout; type: TeaType }) {
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!serverMode())
+  const simulated = useAiSimulated()
   const { origin, brew, notes, text, effect, caffeine } = about
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function AboutTea({ about, type }: { about: TeaAbout; type: TeaType }) {
     <div className="details about" style={{ '--tint': TEA_COLOR[type] } as CSSProperties}>
       <p className="ai-badge">
         <Icon name="spark" />
-        Справка от ИИ
+        {simulated ? 'Справка: тестовый текст' : 'Справка от ИИ'}
       </p>
       {loading ? (
         <div className="about-skeleton" aria-busy="true" aria-label="ИИ собирает справку">
@@ -67,7 +69,7 @@ export function AboutTea({ about, type }: { about: TeaAbout; type: TeaType }) {
             <h3>О чае</h3>
             <p>{text}</p>
           </section>
-          <small className="ai-note">{serverMode() ? 'ИИ может ошибаться.' : 'Тестовый текст. Настоящий ответ ИИ появится вместе с сервером, он может ошибаться.'}</small>
+          <small className="ai-note">{simulated ? 'ИИ ещё не подключён, это образец справки.' : 'ИИ может ошибаться.'}</small>
         </>
       )}
     </div>
