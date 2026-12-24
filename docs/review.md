@@ -18,6 +18,7 @@ Fixed:
 - Medium: the webhook read a body of up to 28 MB before checking its secret, so a stranger could load the server. Now a body is at most 1 MB, uploads keep their own limits.
 - Low: a zero character in a text and two identical requests at once gave 500, now 400 and 409.
 - Low: every SQL query was logged and container logs grew without a limit. Now only problems are logged, 30 MB per container.
+- The "I drank" form closed by accident opens again with everything that was in it, until the app is closed. A save repeated after a lost answer updates the same session instead of making a second one.
 - Low: `X-Content-Type-Options: nosniff` on every answer, `.env*` files of any folder stay out of the image build.
 
 Found in order: the Telegram signature check, foreign sessions, drafts and photos, invite codes, moderation rights, no raw HTML in the client, no known vulnerable packages, no secrets in the history.
@@ -25,10 +26,9 @@ Found in order: the Telegram signature check, foreign sessions, drafts and photo
 Still open, most important first:
 
 1. No automatic backup.
-2. Closing the "I drank" form by accident loses what was written. When the answer to a save is lost, a second save makes a duplicate.
-3. A person cannot delete their account and data.
-4. MediatR 14 needs a licence key in production. The vendor's site offers a free one for individuals, renewed yearly. Without it the app works and writes a warning.
-5. There is no Content-Security-Policy: it has to be tried in real Telegram first.
+2. A person cannot delete their account and data.
+3. MediatR 14 needs a licence key in production. The vendor's site offers a free one for individuals, renewed yearly. Without it the app works and writes a warning.
+4. There is no Content-Security-Policy: it has to be tried in real Telegram first.
 
 Decided by the owner on 24 December 2026: the administrator gets no screen for taking access away. Everyone has their own circle, and a stranger who is not a friend sees nobody's ratings. Removing a friend already hides the ratings and replaces both invite links.
 

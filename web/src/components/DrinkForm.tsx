@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { TYPE_FROM_SERVER, failureText, lower, request, serverMode, type DraftDto } from '../data/api'
 import { EFFECT_LABELS, PLACE_LABELS, TEA_COLOR, TIME_LABELS, type Cup, type Daytime, type Place, type TeaType } from '../data/cups'
-import type { DrinkRequest } from '../data/drinkStore'
+import { drinkStore, type DrinkRequest } from '../data/drinkStore'
 import { AXES } from '../data/moods'
 import { photoSide, shrink, type PhotoChanges, type PhotoKind } from '../data/photos'
 import { cupStore, useAiSimulated } from '../data/store'
@@ -29,6 +29,18 @@ interface Draft {
   effects: number[]
   review: string
 }
+
+/** A form that was closed before saving. */
+interface Unsaved {
+  /** Identifier of the future session, it stays the same however many times the form is saved. */
+  id?: string
+  draft: Draft
+  ai: Set<keyof Draft>
+  photos: PhotoChanges
+}
+
+/** Forms closed by accident, until the app is closed: one per edited session, bot draft or tea to drink again, and the empty one. */
+const unsaved = new Map<string, Unsaved>()
 
 const timeNow = (): Daytime => {
   const hour = new Date().getHours()
@@ -122,11 +134,22 @@ interface Props {
 /** The "I drank" form: a photo, a video or a story fill the fields, the person corrects them. */
 export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const simulated = useAiSimulated()
-  const [draft, setDraft] = useState<Draft>(() => (target ? draftOf(target) : { ...EMPTY, ...seed, ...(botDraft && aiFields(botDraft)) }))
-  const [ai, setAi] = useState<Set<keyof Draft>>(() => new Set(botDraft ? (Object.keys(aiFields(botDraft)) as (keyof Draft)[]) : []))
+  const key = target ? `edit ${target.id}` : botDraft ? `draft ${botDraft.id}` : `new ${seed?.name ?? ''}`
+  const [restored] = useState(() => unsaved.has(key))
+  const [first] = useState<Unsaved>(
+    () =>
+      unsaved.get(key) ?? {
+        id: crypto.randomUUID?.(),
+        draft: target ? draftOf(target) : { ...EMPTY, ...seed, ...(botDraft && aiFields(botDraft)) },
+        ai: new Set(botDraft ? (Object.keys(aiFields(botDraft)) as (keyof Draft)[]) : []),
+        photos: {},
+      },
+  )
+  const [draft, setDraft] = useState(first.draft)
+  const [ai, setAi] = useState(first.ai)
   const [phase, setPhase] = useState<'idle' | 'recording' | 'thinking'>('idle')
   const [source, setSource] = useState<Source>('photo')
-  const [photos, setPhotos] = useState<PhotoChanges>({})
+  const [photos, setPhotos] = useState(first.photos)
   const stored: Partial<Record<PhotoKind, () => Promise<Blob>>> = Object.fromEntries((target?.photos ?? []).map((kind) => [kind, () => cupStore.photo(target!.id, kind)]))
   if (botDraft?.hasPhoto) stored.package = () => cupStore.draftPhoto(botDraft.id!)
   const [saving, setSaving] = useState(false)
@@ -152,6 +175,11 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       }
     }
   }, [])
+
+  // Every change is kept, so a form closed by accident opens again as it was.
+  useEffect(() => {
+    if (draft !== first.draft || photos !== first.photos) unsaved.set(key, { id: first.id, draft, ai, photos })
+  }, [key, first, draft, ai, photos])
 
   const edit = (patch: Partial<Draft>) => {
     Object.keys(patch).forEach((key) => touched.current.add(key))
@@ -277,10 +305,12 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     try {
       if (target) await cupStore.update(target, fields, photos)
       // A draft keeps the time the file was sent to the bot.
-      else await cupStore.add(fields, { drankAt: botDraft?.createdAt, draftId: botDraft?.id, photos })
+      else await cupStore.add(fields, { id: first.id, drankAt: botDraft?.createdAt, draftId: botDraft?.id, photos })
+      unsaved.delete(key)
       haptics.success()
       chime()
-      onDone()
+      // Closed while it was being saved: another form may be open by now.
+      if (!closed.current) onDone()
     } catch (e) {
       setError(failureText(e, 'Не сохранилось. Проверь связь и попробуй ещё раз.'))
       setSaving(false)
@@ -309,6 +339,21 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   return (
     <div className="drink-form">
       <h2 className="sheet-title">{target ? 'Правка чаепития' : 'Что ты пил?'}</h2>
+      {restored && (
+        <p className="hint-line">
+          Здесь то, что не сохранилось в прошлый раз.{' '}
+          <button
+            className="restart"
+            disabled={saving}
+            onClick={() => {
+              unsaved.delete(key)
+              drinkStore.restart()
+            }}
+          >
+            Начать заново
+          </button>
+        </p>
+      )}
       {simulated && <p className="hint-line">ИИ ещё не подключён: фото, видео и голос подставят пример, а не твой чай.</p>}
 
       <AnimatePresence>

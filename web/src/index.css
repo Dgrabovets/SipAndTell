@@ -2255,6 +2255,13 @@ body::-webkit-scrollbar,
   height: 44px;
 }
 
+.restart {
+  min-height: 44px;
+  padding: 0;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
 .friend-remove {
   align-self: flex-start;
   min-height: 44px;
