@@ -24,12 +24,13 @@ Found in order: the Telegram signature check, foreign sessions, drafts and photo
 
 Still open, most important first:
 
-1. Nobody can take access away from a member. Invite links have no end date and any member can invite, so one forwarded link cannot be undone.
-2. No automatic backup.
-3. Closing the "I drank" form by accident loses what was written. When the answer to a save is lost, a second save makes a duplicate.
-4. A person cannot delete their account and data.
-5. MediatR 14 needs a licence key in production. The vendor's site offers a free one for individuals, renewed yearly. Without it the app works and writes a warning.
-6. There is no Content-Security-Policy: it has to be tried in real Telegram first.
+1. No automatic backup.
+2. Closing the "I drank" form by accident loses what was written. When the answer to a save is lost, a second save makes a duplicate.
+3. A person cannot delete their account and data.
+4. MediatR 14 needs a licence key in production. The vendor's site offers a free one for individuals, renewed yearly. Without it the app works and writes a warning.
+5. There is no Content-Security-Policy: it has to be tried in real Telegram first.
+
+Decided by the owner on 24 December 2026: the administrator gets no screen for taking access away. Everyone has their own circle, and a stranger who is not a friend sees nobody's ratings. Removing a friend already hides the ratings and replaces both invite links.
 
 ## New in the fourth stage
 
@@ -37,7 +38,7 @@ Still open, most important first:
 - Check: charts for two weeks, a month and all time; the effect of two teas in the catalog.
 - Check: the form and the bot say that the AI is not connected.
 - Decided by Claude («решил сам»), easy to change: invite-only entry, every member can invite; 240 requests a minute and 30 files an hour per person; outside Telegram the built app does not open the demo.
-- Decide: should a removed friend also lose access to the diary? Today they stay a member. Recommendation: leave it for the first friends.
+- Decided: a removed friend keeps their own diary.
 
 ## New in the third stage
 
