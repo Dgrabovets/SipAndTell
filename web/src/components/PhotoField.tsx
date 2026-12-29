@@ -1,4 +1,4 @@
-import { PHOTO_KINDS, PHOTO_LABELS, photoSide, shrink, type PhotoChanges, type PhotoKind } from '../data/photos'
+import { PHOTO_KINDS, PHOTO_LABELS, type PhotoChanges, type PhotoKind } from '../data/photos'
 import { Icon } from './Icon'
 import { PhotoImage } from './PhotoImage'
 
@@ -6,23 +6,21 @@ interface Props {
   /** Photos already saved, with how to load them. */
   stored: Partial<Record<PhotoKind, () => Promise<Blob>>>
   changes: PhotoChanges
-  onChange: (kind: PhotoKind, file: Blob | null) => void
-  onError: (text: string) => void
+  onPick: (kind: PhotoKind, file: File) => void
+  onRemove: (kind: PhotoKind) => void
 }
 
 /** Two places for photos in the form: the packaging and the surroundings. */
-export function PhotoField({ stored, changes, onChange, onError }: Props) {
+export function PhotoField({ stored, changes, onPick, onRemove }: Props) {
   const pick = (kind: PhotoKind, input: HTMLInputElement) => {
     const file = input.files?.[0]
+    // Cleared so the same file can be picked again after a failure.
     input.value = ''
-    if (!file) return
-    shrink(file, photoSide())
-      .then((jpeg) => onChange(kind, jpeg))
-      .catch(() => onError('Не получилось прочитать фото. Выбери другое.'))
+    if (file) onPick(kind, file)
   }
 
   return (
-    <ul className="photo-strip">
+    <ul className="photos">
       {PHOTO_KINDS.map((kind) => {
         const changed = changes[kind]
         const load = changed === undefined ? stored[kind] : changed ? () => Promise.resolve(changed) : undefined
@@ -31,7 +29,7 @@ export function PhotoField({ stored, changes, onChange, onError }: Props) {
             {load ? (
               <span className="photo-box">
                 <PhotoImage key={changed ? 'new' : 'stored'} load={load} alt={PHOTO_LABELS[kind]} />
-                <button className="photo-drop" aria-label={`Убрать фото: ${PHOTO_LABELS[kind]}`} onClick={() => onChange(kind, null)}>
+                <button type="button" className="photo-drop" aria-label={`Убрать фото: ${PHOTO_LABELS[kind]}`} onClick={() => onRemove(kind)}>
                   <Icon name="close" />
                 </button>
               </span>

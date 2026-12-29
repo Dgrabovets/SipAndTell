@@ -7,7 +7,8 @@ export interface DrinkRequest {
   open: boolean
   /** Request number: a new request recreates the form even while the old one is still leaving. */
   id: number
-  seed?: { name: string; type: TeaType }
+  /** The type is absent for a tea that was only searched for. */
+  seed?: { name: string; type?: TeaType }
   edit?: Cup
   /** A draft the bot made, removed after saving. */
   draft?: DraftDto

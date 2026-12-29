@@ -7,6 +7,10 @@ export type Daytime = 'morning' | 'day' | 'evening'
 
 export const PLACE_LABELS: Record<Place, string> = { home: 'Дома', work: 'На работе', friends: 'С друзьями', road: 'В дороге' }
 export const TIME_LABELS: Record<Daytime, string> = { morning: 'Утро', day: 'День', evening: 'Вечер' }
+const TIME_WHEN: Record<Daytime, string> = { morning: 'утром', day: 'днём', evening: 'вечером' }
+
+/** Where and when in words: "дома вечером". */
+export const whereWhen = (place: Place, time: Daytime) => `${PLACE_LABELS[place].toLowerCase()} ${TIME_WHEN[time]}`
 
 export interface Friend {
   /** Telegram identifier, only for friends from the server. */
@@ -28,8 +32,6 @@ export interface TeaAbout {
   caffeine: string
 }
 
-/** Tea effect: seven axes (energised, calmed, warmed, focused, made sleepy, lifted the mood, made nervous),
- *  each person has a strength from 0 to 1 on every axis. */
 /** Names of the seven axes in the order of the session data, in the past tense as in a diary. */
 export const EFFECT_LABELS = ['Взбодрил', 'Успокоил', 'Согрел', 'Собрал мысли', 'Разморило', 'Поднял настроение', 'Взвинтил']
 
@@ -53,7 +55,7 @@ export interface Cup {
   effects: Record<string, number[]>
 }
 
-/** Colour of the dot next to a tea type. The type label is always there, the colour is only a hint. */
+/** Colour of the infusion by tea type. The type is always written too, the colour is only a hint. */
 export const TEA_COLOR: Record<TeaType, string> = {
   Улун: 'var(--tea-oolong)',
   Зелёный: 'var(--tea-green)',
@@ -62,32 +64,20 @@ export const TEA_COLOR: Record<TeaType, string> = {
   Белый: 'var(--tea-white)',
 }
 
-/** The user's own colour on scales and lists. */
-export const YOU_COLOR = 'var(--primary)'
+/** Text on top of the infusion colour. */
+export const TEA_TEXT: Record<TeaType, string> = { Улун: '#1b1204', Зелёный: '#15190a', Пуэр: '#ffffff', Чёрный: '#ffffff', Белый: '#1f1a0c' }
 
 const FRIEND_COLOR = { Аня: '#6fb7e0', Макс: '#b58be6', Лёва: '#e68ba6' }
 
 const friend = (name: keyof typeof FRIEND_COLOR, score: number): Friend => ({ name, score, color: FRIEND_COLOR[name] })
 
-/** Noon n days ago: sample data always looks recent. */
+/** Noon n days ago, but never later than now: sample data always looks recent and older than a new record. */
 const ago = (n: number) => {
   const d = new Date()
   d.setHours(12, 0, 0, 0)
   d.setDate(d.getDate() - n)
-  return d
+  return new Date(Math.min(+d, Date.now() - 60_000))
 }
-
-/** Bright tea type colours for charts: they must be told apart at a glance on a dark background. */
-export const TEA_CHART: Record<TeaType, string> = {
-  Улун: '#f2a33a',
-  Зелёный: '#7ed957',
-  Пуэр: '#d4623f',
-  Чёрный: '#ff5a8a',
-  Белый: '#efe3b8',
-}
-
-/** When two teas of one type are compared, the second one gets turquoise. */
-export const SAME_TYPE = '#3fe0cf'
 
 /** Sample data for the demo. Mood: energetic, joyful, curious, cosy, tired, sad, irritated, anxious. */
 export const CUPS: Cup[] = [
