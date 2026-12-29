@@ -71,12 +71,12 @@ const FRIEND_COLOR = { Аня: '#6fb7e0', Макс: '#b58be6', Лёва: '#e68ba
 
 const friend = (name: keyof typeof FRIEND_COLOR, score: number): Friend => ({ name, score, color: FRIEND_COLOR[name] })
 
-/** Noon n days ago: sample data always looks recent. */
+/** Noon n days ago, but never later than now: sample data always looks recent and older than a new record. */
 const ago = (n: number) => {
   const d = new Date()
   d.setHours(12, 0, 0, 0)
   d.setDate(d.getDate() - n)
-  return d
+  return new Date(Math.min(+d, Date.now() - 60_000))
 }
 
 /** Sample data for the demo. Mood: energetic, joyful, curious, cosy, tired, sad, irritated, anxious. */
