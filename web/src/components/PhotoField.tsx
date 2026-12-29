@@ -22,7 +22,7 @@ export function PhotoField({ stored, changes, onChange, onError }: Props) {
   }
 
   return (
-    <ul className="photo-strip">
+    <ul className="photos">
       {PHOTO_KINDS.map((kind) => {
         const changed = changes[kind]
         const load = changed === undefined ? stored[kind] : changed ? () => Promise.resolve(changed) : undefined
@@ -31,7 +31,7 @@ export function PhotoField({ stored, changes, onChange, onError }: Props) {
             {load ? (
               <span className="photo-box">
                 <PhotoImage key={changed ? 'new' : 'stored'} load={load} alt={PHOTO_LABELS[kind]} />
-                <button className="photo-drop" aria-label={`Убрать фото: ${PHOTO_LABELS[kind]}`} onClick={() => onChange(kind, null)}>
+                <button type="button" className="photo-drop" aria-label={`Убрать фото: ${PHOTO_LABELS[kind]}`} onClick={() => onChange(kind, null)}>
                   <Icon name="close" />
                 </button>
               </span>

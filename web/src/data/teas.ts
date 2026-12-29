@@ -1,4 +1,6 @@
 import type { Cup, TeaAbout, TeaType } from './cups'
+import { mean } from './format'
+import { groupBy } from './group'
 
 /** A tea known from the shared catalog. */
 export interface ListedTea {
@@ -12,13 +14,15 @@ export interface ListedTea {
 export interface Tea extends ListedTea {
   key: string
   count: number
-  /** Average of the user's scores and one score per friend, null when nobody rated it. */
-  rating: number | null
+  /** Average of the user's own scores, null when there are none. */
+  mine: number | null
+  /** Average of the friends' latest scores, null when there are none. */
+  friends: number | null
 }
 
 /** Every session of a tea carries the friends' latest ratings, so each friend is taken once, from the newest session.
  *  `sessions` are newest first. */
-const friendsOf = (sessions: Cup[]) => [...new Map([...sessions].reverse().flatMap((c) => c.friends).map((f) => [f.id ?? f.name, f])).values()]
+export const friendsOf = (sessions: Cup[]) => [...new Map([...sessions].reverse().flatMap((c) => c.friends).map((f) => [f.id ?? f.name, f])).values()]
 
 /** A tea the user scored and a friend rated. */
 export interface SharedRating {
@@ -29,14 +33,7 @@ export interface SharedRating {
 }
 
 /** Sessions by tea, the key is the name in lower case. The order of `cups` is kept. */
-export function byTea(cups: Cup[]): Map<string, Cup[]> {
-  const teas = new Map<string, Cup[]>()
-  for (const cup of cups) {
-    const key = cup.name.toLowerCase()
-    teas.set(key, [...(teas.get(key) ?? []), cup])
-  }
-  return teas
-}
+export const byTea = (cups: Cup[]): Map<string, Cup[]> => groupBy(cups, (cup) => cup.name.toLowerCase())
 
 /** Teas rated by both, once per tea and friend. `cups` are newest first, so is the result. */
 export function sharedRatings(cups: Cup[]): SharedRating[] {
@@ -57,8 +54,11 @@ export function teasOf(cups: Cup[], listed: ListedTea[]): Tea[] {
     rows.set(key, row)
   }
 
-  return [...rows].map(([key, { tea, cups: drunk }]) => {
-    const scores = [...drunk.flatMap((c) => (c.score === null ? [] : [c.score])), ...friendsOf(drunk).map((f) => f.score)]
-    return { ...tea, key, count: drunk.length, rating: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null }
-  })
+  return [...rows].map(([key, { tea, cups: drunk }]) => ({
+    ...tea,
+    key,
+    count: drunk.length,
+    mine: mean(drunk.flatMap((c) => (c.score === null ? [] : [c.score]))),
+    friends: mean(friendsOf(drunk).map((f) => f.score)),
+  }))
 }

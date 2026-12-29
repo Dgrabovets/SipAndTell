@@ -1,213 +1,194 @@
-import { motion } from 'motion/react'
-import { useState } from 'react'
-import { CalendarButton, MonthSheet } from '../components/Calendar'
-import { CupCard } from '../components/CupCard'
-import { CupDetails } from '../components/CupDetails'
-import { Drafts } from '../components/Drafts'
-import { GlassSheet } from '../components/GlassSheet'
-import { Header } from '../components/Header'
-import { Nav, type Tab } from '../components/Nav'
-import { Score } from '../components/Score'
-import { SoundToggle } from '../components/SoundToggle'
-import { SwipeRow } from '../components/SwipeRow'
-import { TEA_COLOR, type Cup } from '../data/cups'
-import { failureText } from '../data/api'
-import { dayGroup } from '../data/days'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { DrinkSheet } from '../components/DrinkSheet'
+import { FriendView } from '../components/FriendView'
+import { Notice } from '../components/Notice'
+import { SessionView } from '../components/SessionView'
+import { Sheet } from '../components/Sheet'
+import { TabBar, type Tab } from '../components/TabBar'
+import { TeaView } from '../components/TeaView'
+import { NO_ABOUT, TYPE_FROM_SERVER, failureText, serverMode } from '../data/api'
+import type { Cup } from '../data/cups'
+import { dayKey } from '../data/days'
 import { drinkStore } from '../data/drinkStore'
+import { friendRows } from '../data/friends'
 import { cupStore, useAppState } from '../data/store'
+import { teasOf } from '../data/teas'
 import { haptics } from '../feedback'
-import { CatalogScreen } from './CatalogScreen'
+import { DiaryScreen } from './DiaryScreen'
 import { FriendsScreen } from './FriendsScreen'
-import { StatsScreen } from './StatsScreen'
+import { SummaryScreen } from './SummaryScreen'
+import { TeasScreen } from './TeasScreen'
 
-const SKELETON_CARDS = 5
+const SKELETON_ROWS = 6
+/** The cups are poured once, when the app opens. */
+const POURING_MS = 1400
 
-/** Cards grouped as "today", "yesterday", "this week" and so on, in list order. */
-function grouped(cups: Cup[]): [string, Cup[]][] {
-  const groups = new Map<string, Cup[]>()
-  for (const cup of cups) {
-    const label = dayGroup(cup.date)
-    groups.set(label, [...(groups.get(label) ?? []), cup])
-  }
-  return [...groups]
-}
+/** Takes the list to a day. */
+const showDay = (key: string) =>
+  document.getElementById(`day-${key}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 
-/** The app screen: navigation, the diary with the weekly summary, calendar and cards, the other sections and the details sheet. */
+/** What the sheet shows. One view leads to another, Back returns to the previous one. */
+type View = { kind: 'session' | 'tea' | 'friend'; key: string | number }
+
+/** The whole app: four sections with the bar below, one sheet for a session, a tea or a friend, and the record form. */
 export function Home() {
-  const { cups, status, stale, drafts } = useAppState()
-  const order = new Map(cups.map((c, i) => [c.id, i]))
+  const { cups, status, stale, catalog, friends: serverFriends } = useAppState()
   const [tab, setTab] = useState<Tab>('diary')
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [shown, setShown] = useState(false)
-  const [month, setMonth] = useState(false)
-  const [from, setFrom] = useState<'top' | 'bottom'>('top')
+  const [views, setViews] = useState<View[]>([])
+  const [fresh, setFresh] = useState<string | null>(null)
+  const [pouring, setPouring] = useState(true)
   const [toDelete, setToDelete] = useState<Cup | null>(null)
   const [deleteError, setDeleteError] = useState('')
-  // The cup stays in state while the sheet slides away, otherwise its content would vanish first.
-  const opened = cups.find((c) => c.id === openId)
+  /** Where every section was left. */
+  const scroll = useRef<Partial<Record<Tab, number>>>({})
+  const known = useRef<Set<string> | null>(null)
 
-  /** From the calendar the ripple enters the details from the bottom, from the diary from the top. */
-  const open = (id: string, edge: 'top' | 'bottom' = 'top') => {
-    setFrom(edge)
-    setOpenId(id)
-    setShown(true)
+  const teas = teasOf(
+    cups,
+    catalog.map((t) => ({ name: t.name, type: TYPE_FROM_SERVER[t.type], about: t.about ?? NO_ABOUT, pending: t.status !== 'Confirmed' })),
+  )
+  const friends = friendRows(cups, serverMode() ? serverFriends : [])
+
+  const go = (next: Tab) => {
+    if (next === tab) return window.scrollTo({ top: 0, behavior: 'smooth' })
+    scroll.current[tab] = window.scrollY
+    setTab(next)
   }
+  useLayoutEffect(() => {
+    window.scrollTo(0, scroll.current[tab] ?? 0)
+  }, [tab])
 
+  useEffect(() => {
+    if (status !== 'ready') return
+    const timer = setTimeout(() => setPouring(false), POURING_MS)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  // A session that was just saved is shown in the diary, wherever it was started from.
+  useEffect(() => {
+    if (status !== 'ready') return
+    const added = known.current && cups.find((c) => !known.current!.has(c.id))
+    known.current = new Set(cups.map((c) => c.id))
+    if (!added) return
+    setViews([])
+    setFresh(added.id)
+    scroll.current.diary = 0
+    setTab('diary')
+    // Today is on top anyway, together with the week.
+    const timer = setTimeout(() => (dayKey(added.date) === dayKey(new Date()) ? window.scrollTo({ top: 0, behavior: 'smooth' }) : showDay(dayKey(added.date))), 50)
+    return () => clearTimeout(timer)
+  }, [cups, status])
+
+  const open = (view: View) => setViews((v) => [...v, view])
+  const openCup = (cup: Cup) => open({ kind: 'session', key: cup.id })
+  const close = () => setViews([])
+  const drink = (name: string, type: Cup['type']) => {
+    close()
+    drinkStore.open({ name, type })
+  }
   const askDelete = (cup: Cup) => {
     setDeleteError('')
     setToDelete(cup)
   }
-
   const remove = async () => {
     if (!toDelete) return
     try {
       await cupStore.remove(toDelete.id)
       haptics.warning()
       setToDelete(null)
-      setShown(false)
+      close()
     } catch (e) {
       setDeleteError(failureText(e, 'Не удалилось. Проверь связь и попробуй ещё раз.'))
     }
   }
 
+  const view = views.at(-1)
+  const cup = view?.kind === 'session' ? cups.find((c) => c.id === view.key) : undefined
+  const tea = view?.kind === 'tea' ? teas.find((t) => t.key === view.key) : undefined
+  const friend = view?.kind === 'friend' ? friends.find((f) => f.key === view.key) : undefined
+
+  if (status === 'closed')
+    return (
+      <Notice title="Дневник по приглашению" action={{ label: 'Проверить ещё раз', run: () => cupStore.retry() }}>
+        Попроси у друга ссылку-приглашение и открой дневник по ней.
+      </Notice>
+    )
+  if (status === 'outside') return <Notice title="Открой дневник в Telegram">Он запускается кнопкой в боте.</Notice>
+  if (status === 'error')
+    return (
+      <Notice title="Дневник не загрузился" action={{ label: 'Загрузить ещё раз', run: () => cupStore.retry() }}>
+        Проверь связь. Если не поможет, открой приложение из бота заново.
+      </Notice>
+    )
+
   return (
     <>
-      {status !== 'closed' && status !== 'outside' && <Nav active={tab} onChange={setTab} />}
-
-      {status === 'closed' && (
-        <div className="empty">
-          <b>Дневник по приглашению</b>
-          Попроси у друга ссылку-приглашение и открой дневник по ней.
-          <button className="glass-btn retry" onClick={() => cupStore.retry()}>
-            Проверить ещё раз
-          </button>
-        </div>
-      )}
-      {status === 'outside' && (
-        <p className="empty">
-          <b>Открой дневник в Telegram</b>
-          Он запускается кнопкой в боте.
-        </p>
-      )}
-
-      {status === 'loading' && (
-        <ul className="list skeleton-list" aria-busy="true" aria-label="Загружаю дневник">
-          {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-            <li key={i} className="skeleton" />
-          ))}
-        </ul>
-      )}
-      {status === 'error' && (
-        <div className="empty">
-          <b>Не получилось загрузить</b>
-          Проверь связь или открой приложение из бота ещё раз.
-          <button className="glass-btn retry" onClick={() => cupStore.retry()}>
-            Повторить
-          </button>
-        </div>
-      )}
-
-      {status === 'ready' && stale && (
-        <div className="form-error" role="alert">
-          {stale}
-          <button className="glass-btn retry" onClick={() => cupStore.refresh()}>
-            Обновить
-          </button>
-        </div>
-      )}
-
-      {status === 'ready' && (
-        <>
-          {tab === 'friends' && <FriendsScreen />}
-          {tab === 'catalog' && <CatalogScreen />}
-          {tab === 'stats' && <StatsScreen />}
-        </>
-      )}
-
-      {status === 'ready' && tab === 'diary' && (
-        <>
-          <Header
-            action={
-              <div className="head-actions">
-                <SoundToggle />
-                <CalendarButton onClick={() => setMonth(true)} />
-              </div>
-            }
-          />
-          <Drafts drafts={drafts} />
-          {cups.length === 0 && (
-            <p className="empty">
-              <b>Дневник пока пуст</b>
-              Нажми плюс внизу, сфотографируй чай или расскажи о нём голосом.
-            </p>
-          )}
-          {grouped(cups).map(([label, group]) => (
-            <section key={label}>
-              <h2 className="day-label">{label}</h2>
-              <ul className="list">
-                {group.map((cup) => {
-                  const i = order.get(cup.id) ?? 0
-                  return (
-                    <motion.li key={cup.id} initial={{ opacity: 0, x: -70 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.12 + Math.min(i, 10) * 0.08, type: 'spring', stiffness: 260, damping: 24 }}>
-                      <SwipeRow onEdit={() => drinkStore.edit(cup)} onDelete={() => askDelete(cup)}>
-                        <CupCard cup={cup} index={Math.min(i, 10)} onOpen={() => open(cup.id)} />
-                      </SwipeRow>
-                    </motion.li>
-                  )
-                })}
-              </ul>
-            </section>
-          ))}
-        </>
-      )}
-
-      <MonthSheet open={month} onClose={() => setMonth(false)} onOpenCup={(id) => open(id, 'bottom')} />
-
-      <GlassSheet open={shown && !!opened} label={opened?.name ?? ''} tint={opened && TEA_COLOR[opened.type]} rippleFrom={from} onClose={() => setShown(false)}>
-        {opened && (
+      <main className="screen" data-pouring={pouring} key={tab}>
+        {stale && (
+          <div className="alert" role="alert">
+            {stale}
+            <button className="text-btn" onClick={() => cupStore.refresh()}>
+              Обновить
+            </button>
+          </div>
+        )}
+        {status === 'loading' ? (
+          <ul className="rows skeleton" aria-busy="true" aria-label="Загружаю дневник">
+            {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+              <li key={i}>
+                <i />
+                <span />
+              </li>
+            ))}
+          </ul>
+        ) : (
           <>
-            <div className="sheet-head">
-              <div>
-                <h2 className="sheet-title">{opened.name}</h2>
-                <p className="sheet-sub">{opened.type}</p>
-              </div>
-              <Score value={opened.score} shape="arc" size={68} delay={0.2} />
-            </div>
-            <CupDetails
-              cup={opened}
-              actions={{
-                onAgain: () => {
-                  setShown(false)
-                  drinkStore.open({ name: opened.name, type: opened.type })
-                },
-                onEdit: () => {
-                  setShown(false)
-                  drinkStore.edit(opened)
-                },
-                onDelete: () => askDelete(opened),
-              }}
-            />
+            {tab === 'diary' && <DiaryScreen fresh={fresh} onDay={showDay} onOpen={openCup} onDelete={askDelete} />}
+            {tab === 'teas' && <TeasScreen teas={teas} onOpen={(t) => open({ kind: 'tea', key: t.key })} />}
+            {tab === 'friends' && <FriendsScreen friends={friends} onOpen={(f) => open({ kind: 'friend', key: f.key })} />}
+            {tab === 'summary' && <SummaryScreen onOpen={openCup} onTea={(key) => open({ kind: 'tea', key })} />}
           </>
         )}
-      </GlassSheet>
+      </main>
 
-      <GlassSheet open={!!toDelete} label="Удалить чаепитие" narrow onClose={() => setToDelete(null)}>
-        <h2 className="sheet-title">Удалить чаепитие?</h2>
-        <p className="sheet-sub">{toDelete?.name}. Вернуть его будет нельзя.</p>
+      <TabBar active={tab} onChange={go} onAdd={() => drinkStore.open()} />
+
+      <Sheet open={!!(cup || tea || friend)} title={(cup ?? tea ?? friend)?.name ?? ''} view={`${view?.kind} ${view?.key}`} onClose={close} onBack={views.length > 1 ? () => setViews((v) => v.slice(0, -1)) : undefined} tall>
+        {cup && (
+          <SessionView
+            key={cup.id}
+            cup={cup}
+            onTea={() => open({ kind: 'tea', key: cup.name.toLowerCase() })}
+            onAgain={() => drink(cup.name, cup.type)}
+            onEdit={() => {
+              close()
+              drinkStore.edit(cup)
+            }}
+            onDelete={() => askDelete(cup)}
+          />
+        )}
+        {tea && <TeaView key={tea.key} tea={tea} onOpen={openCup} onDrink={() => drink(tea.name, tea.type)} />}
+        {friend && <FriendView key={friend.key} friend={friend} onOpen={openCup} onRemoved={close} />}
+      </Sheet>
+
+      <DrinkSheet />
+
+      <Sheet open={!!toDelete} title="Удалить запись?" onClose={() => setToDelete(null)}>
+        <p className="lead">«{toDelete?.name}» исчезнет вместе с отзывом и фото. Вернуть не получится.</p>
         {deleteError && (
-          <p className="form-error" role="alert">
+          <p className="alert" role="alert">
             {deleteError}
           </p>
         )}
-        <div className="confirm-row">
-          <button className="glass-btn" onClick={() => setToDelete(null)}>
+        <div className="pair">
+          <button className="btn soft" onClick={() => setToDelete(null)}>
             Оставить
           </button>
-          <button className="glass-btn danger" onClick={remove}>
+          <button className="btn danger" onClick={remove}>
             Удалить
           </button>
         </div>
-      </GlassSheet>
+      </Sheet>
     </>
   )
 }
