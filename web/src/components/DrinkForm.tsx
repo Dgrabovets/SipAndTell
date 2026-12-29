@@ -114,6 +114,8 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const stored: Partial<Record<PhotoKind, () => Promise<Blob>>> = Object.fromEntries((target?.photos ?? []).map((kind) => [kind, () => cupStore.photo(target!.id, kind)]))
   if (botDraft?.hasPhoto) stored.package = () => cupStore.draftPhoto(botDraft.id!)
   const [saving, setSaving] = useState(false)
+  /** How many photos are being prepared. */
+  const [preparing, setPreparing] = useState(0)
   const [error, setError] = useState('')
   /** Fields changed by hand since the capture began: the AI answer leaves them alone. */
   const touched = useRef(new Set<string>())
@@ -146,20 +148,26 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     onError: setError,
   })
 
+  /** Makes a photo smaller and attaches it. Saving waits for this, a slow phone needs a second or two. */
+  const attach = (kind: PhotoKind, file: File) => {
+    setPreparing((n) => n + 1)
+    return shrink(file, photoSide())
+      .then((jpeg) => setPhotos((p) => ({ ...p, [kind]: jpeg })))
+      .finally(() => setPreparing((n) => n - 1))
+  }
+
   const pickFile = (from: Source, input: HTMLInputElement) => {
     const file = capture.pick(from, input)
     // The photo of the tea is also kept as the packaging photo, unless that place is taken. The person can remove it.
-    if (!file || from !== 'photo' || stored.package) return
-    shrink(file, photoSide())
-      .then((jpeg) => setPhotos((p) => (p.package ? p : { ...p, package: jpeg })))
-      .catch(() => {
-        /* an unreadable picture is not kept, the analysis still runs */
-      })
+    if (!file || from !== 'photo' || stored.package || photos.package) return
+    attach('package', file).catch(() => {
+      /* an unreadable picture is not kept, the analysis still runs */
+    })
   }
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    if (!draft.type || saving) return
+    if (!draft.type || saving || preparing > 0) return
     setSaving(true)
     setError('')
     const fields = { name: draft.name.trim(), type: draft.type, score: draft.score, mood: draft.mood, effects: draft.effects, place: draft.place, time: draft.time, review: draft.review }
@@ -183,6 +191,12 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const words = (labels: string[], values: number[]) => wordsOf(labels, values).slice(0, 3).join(', ') || 'Не отмечено'
   const photoCount = PHOTO_KINDS.filter((kind) => (photos[kind] === undefined ? stored[kind] : photos[kind])).length
   const chosen = draft.name && draft.type ? { name: draft.name, type: draft.type } : null
+
+  const alert = error && (
+    <p className="alert" role="alert">
+      {error}
+    </p>
+  )
 
   const captureRow = (sources: Source[]) =>
     capturing && (
@@ -286,21 +300,18 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
               {!target && !botDraft && <Seg label="День" options={DAYS} value={draft.day} onChange={(day) => edit({ day })} />}
             </Part>
             <Part title="Фото" summary={photoCount ? `Приложено: ${photoCount}` : 'Упаковка и обстановка, видишь только ты'}>
-              <PhotoField stored={stored} changes={photos} onChange={(kind, file) => setPhotos((p) => ({ ...p, [kind]: file }))} onError={setError} />
+              <PhotoField stored={stored} changes={photos} onPick={(kind, file) => attach(kind, file).catch(() => setError('Не получилось прочитать фото. Выбери другое.'))} onRemove={(kind) => setPhotos((p) => ({ ...p, [kind]: null }))} />
             </Part>
           </div>
         </>
       )}
 
-      {error && (
-        <p className="alert" role="alert">
-          {error}
-        </p>
-      )}
+      {!chosen && alert}
       {chosen && (
         <footer className="sheet-foot">
-          <button className="btn main" disabled={saving || capture.phase !== 'idle'}>
-            {saving ? 'Сохраняю' : 'Сохранить'}
+          {alert}
+          <button className="btn main" disabled={saving || preparing > 0 || capture.phase !== 'idle'}>
+            {saving ? 'Сохраняю' : preparing > 0 ? 'Готовлю фото' : 'Сохранить'}
           </button>
         </footer>
       )}

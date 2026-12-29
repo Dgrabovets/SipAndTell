@@ -479,8 +479,7 @@ small {
 }
 
 /* The darkest and the lightest tea need an edge on both grounds. */
-.day i,
-.score-fill {
+.day i {
   box-shadow: 0 0 0 1px var(--line);
 }
 
@@ -756,6 +755,15 @@ small {
 
 .sheet-foot .btn {
   flex: 1;
+}
+
+.sheet-foot:has(.alert) {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sheet-foot .alert {
+  width: 100%;
 }
 
 /* Fields */
@@ -1642,6 +1650,16 @@ dd {
   min-height: 56dvh;
   padding: 32px 24px;
   text-align: center;
+}
+
+/* Without the rest of the app the reason stands in the middle of the screen. */
+#root > .notice {
+  min-height: 100dvh;
+}
+
+.sample {
+  display: flex;
+  gap: 8px;
 }
 
 .notice h2 {

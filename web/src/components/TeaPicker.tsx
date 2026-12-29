@@ -68,6 +68,8 @@ export function TeaPicker({ name, type, onPick }: Props) {
         <Icon name="search" />
         <input
           type="search"
+          // Nothing to choose from yet: the keyboard opens at once.
+          autoFocus={teas.length === 0}
           placeholder="Название чая"
           aria-label="Название чая"
           maxLength={200}

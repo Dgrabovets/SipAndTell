@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Cup as CupSign } from '../components/Cup'
 import { CupRow } from '../components/CupRow'
 import { DayStrip } from '../components/DayStrip'
 import { Drafts } from '../components/Drafts'
@@ -31,8 +32,18 @@ export function DiaryScreen({ fresh, onDay, onOpen, onDelete }: Props) {
       <DayStrip cups={cups} onPick={onDay} />
       <Drafts drafts={drafts} />
       {cups.length === 0 && drafts.length === 0 && (
-        <Notice title="Здесь будет твой чай" action={{ label: 'Записать первый', run: () => drinkStore.open() }}>
-          Чай и оценка от 1 до 10, этого хватит. Чем полнее чашка, тем больше понравилось.
+        <Notice
+          title="Здесь будет твой чай"
+          action={{ label: 'Записать первый', run: () => drinkStore.open() }}
+          art={
+            <div className="sample">
+              <CupSign type="Зелёный" score={1} size={72} />
+              <CupSign type="Улун" score={6} size={72} />
+              <CupSign type="Чёрный" score={10} size={72} />
+            </div>
+          }
+        >
+          Чем полнее чашка, тем больше понравилось. Для записи хватит названия и оценки.
         </Notice>
       )}
       {[...groupBy(cups, (c) => dayKey(c.date))].map(([key, group]) => (
