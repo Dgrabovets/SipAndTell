@@ -1,5 +1,4 @@
-import { motion } from 'motion/react'
-import { useId } from 'react'
+import type { CSSProperties } from 'react'
 
 interface Props<T extends string> {
   label: string
@@ -12,13 +11,14 @@ interface Props<T extends string> {
 
 /** One choice out of a few, the mark slides to the chosen one. */
 export function Seg<T extends string>({ label, options, value, onChange, columns = options.length }: Props<T>) {
-  const id = useId()
+  const chosen = options.findIndex((option) => option.id === value)
+  const place = { '--columns': columns, '--rows': Math.ceil(options.length / columns), '--column': chosen % columns, '--row': Math.floor(chosen / columns) }
   return (
-    <div className="seg" role="radiogroup" aria-label={label} style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}>
+    <div className="seg" role="radiogroup" aria-label={label} style={place as CSSProperties}>
+      <i className="seg-mark" aria-hidden />
       {options.map((option) => (
         <button key={option.id} type="button" role="radio" aria-checked={option.id === value} onClick={() => onChange(option.id)}>
-          {option.id === value && <motion.i className="seg-mark" layoutId={id} transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-          <span>{option.label}</span>
+          {option.label}
         </button>
       ))}
     </div>

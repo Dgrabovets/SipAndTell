@@ -59,6 +59,9 @@ const timeNow = (): Daytime => {
 
 const empty = (place: Place): Draft => ({ name: '', type: null, score: null, place, time: timeNow(), day: 'today', mood: AXES.map(() => 0), effects: EFFECT_LABELS.map(() => 0), review: '' })
 
+/** Nothing a person would miss: the place and the time are filled by the app itself. */
+const isBlank = (d: Draft) => !d.name && d.score === null && !d.review && ![...d.mood, ...d.effects].some((v) => v > 0)
+
 const draftOf = (cup: Session): Draft => ({ name: cup.name, type: cup.type, score: cup.score, place: cup.place, time: cup.time, day: 'today', mood: cup.mood, effects: cup.effects['Ты'], review: cup.review })
 
 /** The fields the AI actually determined, in the form's shape. */
@@ -120,10 +123,11 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   /** Fields changed by hand since the capture began: the AI answer leaves them alone. */
   const touched = useRef(new Set<string>())
 
-  // Every change is kept, so a form closed by accident opens again as it was.
+  // Every change is kept, so a form closed by accident opens again as it was. An emptied form has nothing to keep.
   useEffect(() => {
-    if (draft !== first.draft || photos !== first.photos) unsaved.set(key, { id: first.id, draft, ai, photos })
-  }, [key, first, draft, ai, photos])
+    if (!target && isBlank(draft) && Object.keys(photos).length === 0) unsaved.delete(key)
+    else if (draft !== first.draft || photos !== first.photos) unsaved.set(key, { id: first.id, draft, ai, photos })
+  }, [key, target, first, draft, ai, photos])
 
   const edit = (patch: Partial<Draft>) => {
     Object.keys(patch).forEach((field) => touched.current.add(field))

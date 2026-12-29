@@ -28,6 +28,7 @@ const SPRING = { type: 'spring', stiffness: 420, damping: 40 } as const
  *  Closed by the button, by dragging the heading down, by a tap outside, by Telegram's Back or by Escape. */
 export function Sheet({ open, title, onClose, onBack, children, tall, view }: Props) {
   const controls = useDragControls()
+  const sheet = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   // A sheet opened later lies above, whatever the order in the page.
   const [layer, setLayer] = useState(0)
@@ -73,6 +74,16 @@ export function Sheet({ open, title, onClose, onBack, children, tall, view }: Pr
     }
   }, [open])
 
+  // The keyboard and a screen reader go into the sheet and return to where they were.
+  useEffect(() => {
+    if (!open) return
+    const before = document.activeElement
+    if (!sheet.current?.contains(before)) sheet.current?.focus({ preventScroll: true })
+    return () => {
+      if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
+    }
+  }, [open])
+
   useEffect(() => {
     body.current?.scrollTo(0, 0)
   }, [view])
@@ -83,7 +94,9 @@ export function Sheet({ open, title, onClose, onBack, children, tall, view }: Pr
         <div className="sheet-layer" style={{ zIndex: 20 + layer }}>
           <motion.div className="sheet-shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} />
           <motion.div
+            ref={sheet}
             className={tall ? 'sheet tall' : 'sheet'}
+            tabIndex={-1}
             role="dialog"
             aria-modal
             aria-label={title}

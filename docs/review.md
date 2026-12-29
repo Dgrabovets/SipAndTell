@@ -1,6 +1,4 @@
-# Review list, 24 December 2026
-
-The design questions are closed: on 24 December 2026 the owner chose variant A in all nine questions of [design-review.html](design-review.html). What is left below is behaviour, hosting and checks.
+# Review list, 30 December 2026
 
 **Check** means: open it and confirm it behaves as described. **Decide** means: your choice is needed.
 
@@ -52,46 +50,16 @@ Decided by the owner on 24 December 2026: the administrator gets no screen for t
 - Decide: "Общих чаёв" on the friends screen counts teas, not sessions. Keep it?
 - Decide: the ideas that wait for you are listed in [PLAN.md](../PLAN.md).
 
-## Interface
+## Interface, redesigned on 30 December 2026
 
-### 1. Diary
+The rules and the reasons are in [ELEMENTS.md](ELEMENTS.md).
 
-- Check: cards and day groups; the week summary; the calendar (month switch, "today" button, cups of a day); swipe to edit and delete; sound switch.
-- Check (new): skeleton cards while loading and the "retry" block. Visible with a server only; stop the server to see the error.
-- Check (new): the empty diary text.
-
-### 2. Session details
-
-- Check: mood radar motion per mood; friends' score scale; "Effect" tab (both modes); "About the tea" tab.
-- Check (new): the review block is hidden when there is no review; "again", "edit", "share", "delete".
-- Decide: the sample "About the tea" texts are written by hand. Keep them for the demo?
-
-### 3. "I drank" form
-
-- Check: photo and video open the camera; voice records on a real phone (tap, talk, tap); fields marked "Пример" ("ИИ" with a real model); saving without a score; the tea cannot be changed while editing.
-
-### 4. Friends
-
-- Check (new, server): the list, comparison bars, "remove" with a second tap, accepting an invite link.
+- Check on a phone in Telegram: the light and the dark theme, Back with one and two sheets, the keyboard in the form, sliding over the score, swiping a row, haptics.
+- Check: the six situations from the table in [ELEMENTS.md](ELEMENTS.md).
+- Check (server): drafts from the bot on top of the diary, new teas for the administrator in "Чаи", the invite button in "Друзья".
+- Decide: the points under "Decided by Claude" in [ELEMENTS.md](ELEMENTS.md).
 - Decide: friends see your score and effects for a tea of the same name, never your review. Keep this rule?
-
-### 5. Catalog and moderation
-
-- Check: search and type filter; the tea sheet; "drink this tea".
 - Decide: approving a tea that already exists merges the two. A rejected tea stays visible to its author. Keep both?
-
-### 6. Charts
-
-- Check: sessions by day or by month, scores by type, mood map, time and place, you and friends.
-- Decide: are these the right blocks?
-
-### 7. Bot drafts
-
-- Check: dashed cards on top of the diary, tap to open, cross to remove.
-
-### 8. Phone behaviour
-
-- Check inside Telegram: haptics on save and delete, the Back button, safe areas, speed of the blur on your phone.
 
 ## Logic and everything else
 
@@ -120,7 +88,7 @@ Decided by the owner on 24 December 2026: the administrator gets no screen for t
 ### 13. Code
 
 - C#: `Application`, `Infrastructure`, `Server`, `Server.Tests`; one public type per file; English XML comments and regions. Python tools: English docstrings and regions.
-- Decide: project `CLAUDE.md` still says you merge pull requests and lists old design facts. Update it?
+- Decide: project `CLAUDE.md` still says you merge pull requests. Update it?
 - Decide: the code style skill now asks for English comments (it asked for Russian before).
 - Not done: the web client keeps its own folder layout and has several components per file, unlike the style skill.
 

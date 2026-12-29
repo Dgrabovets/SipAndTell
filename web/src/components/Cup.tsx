@@ -16,7 +16,7 @@ interface Props {
  *  It repeats what is written next to it, so it is hidden from screen readers. */
 export function Cup({ type, score, size = 44, children }: Props) {
   return (
-    <svg className="cup" viewBox="-32 -32 64 64" width={size} height={size} style={{ '--liquor': type ? TEA_COLOR[type] : 'var(--ink-2)' } as CSSProperties} aria-hidden>
+    <svg className="cup" viewBox="-32 -32 64 64" width={size} height={size} style={{ '--liquor': type ? TEA_COLOR[type] : 'var(--well)' } as CSSProperties} aria-hidden>
       <circle className="cup-rim" r="31" />
       <circle className="cup-ring" r="27.5" />
       <circle className="cup-bowl" r={BOWL} />

@@ -2,7 +2,7 @@ import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { useRef, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
-const OPEN = -128
+const OPEN = -140
 /** Dragged or flicked further than this, the row stays open. */
 const STAY_PX = -48
 const STAY_SPEED = -400

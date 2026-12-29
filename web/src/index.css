@@ -33,6 +33,9 @@
   --safe: env(safe-area-inset-bottom, 0px);
   --flared: 'FLAR' 100;
   --settle: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --slide: cubic-bezier(0.25, 1.1, 0.4, 1);
+  /* Column of the main action in the bar. */
+  --add: 76px;
 
   color-scheme: light;
 }
@@ -343,18 +346,20 @@ small {
 /* Swipe */
 .swipe {
   position: relative;
+  margin: 0 calc(-1 * var(--side));
   overflow: hidden;
 }
 
 .swipe-face {
   position: relative;
+  padding: 0 var(--side);
   background: var(--ground);
   touch-action: pan-y;
 }
 
 .swipe-actions {
   position: absolute;
-  inset: 0 0 0 auto;
+  inset: 0 var(--side) 0 auto;
   display: grid;
   grid-template-columns: 60px 60px;
   gap: 8px;
@@ -602,7 +607,7 @@ small {
   z-index: 10;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) 76px repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)) var(--add) repeat(2, minmax(0, 1fr));
   align-items: center;
   max-width: 480px;
   height: calc(var(--bar) + var(--safe));
@@ -644,17 +649,24 @@ small {
   font-weight: 600;
 }
 
-.tab > :not(.tab-mark) {
-  position: relative;
-}
-
 .tab-mark {
   position: absolute;
-  top: 3px;
-  width: 56px;
+  top: 6px;
+  left: 6px;
+  width: calc((100% - 12px - var(--add)) / 4);
   height: 32px;
+  transform: translateX(calc(var(--place) * 100% + var(--past-add) * var(--add)));
+  transition: transform 0.3s var(--slide);
+}
+
+.tab-mark::before {
+  display: block;
+  width: 56px;
+  height: 100%;
+  margin: 0 auto;
   border-radius: 16px;
   background: color-mix(in srgb, var(--action-ink) 14%, transparent);
+  content: '';
 }
 
 .tab-add {
@@ -729,16 +741,29 @@ small {
   gap: 16px;
   min-height: 0;
   padding: 10px 20px calc(20px + var(--safe));
-  /* Content goes softly under the heading instead of being cut. */
-  -webkit-mask-image: linear-gradient(transparent, #000 10px);
-  mask-image: linear-gradient(transparent, #000 10px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
 
+/* Content goes softly under the heading instead of being cut. */
+.sheet-body::before {
+  position: sticky;
+  z-index: 3;
+  top: -10px;
+  flex: none;
+  height: 12px;
+  margin: -10px -20px -18px;
+  background: linear-gradient(var(--paper), transparent);
+  content: '';
+}
+
 .sheet.tall .sheet-body {
   padding-bottom: 0;
+}
+
+.sheet:focus {
+  outline: none;
 }
 
 .sheet-foot {
@@ -849,8 +874,9 @@ small {
 }
 
 .seg {
+  position: relative;
   display: grid;
-  gap: 2px;
+  grid-template-columns: repeat(var(--columns), 1fr);
   padding: 4px;
   border-radius: 16px;
   background: var(--field);
@@ -867,15 +893,16 @@ small {
   text-align: center;
 }
 
-.seg button > span {
-  position: relative;
-}
-
 .seg-mark {
   position: absolute;
-  inset: 0;
+  top: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--columns));
+  height: calc((100% - 8px) / var(--rows));
   border-radius: 12px;
   background: var(--action);
+  transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%));
+  transition: transform 0.3s var(--slide);
 }
 
 .seg [aria-checked='true'] {

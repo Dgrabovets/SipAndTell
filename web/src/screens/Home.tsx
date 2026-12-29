@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DrinkSheet } from '../components/DrinkSheet'
 import { FriendView } from '../components/FriendView'
 import { Notice } from '../components/Notice'
@@ -20,12 +20,21 @@ import { SummaryScreen } from './SummaryScreen'
 import { TeasScreen } from './TeasScreen'
 
 const SKELETON_ROWS = 6
+/** Sessions of the diary drawn at once. */
+const PORTION = 40
 /** The cups are poured once, when the app opens. */
 const POURING_MS = 1400
 
-/** Takes the list to a day. */
-const showDay = (key: string) =>
-  document.getElementById(`day-${key}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+/** Screens away from which scrolling would only be a blur. */
+const FAR = 3
+
+/** Takes the list to a day: a near one is scrolled to, a far one opens at once. */
+function showDay(key: string) {
+  const day = document.getElementById(`day-${key}`)
+  if (!day) return
+  const far = Math.abs(day.getBoundingClientRect().top) > FAR * window.innerHeight
+  day.scrollIntoView({ block: 'start', behavior: far || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
 
 /** What the sheet shows. One view leads to another, Back returns to the previous one. */
 type View = { kind: 'session' | 'tea' | 'friend'; key: string | number }
@@ -37,6 +46,8 @@ export function Home() {
   const [views, setViews] = useState<View[]>([])
   const [fresh, setFresh] = useState<string | null>(null)
   const [pouring, setPouring] = useState(true)
+  const [limit, setLimit] = useState(PORTION)
+  const showMore = useCallback(() => setLimit((n) => n + PORTION), [])
   const [toDelete, setToDelete] = useState<Cup | null>(null)
   const [deleteError, setDeleteError] = useState('')
   /** Where every section was left. */
@@ -78,6 +89,13 @@ export function Home() {
     const timer = setTimeout(() => (dayKey(added.date) === dayKey(new Date()) ? window.scrollTo({ top: 0, behavior: 'smooth' }) : showDay(dayKey(added.date))), 50)
     return () => clearTimeout(timer)
   }, [cups, status])
+
+  /** The day may be further down than what is drawn so far. */
+  const goToDay = (key: string) => {
+    const last = cups.findLastIndex((c) => dayKey(c.date) === key)
+    setLimit((n) => Math.max(n, last + 1 + PORTION))
+    requestAnimationFrame(() => showDay(key))
+  }
 
   const open = (view: View) => setViews((v) => [...v, view])
   const openCup = (cup: Cup) => open({ kind: 'session', key: cup.id })
@@ -143,7 +161,7 @@ export function Home() {
           </ul>
         ) : (
           <>
-            {tab === 'diary' && <DiaryScreen fresh={fresh} onDay={showDay} onOpen={openCup} onDelete={askDelete} />}
+            {tab === 'diary' && <DiaryScreen limit={limit} onMore={showMore} fresh={fresh} onDay={goToDay} onOpen={openCup} onDelete={askDelete} />}
             {tab === 'teas' && <TeasScreen teas={teas} onOpen={(t) => open({ kind: 'tea', key: t.key })} />}
             {tab === 'friends' && <FriendsScreen friends={friends} onOpen={(f) => open({ kind: 'friend', key: f.key })} />}
             {tab === 'summary' && <SummaryScreen onOpen={openCup} onTea={(key) => open({ kind: 'tea', key })} />}

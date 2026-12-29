@@ -10,7 +10,7 @@ import { drinkStore } from '../data/drinkStore'
 import { bestFor } from '../data/effects'
 import { mean, plural, shortDecimal } from '../data/format'
 import { groupBy } from '../data/group'
-import { AXES, describeMood } from '../data/moods'
+import { AXES, describeMood, topMoods } from '../data/moods'
 import { PERIODS, trayOf, within, type Period } from '../data/period'
 import { progressOf } from '../data/progress'
 import { useCups } from '../data/store'
@@ -32,7 +32,7 @@ function shares<K extends string>(cups: Session[], pick: (c: Session) => K, labe
 function Shares({ title, items }: { title: string; items: { label: string; share: number }[] }) {
   return (
     <div className="shares">
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {items.map(({ label, share }) => (
         <p key={label} style={{ '--part': share } as CSSProperties}>
           <span>{label}</span>
@@ -68,7 +68,9 @@ export function SummaryScreen({ onOpen, onTea }: { onOpen: (cup: Session) => voi
     .slice(0, TOP)
   // A session without mood marks says nothing about the mood.
   const felt = cups.filter((c) => c.mood.some((v) => v > 0))
-  const mood = felt.length ? describeMood(AXES.map((_, i) => mean(felt.map((c) => c.mood[i])) ?? 0)) : null
+  // An average of different days would always be an even one, so the most frequent leading mood is taken.
+  const [lead, times] = [...groupBy(felt, (c) => topMoods(c.mood)[0])].map(([axis, list]) => [axis, list.length]).sort((a, b) => b[1] - a[1])[0] ?? []
+  const mood = lead === undefined ? null : describeMood(AXES.map((_, i) => (i === lead ? 1 : 0)))
   const wishes = bestFor(cups)
   const progress = progressOf(all)
 
@@ -152,7 +154,6 @@ export function SummaryScreen({ onOpen, onTea }: { onOpen: (cup: Session) => voi
           </section>
 
           <section>
-            <h2>Когда и где</h2>
             <div className="shares-pair">
               <Shares title="Когда" items={shares(cups, (c) => c.time, TIME_LABELS)} />
               <Shares title="Где" items={shares(cups, (c) => c.place, PLACE_LABELS)} />
@@ -161,9 +162,12 @@ export function SummaryScreen({ onOpen, onTea }: { onOpen: (cup: Session) => voi
 
           {mood && (
             <section>
-              <h2>Чаще всего за чаем</h2>
+              <h2>Чаще всего за чаем {AXES[lead!].label.toLowerCase()}</h2>
               <p className="total">{mood.title}</p>
               <p>{mood.line}</p>
+              <p className="muted">
+                Так было {times} {plural(times!, 'раз', 'раза', 'раз')} из {felt.length}.
+              </p>
             </section>
           )}
         </div>

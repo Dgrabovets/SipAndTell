@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { Cup as CupSign } from '../components/Cup'
 import { CupRow } from '../components/CupRow'
 import { DayStrip } from '../components/DayStrip'
@@ -14,7 +14,13 @@ import { useAppState } from '../data/store'
 /** Rows further down are not on the first screen, they do not wait for their turn to pour. */
 const POUR_ROWS = 8
 
+/** The next portion is drawn while it is still this far below the screen. */
+const AHEAD = '1200px'
+
 interface Props {
+  /** How many sessions are drawn, the rest is added on the way down. */
+  limit: number
+  onMore: () => void
   /** The session that was just saved: its tea is poured in front of the person. */
   fresh: string | null
   onDay: (key: string) => void
@@ -23,9 +29,18 @@ interface Props {
 }
 
 /** The diary: the week on top, drafts from the bot, then every session by day. */
-export function DiaryScreen({ fresh, onDay, onOpen, onDelete }: Props) {
+export function DiaryScreen({ limit, onMore, fresh, onDay, onOpen, onDelete }: Props) {
   const { cups, drafts } = useAppState()
+  const end = useRef<HTMLDivElement>(null)
+  const folded = cups.length > limit
   let row = 0
+
+  useEffect(() => {
+    if (!folded || !end.current) return
+    const watch = new IntersectionObserver(([entry]) => entry.isIntersecting && onMore(), { rootMargin: AHEAD })
+    watch.observe(end.current)
+    return () => watch.disconnect()
+  }, [folded, limit, onMore])
 
   return (
     <>
@@ -46,7 +61,7 @@ export function DiaryScreen({ fresh, onDay, onOpen, onDelete }: Props) {
           Чем полнее чашка, тем больше понравилось. Для записи хватит названия и оценки.
         </Notice>
       )}
-      {[...groupBy(cups, (c) => dayKey(c.date))].map(([key, group]) => (
+      {[...groupBy(folded ? cups.slice(0, limit) : cups, (c) => dayKey(c.date))].map(([key, group]) => (
         <section key={key} id={`day-${key}`} className="day-group">
           <h2>{dayTitle(group[0].date)}</h2>
           <ul className="rows">
@@ -60,6 +75,7 @@ export function DiaryScreen({ fresh, onDay, onOpen, onDelete }: Props) {
           </ul>
         </section>
       ))}
+      {folded && <div ref={end} />}
     </>
   )
 }
