@@ -7,7 +7,7 @@ The interface is in Russian. The first round is for the author's friends only.
 ## What it does
 
 - **Diary:** sessions by day, the week on top unfolds into a month, swipe to edit or delete. Every session is a cup seen from above: the colour is the tea, the level is the score.
-- **Recording a tea:** a recent tea and a score are enough, about three taps. Words, mood, effect, place and photos are optional and folded.
+- **Recording a tea:** a recent tea and a score are enough: four taps with opening and saving. Words, mood, effect, place and photos are optional and folded.
 - **Teas:** is this one worth buying? Your score and the friends' scores, your history, how it works on you, a reference text.
 - **Friends** by invite link (the diary is invite-only): who scores higher and which teas you argue about.
 - **Summary:** every cup of the period on a tray, the best teas, what to drink to wake up or to calm down.
