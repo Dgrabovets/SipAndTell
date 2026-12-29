@@ -262,6 +262,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
         </div>
       ) : (
         <>
+          {ai.size > 0 && <p className="note">Остальное заполнено, осталось выбрать чай.</p>}
           <TeaPicker name={draft.name} type={draft.type} onPick={(name, type) => edit({ name, type })} />
           {captureRow(['photo', 'video', 'voice'])}
         </>

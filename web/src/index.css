@@ -776,6 +776,8 @@ small {
   padding: 10px 20px calc(10px + var(--safe));
   border-top: 1px solid var(--line);
   background: var(--paper);
+  /* Without it a fractional pixel shows a hairline of the content below. */
+  box-shadow: 0 2px 0 var(--paper);
 }
 
 .sheet-foot .btn {
