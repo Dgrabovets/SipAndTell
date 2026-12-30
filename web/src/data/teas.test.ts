@@ -12,7 +12,7 @@ describe('teasOf', () => {
       { name: 'Белый', type: 'Белый', about, pending: false },
     ])
 
-    expect(teas.map((t) => [t.name, t.count, t.mine])).toEqual([
+    expect(teas.map((t) => [t.name, t.count, t.rating])).toEqual([
       ['Сенча', 1, 6],
       ['Белый', 0, null],
     ])
@@ -26,13 +26,13 @@ describe('teasOf', () => {
       { ...CUPS[0], id: 'older', score: 4, friends },
     ]
 
-    expect([teasOf(cups, [])[0].mine, teasOf(cups, [])[0].friends]).toEqual([4, 10])
+    expect(teasOf(cups, [])[0].rating).toBe(6)
     expect(sharedRatings(cups).map((s) => [s.cup.id, s.mine, s.friend.score])).toEqual([['old', 4, 10]])
   })
 
-  it('averages the friends apart from the user and skips a missing score', () => {
+  it('averages every score given and skips a missing one', () => {
     const cups = [{ ...CUPS[0], score: null, friends: [{ name: 'Аня', score: 7, color: '' }, { name: 'Макс', score: 10, color: '' }] }]
 
-    expect([teasOf(cups, [])[0].mine, teasOf(cups, [])[0].friends]).toEqual([null, 8.5])
+    expect(teasOf(cups, [])[0].rating).toBe(8.5)
   })
 })

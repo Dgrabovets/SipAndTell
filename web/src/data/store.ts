@@ -42,12 +42,10 @@ function loadLocal(): Cup[] {
   } catch {
     /* storage is unavailable or broken */
   }
-  return [...SEED].sort(byNewest)
+  return SEED
 }
 
-function byNewest(a: Cup, b: Cup): number {
-  return +b.date - +a.date || b.id.localeCompare(a.id, 'en', { numeric: true })
-}
+const byNewest = (a: Cup, b: Cup) => +b.date - +a.date || b.id.localeCompare(a.id, 'en', { numeric: true })
 
 const EMPTY: State = { cups: [], status: 'loading', stale: '', profile: null, friends: [], drafts: [], catalog: [], pending: [] }
 
@@ -185,7 +183,7 @@ export const cupStore = {
     const { effects, ...rest } = fields
     const id = String(Date.now())
     const saved = await savePhotos(id, photos)
-    setLocal([...state.cups, { ...rest, id, photos: localPhotos(id), friends: [], date: drankAt ? new Date(drankAt) : new Date(), about: known?.about ?? NO_ABOUT, effects: { Ты: effects } }])
+    setLocal([...state.cups, { ...rest, id, photos: localPhotos(id), friends: [], date: new Date(), about: known?.about ?? NO_ABOUT, effects: { Ты: effects } }])
     if (!saved) set({ stale: PHOTO_FAILED })
   },
   /** Changes what was written about a session. The tea itself stays. */

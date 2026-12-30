@@ -65,7 +65,7 @@ python tools/set_webhook.py
 - Send a photo or a voice message: the bot answers, deletes your message, and a draft appears in the diary. The analysis is simulated until a real AI model is connected.
 - From a second account, open the bot before any invite: the app must say "Дневник по приглашению".
 - Open "Friends", send the invite link to that account: the diary opens and you are friends.
-- On a phone: camera, gallery, voice recording, vibration, the Back button, both themes, the keyboard in the form.
+- On a phone: camera, gallery, voice recording, vibration, the Back button, the speed of the glass effect.
 
 ## Backups
 

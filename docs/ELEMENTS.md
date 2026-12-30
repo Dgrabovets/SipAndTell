@@ -1,49 +1,89 @@
-# Interface
+# Элементы интерфейса главной
 
-The interface was redesigned on 30 December 2026. The one before it is under the tag `before-redesign`; its variants are in [design-review.html](design-review.html).
+Каждый элемент обсуждается отдельно, на несколько вариантов. Когда владелец выбирает вариант, остальные удаляются. Последнее сравнение: [design-review.html](design-review.html), 24 декабря 2026 владелец выбрал в нём все варианты A. Открытых вариантов нет, панель «Вид» убрана.
 
-## The idea
+## Решено
 
-A cup seen from above stands for one tea session. The colour of the tea is its type, the level is the score, an empty cup with a ring on the bottom has no score. Everything around the cups is quiet: a celadon table, porcelain sheets, cobalt for actions.
-
-## What a person comes for
-
-| Situation | Where | How |
-|---|---|---|
-| Just drank a tea | the button in the middle of the bar | recent tea, score, save |
-| Drinking the same tea again | a session or a tea | "Пью снова", the tea is filled in |
-| In a shop | "Чаи" | search or type, own and friends' scores in the list |
-| Comparing with a friend | "Друзья" | the biggest arguments first |
-| Looking back | "Дневник" | a day in the week or in the unfolded month |
-| Choosing what to drink | "Итоги" | best teas, teas by the wished effect |
-
-## Rules
-
-- Nothing lies over the content. Text wraps, it is never cut.
-- Touch targets are at least 44 px. The main action is within reach of the thumb.
-- A tea is enough to save, the score is one tap. The rest is optional and folded, a folded part shows its summary.
-- A form closed by accident opens as it was. Saving waits until a photo is ready.
-- An error is shown at the button that caused it and says what to do.
-- Motion answers an action, can be interrupted and is off when the system asks for less motion.
-- Colours are tokens in `web/src/index.css`, contrast is at least 4.5 to 1 in both themes.
-
-## Parts
-
-| Part | File in `web/src/components` |
+| Элемент | Решение |
 |---|---|
-| Cup, big cup that moves by the mood | `Cup.tsx`, `MoodCup.tsx` |
-| Sheet with a heading, Back and Escape | `Sheet.tsx` |
-| Bottom bar | `TabBar.tsx` |
-| Week and month | `DayStrip.tsx` |
-| Row of a list, swipe | `CupRow.tsx`, `SwipeRow.tsx` |
-| Score strip, strength buttons, one of a few | `ScoreSlider.tsx`, `Levels.tsx`, `Seg.tsx` |
-| Folded part, folded list | `Part.tsx`, `Fold.tsx` |
-| Two scores on one line | `Compare.tsx` |
-| Empty screens and reasons | `Notice.tsx` |
+| Общий стиль | жидкое стекло, тёмная тема, палитра «Дом» |
+| Шрифт | Jost |
+| Карточка чаепития | строка, окрашена в цвет чая, плотная |
+| Карточка: содержимое | название слева, тип чая по центру между названием и оценкой, оценка справа |
+| Карточка: оценка | кольцо, цвет по оценке (зелёный, янтарный, красный) |
+| Карточка: появление в списке | выезд слева |
+| Карточка: отклик на нажатие | сжатие, рябь от точки касания перетекает в детали |
+| Карточка: жест | свайп влево, под ней «Изменить» и «Удалить» |
+| Календарь | кнопка в шапке, шторка шириной до 400 px, кнопка «Сегодня», тап по числу соседнего месяца переключает месяц, всегда 6 рядов с днями соседних месяцев, месяцы листаются со сдвигом, чашки дня под месяцем теми же карточками без свайпа, высота списка меняется плавно, рябь входит в детали снизу |
+| Список | группы «Сегодня», «Вчера», «На этой неделе», «На прошлой неделе», дальше по месяцам |
+| Детали | шторка в цвет чая с ползунком вверху, закрывается крестиком или смахиванием; полос прокрутки в приложении нет |
+| Детали: вкладки | «Моё чаепитие» и «О чае» (справка от ИИ), текст с подчёркиванием цвета чая и свайпом вбок |
+| Детали: шапка | название и тип слева, оценка маленьким полукругом цвета оценки справа |
+| Детали: настроение | радар из 8 вершин, плавная капля, после роста движение затихает на значениях и не выходит за радар, у каждого настроения свой рисунок (бодро один вдох наружу, радостно прыжки, любопытно поворот, уютно дыхание, устало провисание сверху, грустно оседание, раздражённо дёрганье, тревожно дрожь), заголовок и строка словами |
+| Детали: обстоятельства | значки с подписями |
+| Детали: отзыв | линия слева цвета чая |
+| Детали: друзья | одна шкала, у каждого друга свой цвет, под ней небольшая легенда |
+| Кнопки действий в деталях | главная и меню «⋯», с анимациями |
+| Шапка | приветствие и сводка недели столбиками: кубик цвета чая на каждую чашку |
+| Кнопка «Выпил» | круглая справа внизу, мягкая пульсация кольца |
+| Карточка создания | выезжает снизу; пар отдельным слоем играет один раз, не прерывается кликами и закрытием карточки, к концу расходится за её границы |
+| Шрифт подписей | Manrope в навигации, сводке и вкладках, остальное Jost |
+| Детали: эффект чая | вкладка «Эффект», полоски с пружиной, числа справа у каждой полоски с одной десятой, между эффектами тонкая линия, у сравнения чаёв яркие цвета типов (одинаковые типы: второй бирюзовый), ты янтарный, друзья сиреневые, два режима: «Ты и друзья» (твоя оценка и среднее по друзьям) и «С другим чаем»; семь осей, названия как в дневнике: взбодрил, успокоил, согрел, собрал мысли, разморило, поднял настроение, взвинтил |
+| Навигация | по центру сверху: Дневник, Друзья, Каталог, активный раздел отмечен точкой |
+| Форма «Выпил»: кнопки съёмки | панель внизу, видна при прокрутке |
+| Форма «Выпил»: оценка | второе нажатие убирает её, под рядом подсказка об этом |
+| Детали: фото | упаковка и обстановка рядом |
+| Графики: прогресс | уровень по числу разных чаёв |
+| Графики: период | переключатель: две недели, месяц, всё время |
+| Имя раздела | «Графики» |
+| Каталог: новые чаи на проверке | кнопки словами «Принять» и «Отклонить» |
+| Дневник: черновики из бота | пунктирные карточки |
+| Вход без приглашения | короткий текст и кнопка «Проверить ещё раз» |
 
-## Decided by Claude, easy to change
+## Сделано в отсутствие владельца (проверить утром)
 
-- Photo, video and voice are hidden from real users until a real AI is connected: its samples would spoil a diary. The demo shows them.
-- The mood radar is gone. The mood moves the tea in the big cup and is written in words.
-- "Графики" became "Итоги", "Каталог" became "Чаи".
-- A new session can be dated yesterday.
+| Что | Как проверить |
+|---|---|
+| Хранилище чашек: добавление, правка, удаление, «Выпить ещё раз», сохранение в браузере | форма «Выпил» сохраняет чашку, свайп и меню в деталях правят и удаляют (с подтверждением) |
+| Экраны «Друзья», «Каталог», «Графики» | четыре вкладки навигации |
+| Пустое состояние дневника, друзей, каталога, графиков | очистить данные браузера и зайти |
+| Вибрация Telegram, звук сохранения (выключатель в шапке), кнопка «Назад» Telegram | вибрацию и «Назад» видно только в Telegram |
+| Настоящая запись голоса | кнопка «Голосом» просит микрофон, при отказе идёт имитация |
+
+## Added in stage 2 (to be reviewed)
+
+| Element | What it does |
+|---|---|
+| Loading and errors | skeleton cards while the diary loads, an error block with "retry" |
+| Bot drafts | dashed cards on top of the diary, tap to open the form, cross to remove |
+| Friends, server mode | every friend is listed, "remove" asks for a second tap |
+| Moderation | administrators see "to be checked" in the catalog with approve and reject |
+| Drink form | the score is optional; the tea cannot be changed while editing; errors are shown above "save" |
+
+## Not done
+
+- A real AI model: photo and voice analysis and the tea reference are simulated.
+- Hosting, the bot, a check inside Telegram on a real phone, the README video.
+
+## Added in stage 3 (to be reviewed)
+
+| Element | What it does |
+|---|---|
+| Photos in the form | two places, "Упаковка" and "Обстановка", add or remove; the photo used for analysis fills the first |
+| Photos in details | two side by side |
+| Effect of a tea | in the catalog sheet: you and friends, the same bars as in the details |
+| Effect in charts | your average over all sessions |
+| Progress | a level by the number of different teas |
+| Refresh line | when a refresh or a photo upload fails, the data stays and a line explains |
+| Error lines | removing a draft or a friend now says when it failed |
+
+## Added in stage 4 (to be reviewed)
+
+| Element | What it does |
+|---|---|
+| No invite | "Дневник по приглашению" with "check again"; the navigation is hidden |
+| Opened outside Telegram | "Открой дневник в Telegram" instead of the demo |
+| Sample mark | fields filled by the simulated AI say "Пример", the form and the tea reference say that the AI is not connected |
+| Two teas in the catalog | the effect block of a tea has the same two modes as the details |
+| Period in charts | two weeks, a month, all time; progress always counts everything |
+| Score hint | appears under a chosen score: a second tap clears it |
