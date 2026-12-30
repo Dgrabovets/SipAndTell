@@ -35,30 +35,13 @@ export const otherTeas = (cups: Cup[], name: string): TeaSide[] =>
     return mine && key !== name.toLowerCase() ? [{ key, name: sessions[0].name, type: sessions[0].type, values: mine }] : []
   })
 
-/** What a person may want from tea, in EFFECT_LABELS order. Nobody wants to be made nervous. */
-const WISHES = ['Взбодриться', 'Успокоиться', 'Согреться', 'Собрать мысли', 'Расслабиться', 'Поднять настроение']
-
-/** For every wish the user's own strongest tea. A wish no tea answers noticeably is left out. */
-export function bestFor(cups: Cup[]): { wish: string; tea: TeaSide }[] {
-  const teas = otherTeas(cups, '')
-  return WISHES.flatMap((wish, axis) => {
-    const tea = [...teas].sort((a, b) => b.values[axis] - a.values[axis])[0]
-    return tea && tea.values[axis] >= NOTICEABLE ? [{ wish, tea }] : []
-  })
-}
-
-/** Marked names from the strongest, in lower case: "уютно, немного грустно" without the weights. */
-export const wordsOf = (labels: string[], values: number[], from = 0.01) =>
-  labels
-    .map((label, i) => ({ label: label.toLowerCase(), strength: values[i] }))
-    .filter((e) => e.strength >= from)
-    .sort((a, b) => b.strength - a.strength)
-    .map((e) => e.label)
-
 /** Text for sharing one session: the tea, the score, the noticeable effects from the strongest, the review. */
 export function shareText(cup: Cup): string {
   const rating = cup.score === null ? '' : `, ${cup.score} из 10`
-  const felt = wordsOf(EFFECT_LABELS, cup.effects['Ты'], NOTICEABLE)
+  const felt = EFFECT_LABELS.map((label, i) => ({ label: label.toLowerCase(), strength: cup.effects['Ты'][i] }))
+    .filter((e) => e.strength >= NOTICEABLE)
+    .sort((a, b) => b.strength - a.strength)
+    .map((e) => e.label)
   const effect = felt.length ? ` Эффект: ${felt.join(', ')}.` : ''
   return `Пил ${cup.name}${rating}.${effect} ${cup.review}`.trim()
 }

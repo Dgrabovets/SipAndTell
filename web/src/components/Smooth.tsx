@@ -1,7 +1,8 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-/** A wrapper that changes its height smoothly after its content. */
+/** A wrapper that changes height smoothly after its content. Used where the number of cards
+ *  or the text length changes: the sheet adjusts quietly instead of jumping. */
 export function Smooth({ children }: { children: ReactNode }) {
   const inner = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState<number | 'auto'>('auto')
@@ -15,8 +16,10 @@ export function Smooth({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <motion.div className="smooth" initial={false} animate={{ height }} transition={{ type: 'spring', stiffness: 420, damping: 44 }}>
-      <div ref={inner}>{children}</div>
+    <motion.div className="smooth" initial={false} animate={{ height }} transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}>
+      <div ref={inner} className="smooth-inner">
+        {children}
+      </div>
     </motion.div>
   )
 }

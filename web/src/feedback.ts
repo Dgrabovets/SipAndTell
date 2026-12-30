@@ -2,15 +2,8 @@ import { webApp } from './telegram'
 
 const SOUND_KEY = 'sipandtell.sound'
 
-/** Telegram haptics: a step of a slider or a strength button, a saved session, a confirmed delete. Does nothing outside Telegram. */
+/** Telegram haptics: only after a successful "I drank" and a confirmed delete. Does nothing outside Telegram. */
 export const haptics = {
-  tick() {
-    try {
-      webApp.HapticFeedback.selectionChanged()
-    } catch {
-      /* there is no haptics outside Telegram */
-    }
-  },
   success() {
     try {
       webApp.HapticFeedback.notificationOccurred('success')
