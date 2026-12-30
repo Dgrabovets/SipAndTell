@@ -153,6 +153,8 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
   const stored: Partial<Record<PhotoKind, () => Promise<Blob>>> = Object.fromEntries((target?.photos ?? []).map((kind) => [kind, () => cupStore.photo(target!.id, kind)]))
   if (botDraft?.hasPhoto) stored.package = () => cupStore.draftPhoto(botDraft.id!)
   const [saving, setSaving] = useState(false)
+  /** Photos still being shrunk: saving waits for them, otherwise they would be lost. */
+  const [preparing, setPreparing] = useState(0)
   const [error, setError] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const recorder = useRef<MediaRecorder>(undefined)
@@ -225,6 +227,11 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
       .finally(() => setPhase('idle'))
   }
 
+  const prepare = (file: Blob) => {
+    setPreparing((n) => n + 1)
+    return shrink(file, photoSide()).finally(() => setPreparing((n) => n - 1))
+  }
+
   const pickFile = (from: Source, input: HTMLInputElement) => {
     const file = input.files?.[0]
     // Cleared so the same file can be picked again after a failure.
@@ -237,7 +244,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
     touched.current.clear()
     // The photo of the tea is also kept as the packaging photo, unless that place is taken. The person can remove it.
     if (from === 'photo' && !stored.package) {
-      shrink(file, photoSide())
+      prepare(file)
         .then((jpeg) => setPhotos((p) => (p.package ? p : { ...p, package: jpeg })))
         .catch(() => {
           /* an unreadable picture is not kept, the analysis still runs */
@@ -434,7 +441,7 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
 
       <section className="field">
         <h3 className="block-title">Фото</h3>
-        <PhotoField stored={stored} changes={photos} onChange={(kind, file) => setPhotos((p) => ({ ...p, [kind]: file }))} onError={setError} />
+        <PhotoField stored={stored} changes={photos} prepare={prepare} onChange={(kind, file) => setPhotos((p) => ({ ...p, [kind]: file }))} onError={setError} />
       </section>
 
       <section className="field">
@@ -451,8 +458,8 @@ export function DrinkForm({ seed, target, draft: botDraft, onDone }: Props) {
           {error}
         </p>
       )}
-      <motion.button className="save-btn" whileTap={{ scale: 0.97 }} disabled={!draft.name.trim() || !draft.type || saving || phase !== 'idle'} onClick={save}>
-        {saving ? 'Сохраняю' : target ? 'Сохранить правку' : 'Сохранить'}
+      <motion.button className="save-btn" whileTap={{ scale: 0.97 }} disabled={!draft.name.trim() || !draft.type || saving || preparing > 0 || phase !== 'idle'} onClick={save}>
+        {saving ? 'Сохраняю' : preparing > 0 ? 'Готовлю фото' : target ? 'Сохранить правку' : 'Сохранить'}
       </motion.button>
     </div>
   )
